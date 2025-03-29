@@ -4,15 +4,6 @@ Date:
 
 Version: V1 - description of Geocontrol as described in the swagger
 
-| Stakeholder name | Description |
-| :--------------: | :---------: |
-| Union of Mountain Communities of Piedmont  |    Principal Commissioner of the project, it uses Geocontrol to manage the hydrogeological state of its territories         |
-| Public entities (for ex. other regions, regional/state offices) | Other public entities which may use GeoControl to monitor and manage physical parameters in their areas of competence|
-| Private entities (for ex. private companies operating in the hydrogeological, energy or forestry/lumber markets)  | Private companies which may use GeoControl to monitor and manage physical parameters in their areas of competence|
-| End User: Admin | Person having full access to all the Geocontrol resources, who can manage both users and networks |
-| End User: Operator | Person who can manage networks gateways, sensors and insert measurements |
-| End User: Viewer  | Person who can just consult and read data |
-| Development Team |  Team composed of SWE, Data Engineers, Data Analysts, Network Engineers, SW Developers that actually project, create, code and test GeoControl |
 
 # Contents
 
@@ -50,7 +41,14 @@ GeoControl is a software system designed for monitoring physical and environment
 
 | Stakeholder name | Description |
 | :--------------: | :---------: |
-| Stakeholder x..  |             |
+| Union of Mountain Communities of Piedmont  |    Principal Commissioner of the project, it uses Geocontrol to manage the hydrogeological state of its territories         |
+| Public entities (for ex. other regions, regional/state offices) | Other public entities which may use GeoControl to monitor and manage physical parameters in their areas of competence|
+| Private entities (for ex. private companies operating in the hydrogeological, energy or forestry/lumber markets)  | Private companies which may use GeoControl to monitor and manage physical parameters in their areas of competence|
+| End User: Admin | Person having full access to all the Geocontrol resources, who can manage both users and networks |
+| End User: Operator | Person who can manage networks gateways, sensors and insert measurements |
+| End User: Viewer  | Person who can just consult and read data |
+| Development Team |  Team composed of SWE, Data Engineers, Data Analysts, Network Engineers, SW Developers that actually project, create, code and test GeoControl |
+| Maintenance Team | Team whose aim is to fix the endpoints if they're down and mantain the GeoControl API 
 
 # Context Diagram and interfaces
 
@@ -59,6 +57,9 @@ GeoControl is a software system designed for monitoring physical and environment
 \<Define here Context diagram using UML use case diagram>
 
 \<actors are a subset of stakeholders>
+
+*First Attempt: Contexct Diagram with the three essential Actors of the API*
+![alt text](image.png)
 
 ## Interfaces
 
