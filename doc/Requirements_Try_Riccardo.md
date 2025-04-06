@@ -36,6 +36,9 @@ Version: V1 - description of Geocontrol as described in the swagger
 GeoControl is a software system designed for monitoring physical and environmental variables in various contexts: from hydrogeological analyses of mountain areas to the surveillance of historical buildings, and even the control of internal parameters (such as temperature or lighting) in residential or working environments.
 
 # Business Model
+The Union of Mountain Communities of Piedmont region faced a pressing challenge in managing and monitoring environmental and physical variables across its territories. In response, the region issued a public tender to find a suitable solution. After a thorough selection process, GeoControl emerged as the winning project, offering a robust system capable of meeting the region’s needs.
+The project was initially funded by the Union of Mountain Communities of Piedmont, which provided the necessary capital to cover the due diligence, exploratory analysis, development, and testing phases. Following the successful completion of these stages, a private company was established to continue the project’s development, commercialization, and expansion. Despite the transition to a private entity, the Union of Mountain Communities of Piedmont retained a minority stake in the company. This arrangement allowed the region to maintain a connection to the project while enabling broader business growth, more flexible management, and the potential for wider market reach.
+The Business Model is essentialy structured as a **Software As A Service** (*SaaS*): the clients (which are divided into Public entities, such as other regions, regional/state offices, and Private Entities, like private companies operating in the hydrogeological, energy or forestry/lumber markets) are required to pay a monthly subscription to get full access to the API. The monthly subscription is waived for the Union of Mountain Communities of Piedmont being an early investor of the project.
 
 # Stakeholders
 
@@ -49,17 +52,20 @@ GeoControl is a software system designed for monitoring physical and environment
 | End User: Viewer  | Person who can just consult and read data |
 | Development Team |  Team composed of SWE, Data Engineers, Data Analysts, Network Engineers, SW Developers that actually project, create, code and test GeoControl |
 | Maintenance Team | Team whose aim is to fix the endpoints if they're down and mantain the GeoControl API 
+| Network of gateways of sensors | A logical grouping that acts as a container for multiple gateways |
+| Gateways of sensors | A physical device uniquely identified by its MAC address, equipped with a network interface, connected to one or more sensors via serial interfaces |
+| Sensors | The physical device that actually measures the physical quantity (temperature, inclination, etc.) every 10 minutes |
 
 # Context Diagram and interfaces
 
 ## Context Diagram
 
-\<Define here Context diagram using UML use case diagram>
+\<Define here Context diagram using UML use case diagram> <br>
 
-\<actors are a subset of stakeholders>
+\<actors are a subset of stakeholders> <br>
 
-*First Attempt: Contexct Diagram with the three essential Actors of the API*
-![alt text](image.png)
+*First Attempt: Contexct Diagram with the three essential Actors of the API* <br>
+![alt text](image-1.png) <br>
 
 ## Interfaces
 
@@ -68,7 +74,10 @@ GeoControl is a software system designed for monitoring physical and environment
 
 |   Actor   | Logical Interface | Physical Interface |
 | :-------: | :---------------: | :----------------: |
-| Actor x.. |                   |                    |
+| End User: Admin |    API Endpoints (all)         | PC, Smartphone              |
+| End User: Operator |   API Endpoints (all but user mgmt ones)           | PC, Smartphone              |
+| End User: Viewer |  API Endpoints (just the GET ones)            | PC, Smartphone              |
+
 
 # Stories and personas
 
