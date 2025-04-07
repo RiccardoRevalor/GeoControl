@@ -87,6 +87,28 @@ The Business Model is essentialy structured as a **Software As A Service** (*Saa
 
 \<stories will be formalized later as scenarios in use cases>
 
+## Personas - Profiling/Segmentation
+
+### Demographic + Psychographic Segmentation
+#### Admin
+- Profession: Project Manager, Management Engineer, Head of Operations
+- Main skills: Project Management, Technical Literacy (they have to know how to use and extract useful data from GeoControl), Environmental/Geotechnical Domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.)
+- Why do they use GeoControl? Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis
+- How do they interact with GeoControl: each task corresponds to an individual transaction applied to GeoControl. Each transaction is created by accessing GeoControl endpoints, set up to manage networks, gateways and sensors. Admins, and only admins, can also manage human resources like users.
+To summarize, they can:
+  - add new users
+  - delete and manage users
+  - create new networks from the ground up by:
+    - adding new sensors
+    - adding new gateways
+    - formalize the network structure
+  - they can also change and delete networks by:
+    - changing or deleting sensors
+    - changing and deleting gateways
+    - changing and deleting networks
+
+
+
 # Functional and non functional requirements
 
 ## Functional Requirements
