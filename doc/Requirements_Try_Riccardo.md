@@ -106,6 +106,25 @@ To summarize, they can:
     - changing or deleting sensors
     - changing and deleting gateways
     - changing and deleting networks
+  - they can visualize and insert sensors measures
+
+
+#### Operator
+- Profession: anyone having network expertise such as Network Engineers, but also people who are skilled in these specific fields like Environmental, Civil Engineers, Urban planners.
+- Main skills: understanding of data manipulation and management, skilled and niche workers like Civil Engineers need to have core analytical skills such as GIS (Geographic Information Systems), Urban data analytics and Scenario modeling and simulations, while Environmental Engineers need to master Sensor data processing, Environmental data analysis and Regulatory reporting and compliance datasets. 
+- Why do they use GeoControl? GeoControl can offer every perk previously listed; another important advantage is that, since both Operators and Admin share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, communication times are sped up.
+- How do they interact with GeoControl? They are able to perform the same task as Admins, but they aren't allowed to access user-related functionalities (like CRUDing users).
+
+
+#### Viewer
+- Profession: anyone having to extract data to perform predictive and sector analysis such as Data Scientists and Business Analysts. Professionals specialized in the management, monitoring, and conservation of natural ecosystems, particularly forests and mountain environments, like Forestry or Environmental Technician, are also suitable to be considered as Viewers.
+- Main skills: Data Scientists and Business Analysts need to be able to extract relevant information and patterns from data, by applying predictive and machine learning algorithms. Forestry or Environmental Technicians needs to compare data with their biome experience in order to collaborate with public authorities and compyl with regulations
+- Why do they use GeoControl? GeoControl can offer every perk previously listed; another important advantage is that, since both Operators, Viewers and Admins share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, communication times are sped up.
+- How do they interact with GeoControl? They are only able to access to the GET endpoints to visualize data.
+
+
+ 
+
 
 
 
