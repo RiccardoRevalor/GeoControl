@@ -138,8 +138,42 @@ To summarize, they can:
 
 |  ID   | Description |
 | :---: | :---------: |
-|  FR1  |             |
-|  FR2  |             |
+| **FR1** | **Authorization and authentication, user management** |
+|  FR1.1  | User Sign-up (Create a new user with username, password and type of user)            |
+|  FR1.2  | User Sign-in (using username and password)            |
+|  FR1.3 | Get all the created users |
+| FR1.4 | Get the info of a specific user by specifying their username |
+| FR1.5 |  Delete a specific user by specifying their username |
+| | |
+| **FR2** | **Network Management** |
+|  FR2.1  | New network Creation (Create a new network with its network code, name and description)            |
+|  FR2.2 | Get all the created networks |
+| FR2.3 | Get the info of a specific network by specifying its network code |
+| FR2.4| Update a specific network by specifying its network code, name and description |
+| FR2.5 |  Delete a specific network by specifying its network code |
+| | |
+| **FR3** | **Gateways Management** |
+|  FR3.1  | New gateway Creation (Create a new gateway within an existent network using network code, mac address, name and description)            |
+|  FR3.2 | Get all the created gateways within an existent network by passing the network code|
+| FR3.3 | Get the info of a specific gateway within an existent network by specifying its network code and mac address|
+| FR3.4| Update a specific gateway within an existent network by specifying its network code, mac address, name and description |
+| FR3.5 |  Delete a specific gateway within an existent network by specifying its network code and mac address|
+| | |
+| **FR4** | **Sensors Management** |
+|  FR4.1  | New sensor Creation (Create a new sensor for an existent gateway using the gateway network code, gateway mac address and the sensor mac address, name, description, variable, unit)            |
+|  FR4.2 | Get all the created sensors for an existent gateway by passing the gateway netowork code and the gateway mac address|
+| FR4.3 | Get the info of a specific sensor for an existent gateway by specifying the gateway network code, the gate way mac address and the sensor mac address|
+| FR4.4| Update a specific sensor for an existent gateway by specifying its gateway network code, the gate way mac address and the sensor mac address, name and description, variable, unit |
+| FR4.5 |  Delete a specific gateway within an existent network by specifying its network code and mac address|
+| | |
+| **FR5** |**Measurement Management** |
+| FR5.1 | Store a specific sensor measurement by passing the gateway network code and mac address, the sensor mac address and the "createdAt" and value of measurement |
+| FR5.2| Get all measurements for a set of sensors in a specific network by passing the network code (which is the unique required parameter), sensor mac addresses, startDate and endDate (both following the ISO 8601 format) |
+| FR5.3 | Get *only* statistics for a set of sensor of a specific network by passing the network code (which is the unique required parameter), sensor mac addresses, startDate and endDate (both following the ISO 8601 format) |
+| FR5.4 | Get *only* outliers for a set of sensor of a specific network by passing the network code (which is the unique required parameter), sensor mac addresses, startDate and endDate (both following the ISO 8601 format) |
+|FR5.5| Get measurements associated with a specific sensor by passing the network code, the gateway mac address, the sensor mac (these 3 are the only required parameters), startDate and endDate (both following the ISO 8601 format)  |
+|FR5.6 | Get *only* outliers associated with a specific sensor by passing the network code, the gateway mac address, the sensor mac (these 3 are the only required parameters), startDate and endDate (both following the ISO 8601 format)|
+
 | FRx.. |             |
 
 ## Non Functional Requirements
