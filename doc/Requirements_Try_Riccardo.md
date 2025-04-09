@@ -222,9 +222,11 @@ To summarize, they can:
 
 |   ID    | Type (efficiency, reliability, ..) | Description | Refers to |
 | :-----: | :--------------------------------: | :---------: | :-------: |
-|  NFR1   |                                    |             |           |
-|  NFR2   |                                    |             |           |
-|  NFR3   |                                    |             |           |
+|  NFR1   |      *Usability*                              |    Users on smartphone are able to put their credentials and authenticate  in <  1 min       |  FR0         |
+|  NFR2   |            *Usability*                        |     Desktop are able to put their credentials and authenticate  in <  30 sec       |  FR0         |
+|  NFR3   |             *Usability*                       |     Every distinct page is accessible within maximum 3 clicks    |    all FRs       |
+| NFR4 | *Usability* | Effort to learn how to use the whole page < 45 min | all FRs |
+| NFR5 | Response time for all the functions in normal server conditions (except for the Sign-in which is < 1 min): < 0.5 sec
 | NFRx .. |                                    |             |           |
 
 # Use case diagram and use cases
