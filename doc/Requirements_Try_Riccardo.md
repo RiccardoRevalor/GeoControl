@@ -172,9 +172,9 @@ To summarize, they can:
 | FR5.3 | Get *only* statistics for a set of sensor of a specific network by passing the network code (which is the unique required parameter), sensor mac addresses, startDate and endDate (both following the ISO 8601 format) |
 | FR5.4 | Get *only* outliers for a set of sensor of a specific network by passing the network code (which is the unique required parameter), sensor mac addresses, startDate and endDate (both following the ISO 8601 format) |
 |FR5.5| Get measurements associated with a specific sensor by passing the network code, the gateway mac address, the sensor mac (these 3 are the only required parameters), startDate and endDate (both following the ISO 8601 format)  |
-|FR5.6 | Get *only* outliers associated with a specific sensor by passing the network code, the gateway mac address, the sensor mac (these 3 are the only required parameters), startDate and endDate (both following the ISO 8601 format)|
-
-| FRx.. |             |
+|FR5.6 | Get *only* statistics associated with a specific sensor by passing the network code, the gateway mac address, the sensor mac (these 3 are the only required parameters), startDate and endDate (both following the ISO 8601 format)|
+|FR5.7 | Get *only* outliers associated with a specific sensor by passing the network code, the gateway mac address, the sensor mac (these 3 are the only required parameters), startDate and endDate (both following the ISO 8601 format)|
+           
 
 ## Non Functional Requirements
 
