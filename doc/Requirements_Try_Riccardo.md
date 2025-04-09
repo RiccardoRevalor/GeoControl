@@ -138,12 +138,14 @@ To summarize, they can:
 
 |  ID   | Description |
 | :---: | :---------: |
-| **FR1** | **Authorization and authentication, user management** |
-|  FR1.1  | User Sign-up (Create a new user with username, password and type of user)            |
-|  FR1.2  | User Sign-in (using username and password)            |
-|  FR1.3 | Get all the created users |
-| FR1.4 | Get the info of a specific user by specifying their username |
-| FR1.5 |  Delete a specific user by specifying their username |
+| **FR0** | **Authorization and authentication**  |
+| FR0.1| User sign-in using username and password |
+| | |
+| **FR1** | **User management** |
+|  FR1.1  | User Sign-up (Create a new user with username, password and type of user)           |
+|  FR1.2 | Get all the created users |
+| FR1.3 | Get the info of a specific user by specifying their username |
+| FR1.4 |  Delete a specific user by specifying their username |
 | | |
 | **FR2** | **Network Management** |
 |  FR2.1  | New network Creation (Create a new network with its network code, name and description)            |
@@ -175,6 +177,44 @@ To summarize, they can:
 |FR5.6 | Get *only* statistics associated with a specific sensor by passing the network code, the gateway mac address, the sensor mac (these 3 are the only required parameters), startDate and endDate (both following the ISO 8601 format)|
 |FR5.7 | Get *only* outliers associated with a specific sensor by passing the network code, the gateway mac address, the sensor mac (these 3 are the only required parameters), startDate and endDate (both following the ISO 8601 format)|
            
+### FR: Table of rights
+
+| Functional Requirement             | Admin | Operator | Viewer |
+|-----------------------------------|:-----:|:--------:|:------:|
+| **FR0 – Auth & Auth**             |    |        |      |
+|   FR0.1 - User sign-in         | ✅    | ✅       | ✅     |
+| **FR1 – User Management**         | ✅    | ❌       | ❌     |
+| FR1.1 – Create user               | ✅    | ❌       | ❌     |
+| FR1.2 – Get all users             | ✅    | ❌       | ❌     |
+| FR1.3 – Get user info             | ✅    | ❌       | ❌     |
+| FR1.4 – Delete user               | ✅    | ❌       | ❌     |
+| **FR2 – Network Management**      | ✅    | ✅       | ✅     |
+| FR2.1 – Create network            | ✅    | ✅       | ❌     |
+| FR2.2 – Get all networks          | ✅    | ✅       | ✅     |
+| FR2.3 – Get network info          | ✅    | ✅       | ✅     |
+| FR2.4 – Update network            | ✅    | ✅       | ❌     |
+| FR2.5 – Delete network            | ✅    | ✅       | ❌     |
+| **FR3 – Gateway Management**      |    |        |     |
+| FR3.1 – Create gateway            | ✅    | ✅       | ❌     |
+| FR3.2 – Get all gateways          | ✅    | ✅       | ✅     |
+| FR3.3 – Get gateway info          | ✅    | ✅       | ✅     |
+| FR3.4 – Update gateway            | ✅    | ✅       | ❌     |
+| FR3.5 – Delete gateway            | ✅    | ✅       | ❌     |
+| **FR4 – Sensor Management**       |     |        |      |
+| FR4.1 – Create sensor             | ✅    | ✅       | ❌     |
+| FR4.2 – Get all sensors           | ✅    | ✅       | ✅     |
+| FR4.3 – Get sensor info           | ✅    | ✅       | ✅     |
+| FR4.4 – Update sensor             | ✅    | ✅       | ❌     |
+| FR4.5 – Delete sensor             | ✅    | ✅       | ❌     |
+| **FR5 – Measurement Management**  |     |        |      |
+| FR5.1 – Store measurement         | ✅    | ✅       | ❌     |
+| FR5.2 – Get measurements (bulk)   | ✅    | ✅       | ✅     |
+| FR5.3 – Get stats (bulk)          | ✅    | ✅       | ✅     |
+| FR5.4 – Get outliers (bulk)       | ✅    | ✅       | ✅     |
+| FR5.5 – Get sensor measurements   | ✅    | ✅       | ✅     |
+| FR5.6 – Get sensor stats          | ✅    | ✅       | ✅     |
+| FR5.7 – Get sensor outliers       | ✅    | ✅       | ✅     |
+
 
 ## Non Functional Requirements
 
