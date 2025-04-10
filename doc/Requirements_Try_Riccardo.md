@@ -91,6 +91,7 @@ The Business Model is essentialy structured as a **Software As A Service** (*Saa
 
 ### Demographic + Psychographic Segmentation
 #### Admin
+- Age: 50-70
 - Profession: Project Manager, Management Engineer, Head of Operations
 - Main skills: Project Management, Technical Literacy (they have to know how to use and extract useful data from GeoControl), Environmental/Geotechnical Domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.)
 - Why do they use GeoControl? Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis
@@ -226,8 +227,16 @@ To summarize, they can:
 |  NFR2   |            *Usability*                        |     Desktop are able to put their credentials and authenticate  in <  30 sec       |  FR0         |
 |  NFR3   |             *Usability*                       |     Every distinct page is accessible within maximum 3 clicks    |    all FRs       |
 | NFR4 | *Usability* | Effort to learn how to use the whole page < 45 min | all FRs |
-| NFR5 | Response time for all the functions in normal server conditions (except for the Sign-in which is < 1 min): < 0.5 sec
-| NFRx .. |                                    |             |           |
+| NFR5 | *Efficiency* | Response time for all the functions in normal server conditions (except for the Sign-in which is < 1 min): < 0.5 sec| all FRs |
+| NFR6 | *Reliability* | No more than six measurements per year, per sensor, are lost| FR6 |
+| NFR7 | *Reliability* | No response, unexpected shutdown, freeze < 3 per user per year | all FRs |
+| NFR8 | *Reliability* |Availability of server: 99.999% on one year (0.3 days) | all FRs |
+| NFR9 | *Portability* |Web app should be available on browser: Chrome from 135, Safari from 18.4, Firefox from 137, Edge from 134, Opera from 116, Chrome for Android from 135, Safari for iOS from 18.4, Samsung Internet from 127, Firefox for Android from 137| all FRs |
+| NFR10 | *Maintainability* | Effort to fix a defect < 1 person month | all FRs |
+| NFR11 | *Maintainability* | System update can be performed in < 1.5 hour | all FRs |
+| NFR12 | *Security* | End users of type "Operator" and "Viewer" cannot access in any way any info related to users | FR1 |
+| NFR13 | *Security* | External web site visitors (not signed-up) are not able to access any information or resources | all FRs |
+| NFR14 | *Security* | External web site visitors (not signed-up) are not able to access any information or resources | all FRs |
 
 # Use case diagram and use cases
 
