@@ -256,6 +256,18 @@ To summarize, they can:
 |     Variants     |                      \<other normal executions>                      |
 |    Exceptions    |                        \<exceptions, errors >                        |
 
+### Use Case 1 (UC1): User Authentication
+
+| Actors Involved  | Admin, Operator, Viewer |
+| :--------------: | :---------------------: |
+| **Precondition** | A registered user exists and the system is running and accessible. |
+| **Post condition** | The user is authenticated and can access the website|
+| **Nominal Scenario** | The user enters the login info (username and password) and sends a POST to the server, which checks the credentials and validates them in order to log the user in.  |
+| **Variants TBD** | - A user might use alternative login flows if biometric or multi-factor authentication is supported (even though the API currently expects a username/password pair).<br>- The client may automatically redirect to a dashboard upon successful authentication. |
+| **Exceptions** | - **Invalid input data:** If required fields are missing or malformed, the API returns a 400 error (BadRequest).<br>- **Unauthorized credentials:** If the username/password combination is invalid, the API returns a 401 error (UnauthorizedError).<br>- **User not found:** If the user does not exist, a 404 error (NotFoundError) is returned.<br>- **Server error:** Any unexpected issues result in a 500 error (InternalServerError). |
+
+---
+
 ##### Scenario 1.1
 
 \<describe here scenarios instances of UC1>
@@ -266,14 +278,16 @@ To summarize, they can:
 
 \<only relevant scenarios should be described>
 
-|  Scenario 1.1  |                                                                            |
+|  Scenario 1.1| (Nominal Scenario)                                                                           |
 | :------------: | :------------------------------------------------------------------------: |
-|  Precondition  | \<Boolean expression, must evaluate to true before the scenario can start> |
-| Post condition |  \<Boolean expression, must evaluate to true after scenario is finished>   |
-|     Step#      |                                Description                                 |
-|       1        |                                                                            |
-|       2        |                                                                            |
-|      ...       |                                                                            |
+|  Precondition  | A registered user exists and the system is running and accessible. |
+| Post condition | The user is authenticated and can access the website  |
+|     **Step#**      |                                **Description**                                 |
+|       1        |    The user navigates to the login interface.                                                                        |
+|       2        |      The user enters their username and password.                                                                      |
+|      3       |       The client sends a POST request to the `/auth` endpoint with a JSON payload (e.g., `{ "username": "s0123465", "password": "FR90!5g@+ni" }`).                                                                    |
+| 4 |  The system validates the credentials against the user store. |
+5 | The user is logged-in
 
 ##### Scenario 1.2
 
