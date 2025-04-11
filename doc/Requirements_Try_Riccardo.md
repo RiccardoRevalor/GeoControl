@@ -89,12 +89,14 @@ The Business Model is essentialy structured as a **Software As A Service** (*Saa
 
 ## Personas - Profiling/Segmentation
 
-### Demographic + Psychographic Segmentation
-#### Admin
-- Age: 50-70
-- Profession: Project Manager, Management Engineer, Head of Operations
-- Main skills: Project Management, Technical Literacy (they have to know how to use and extract useful data from GeoControl), Environmental/Geotechnical Domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.)
-- Why do they use GeoControl? Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis
+Personas:
+### 1) Admin:
+Profession: Head of Operations @ Eni Plenitude
+- Age: 60
+- Main skills: Project Management, some Environmental/Geotechnical domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.), Human rescources management, decision planning
+- Main tasks: Coordinate the Energy Data Department, by managing sensors and extracting useful data. They also manage human rescources inside the department, by assigning tasks to other employees.
+- Current State of Art: They are currently working in a fragmented and divided environment, they have multiple separate databases/excel files for storing measurements inserted manually. Their main challenge is the lack of optimization, which makes the entire process highly time-consuming and inefficient. Moreover, they are not very suited with the current technological means.
+- How can GeoControl solve their problems? Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis. Also, GeoControl, being fully vertically integrated, can simplify their job by giving them the possibility to use a single platform to manage everything, thus overcoming thei potential technological disadvantage.
 - How do they interact with GeoControl: each task corresponds to an individual transaction applied to GeoControl. Each transaction is created by accessing GeoControl endpoints, set up to manage networks, gateways and sensors. Admins, and only admins, can also manage human resources like users.
 To summarize, they can:
   - add new users
@@ -110,18 +112,72 @@ To summarize, they can:
   - they can visualize and insert sensors measures
 
 
-#### Operator
-- Profession: anyone having network expertise such as Network Engineers, but also people who are skilled in these specific fields like Environmental, Civil Engineers, Urban planners.
-- Main skills: understanding of data manipulation and management, skilled and niche workers like Civil Engineers need to have core analytical skills such as GIS (Geographic Information Systems), Urban data analytics and Scenario modeling and simulations, while Environmental Engineers need to master Sensor data processing, Environmental data analysis and Regulatory reporting and compliance datasets. 
-- Why do they use GeoControl? GeoControl can offer every perk previously listed; another important advantage is that, since both Operators and Admin share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, communication times are sped up.
+### 2) Admin:
+- Profession: The technical administrator of the municipality of the city of Bardonecchia
+- Age: 40
+- Main skills: Environmental/Geotechnical domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.) in order to manage the technical and environmental area of Bardonecchia, a mountain municipality, Human rescources management, decision planning, Institutional Communication. 
+- Main task: Manage the technical and environmental area of Bardonecchia by managing the whole sensors networks and profiling them. They also have to communicate with regional authorities, vendors, and stakeholders on how to use the sensors data to enhance the municipality decisions on environmental matters.
+- Current State of Art: They are currently working in a fragmented and divided environment, they have multiple separate databases/excel files for storing measurements inserted manually. Their main challenge is the lack of optimization, which makes the entire process highly time-consuming and inefficient. Also, Bardonecchia currently relies on small distinct sensors networks, so data are extracted by different multiple sources and is not always structured and formatted in the same way.
+How can GeoControl solve their problems? Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis. Also, GeoControl, being fully vertically integrated, can simplify their job by giving them the possibility to use a single platform to merge all the sensors networks in one place.
+How do they interact with GeoControl: each task corresponds to an individual transaction applied to GeoControl. Each transaction is created by accessing GeoControl endpoints, set up to manage networks, gateways and sensors. Admins, and only admins, can also manage human resources like users.
+To summarize, they can:
+  - add new users
+  - delete and manage users
+  - create new networks from the ground up by:
+    - adding new sensors
+    - adding new gateways
+    - formalize the network structure
+  - they can also change and delete networks by:
+    - changing or deleting sensors
+    - changing and deleting gateways
+    - changing and deleting networks
+  - they can visualize and insert sensors measures
+
+### 3) Operator:
+- Profession: Network Engineer for Cisco, Cisco NatureWatcher network
+- Age: 57
+- Main Skills: Strong background in networking protocols, edge computing, and IoT infrastructure deployment. Skilled in configuring gateways, optimizing network topologies, and troubleshooting connectivity issues in remote environments.
+- Main Tasks: Responsible for designing and maintaining the communication infrastructure between various sensors installed on the Cisco NatureWatcher network. Often works in challenging environments to ensure stable data flow, performs on-site diagnostics, and updates firmware or network settings on remote gateways.
+- Current State of the Art: Uses fragmented tools to manage devices, often needing to SSH into each node manually. Firmware updates and connectivity checks require multiple steps and physical intervention. Lack of a unified interface makes coordination with field teams slow and error-prone.
+- How can GeoControl solve their problems? GeoControl provides a centralized interface to monitor the entire device network, enabling remote diagnostics and updates, streamlining configuration tasks, and reducing the need for on-site interventions. It also allows the engineer to visualize network performance metrics and connectivity health in real time.
+- How do they interact with GeoControl? They have access to most admin-level features related to device and gateway management, but they do not handle user administration. Their role is focused on maintaining the network layer and ensuring data is flowing reliably through the system.
+
+
+
+
+### 4) Operator:
+- Profession: Environmental Operator at a consortium that deals with environmental monitoring in mountain areas
+Age: 30
+- Main skills: Skilled in installing, replacing, and maintaining sensors and gateways. 
+- Main tasks: They have to monitor sensors data in real time and check all the devices are currently working OK. Their duty is also to manually insert new data on the consortium database system.
+- Current State of the Art: They have to experience very long procedures to register, update or remove sensors from both the physical and logical networks
+- How can GeoControl solve their problems? GeoControl can offer them te opportunity to speed up their tasks by offering them rapid access for data transfering.
+- How can GeoControl solve their problems? GeoControl can offer every perk previously listed; another important advantage is that, since both Operators and Admin share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, communication times are sped up.
 - How do they interact with GeoControl? They are able to perform the same task as Admins, but they aren't allowed to access user-related functionalities (like CRUDing users).
 
 
-#### Viewer
-- Profession: anyone having to extract data to perform predictive and sector analysis such as Data Scientists and Business Analysts. Professionals specialized in the management, monitoring, and conservation of natural ecosystems, particularly forests and mountain environments, like Forestry or Environmental Technician, are also suitable to be considered as Viewers.
-- Main skills: Data Scientists and Business Analysts need to be able to extract relevant information and patterns from data, by applying predictive and machine learning algorithms. Forestry or Environmental Technicians needs to compare data with their biome experience in order to collaborate with public authorities and compyl with regulations
-- Why do they use GeoControl? GeoControl can offer every perk previously listed; another important advantage is that, since both Operators, Viewers and Admins share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, communication times are sped up.
+### 5) Viewer:
+- Profession: Business Analyst for RealAnalyses.com
+Age: 40
+- Main skills: Extract relevant information and patterns from data, by applying predictive and machine learning algorithms.
+Current State of the Art: bad data formatting
+- Current state of the Art: They aim to extract patterns from data but they are forced to use multiple platforms to access many different data, which are also formatted in the most different ways. This causes a rather large overhead because they have to spend time to fix all this conflicts. They also have to pay subscriptions to multiple data sources.
+- How can GeoControl solve their problems? GeoControl can offer every perk previously listed; Being one single platform, thhey now have to pay just one subscription to have access to all the network data. Another important advantage is that, since both Operators, Viewers and Admins share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, communication times are sped up.
 - How do they interact with GeoControl? They are only able to access to the GET endpoints to visualize data.
+
+
+### 6) Viewer:
+- Profession: Environmental Risk Consultant at TerraScope Analytics
+- Age: 45
+- Main Skills: Expertise in geospatial data analysis, environmental risk modeling, and interpretation of satellite imagery and sensor data. Skilled in GIS platforms and Python-based analytics.
+- Current State of the Art: Uses a variety of disconnected tools and manual data collection methods to monitor environmental risks, often relying on outdated data sources or custom scripts to preprocess inconsistent datasets. This limits their ability to respond quickly to critical environmental events.
+- How can GeoControl solve their problems? GeoControl allows them to access up-to-date, harmonized data from various sensors and locations through a single dashboard. This eliminates the need for manual data wrangling and reduces the risk of missing crucial signals. The platform also helps maintain alignment with field Operators and Admins, ensuring quick validation and response when potential threats arise.
+- How do they interact with GeoControl? They access only the GET endpoints, using the platform to visualize risk indicators, historical trends, and alert patterns through intuitive dashboards and map-based interfaces.
+
+
+
+
+
 
 
  
