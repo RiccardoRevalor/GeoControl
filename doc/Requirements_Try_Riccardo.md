@@ -256,7 +256,7 @@ To summarize, they can:
 |     Variants     |                      \<other normal executions>                      |
 |    Exceptions    |                        \<exceptions, errors >                        |
 
-### Use Case 1 (UC1): User Authentication
+### Use Case 1 (UC1): Authentication
 
 | Actors Involved  | Admin, Operator, Viewer |
 | :--------------: | :---------------------: |
@@ -264,11 +264,10 @@ To summarize, they can:
 | **Post condition** | The user is authenticated and can access the website|
 | **Nominal Scenario** | The user enters the login info (username and password) and sends a POST to the server, which checks the credentials and validates them in order to log the user in.  |
 | **Variants TBD** | - A user might use alternative login flows if biometric or multi-factor authentication is supported (even though the API currently expects a username/password pair).<br>- The client may automatically redirect to a dashboard upon successful authentication. |
-| **Exceptions** | - **Invalid input data:** If required fields are missing or malformed, the API returns a 400 error (BadRequest).<br>- **Unauthorized credentials:** If the username/password combination is invalid, the API returns a 401 error (UnauthorizedError).<br>- **User not found:** If the user does not exist, a 404 error (NotFoundError) is returned.<br>- **Server error:** Any unexpected issues result in a 500 error (InternalServerError). |
+| **Exceptions** | - **Invalid input data:** If required fields are missing or malformed, the API returns a 400 error (BadRequest).<br>- **Unauthorized credentials:** If the username/password combination is invalid, the API returns a 401 error (UnauthorizedError).<br>- **User not found:** If the user does not exist, a 404 error (NotFoundError) is returned.<br>- **Internal server error:** Any unexpected issues result in a 500 error (InternalServerError). |
 
----
 
-##### Scenario 1.1
+#### Scenario 1.1
 
 \<describe here scenarios instances of UC1>
 
@@ -278,24 +277,358 @@ To summarize, they can:
 
 \<only relevant scenarios should be described>
 
-|  Scenario 1.1| (Nominal Scenario)                                                                           |
+|  Scenario 1.1| (Nominal Scenario - 200)                                                                           |
 | :------------: | :------------------------------------------------------------------------: |
 |  Precondition  | A registered user exists and the system is running and accessible. |
 | Post condition | The user is authenticated and can access the website  |
-|     **Step#**      |                                **Description**                                 |
-|       1        |    The user navigates to the login interface.                                                                        |
-|       2        |      The user enters their username and password.                                                                      |
-|      3       |       The client sends a POST request to the `/auth` endpoint with a JSON payload (e.g., `{ "username": "s0123465", "password": "FR90!5g@+ni" }`).                                                                    |
-| 4 |  The system validates the credentials against the user store. |
-5 | The user is logged-in
+|     **Step#**      |  **Description**                                 |
+| 1 | The user navigates to the login interface. |
+| 2 | The user enters their (correct) username and password.       |
+| 3 | The client submits a POST request to the `/auth` endpoint with a JSON payload (e.g., `{ "username": "s0123465", "password": "FR90!5g@+ni" }`).|
+| 4 |  The system validates the credentials against the user store, returns *200*. |
+| 5 | Token generated successfully: the user is logged-in |
 
-##### Scenario 1.2
+#### Scenario 1.2
 
-##### Scenario 1.x
+|  Scenario 1.2| (Invalid input data - 400) |
+| :------------: | :---------------------------: |
+|  Precondition  | A registered user exists and the system is running and accessible. |
+| Post condition | The user is not authenticated. An error (400 - BadRequest) is returned. |
+|     **Step#**      | **Description** |
+| 1 | The user navigates to the login interface. |
+| 2 | The user enters their username (not the password).       |
+| 3 | The user submits a POST request to the `/auth` endpoint with a JSON payload (e.g., `{ "username": "s0123465" }`). |
+| 4 | The server receives the malformed request and returns a *400 - BadRequest* error. |
+| 5 | The client displays an error message: "Missing required fields." |
 
-### Use case 2, UC2
+#### Scenario 1.3
 
-..
+|  Scenario 1.3| (Invalid username or password - 401) |
+| :------------: | :---------------------------: |
+|  Precondition  | A registered user exists and the system is running and accessible. |
+| Post condition | The user is not authenticated. An error (401 - Invalid username or password) is returned. |
+|     **Step#**      | **Description** |
+| 1 | The user navigates to the login interface. |
+| 2 | The user enters their (wrong) username and password.       |
+| 3 | The client submits a POST request to the `/auth` endpoint with a JSON payload (e.g., `{ "username": "s0123465", "password": "XXXXxxxx" }`).|
+| 4 | The server compares credentials and returns a *401 - UnauthorizedError*. |
+| 5 | The client displays an error message: "Invalid username or password." |
+
+
+#### Scenario 1.4
+
+|  Scenario 1.4| (User Not Found - 404) |
+| :------------: | :---------------------------: |
+|  Precondition  | A non-registered user is used for the login and the system is running and accessible. |
+| Post condition | The user is not authenticated. An error (404 - User Not Found) is returned. |
+|     **Step#**      | **Description** |
+| 1 | The user navigates to the login interface. |
+| 2 | The user enters their username and password, the username does not exist in the system. |
+| 3 | The client submits a POST request to the `/auth` endpoint with a JSON payload (e.g., `{ "username": "a000000", "password": "FR90!5g@+ni" }`).|
+| 4 | The server cannot find the user and returns a *404 - NotFoundError*. |
+| 5 | The client displays an error message: "User not found." |
+
+
+#### Scenario 1.5
+
+|  Scenario 1.5| (Internal Server Error - 500) |
+| :------------: | :---------------------------: |
+|  Precondition  | A registered user exists but a backend error occurs (e.g., DB is down). |
+| Post condition | The user is not authenticated. An error (500 - Internal Server Error) is returned. |
+|     **Step#**      | **Description** |
+| 1 | The user navigates to the login interface. |
+| 2 | The user enters their (correct) username and password. |
+| 3 | The client submits a POST request to the `/auth` endpoint with a JSON payload (e.g., `{ "username": "s0123465", "password": "FR90!5g@+ni" }`).|
+| 4 | The server encounters an unexpected error (e.g., DB unavailable) and returns a *500 -  InternalServerError*. |
+| 5 | The client displays a message: "Unexpected error. Please try again later." |
+
+
+
+### Use case 2 (UC2): User Management – Create a new user
+
+| Actors Involved  | Admin |
+| :--------------: | :---: |
+| **Precondition** | Admin user is authenticated and holds a valid token and the system is running and accessible. |
+| **Post condition** | A new user is created in the system. |
+| **Nominal Scenario** | Admin sends a POST request to `/users` with valid user data. The system creates the user and responds with *201 - User created*. |
+| **Variants TBD** | - Optional fields like `description` might be added.<br>- Password strength checks could be enforced client-side. |
+| **Exceptions** | - **Invalid input data:** if required fields are missing or malformed.<br>- **Unauthorized:** if no or invalid token is provided.<br>- Insufficient Rights** if user is not an Admin.<br>- **Username already in use** if the username already exists.<br>- **Internal server error** for unexpected issues. |
+
+
+#### Scenario 2.1
+
+|  Scenario 2.1| (Nominal scenario - 200) |
+| :------------: | :------------------------------: |
+| Precondition | Admin is authenticated and the system is running and accessible. |
+| Post condition | The new user is created. |
+| **Step#** | **Description** |
+| 1 | Admin accesses the user creation interface. |
+| 2 | Admin fills in `username`, `password`, and `type`. |
+| 3 | Client sends POST to `/users` with a JSON payload (e.g., `{ "username": "s0123465", "password": "FR90!5g@+ni", "type": "admin" }`). |
+| 4 | Server validates and creates the user, returns *201*. |
+| 5 | Client shows confirmation to Admin. |
+
+
+#### Scenario 2.2
+
+|  Scenario 2.2 | (Unauthorized - 401) |
+| :-----------: | :-----------------------------: |
+| Precondition | Admin is not properly authenticated and the system is running and accessible. |
+| Post condition | Action is blocked, 401 error. |
+| **Step#** | **Description** |
+| 1 | Admin accesses the user creation interface. |
+| 2 | Admin fills in `username`, `password`, and `type`. |
+| 3 | Client sends POST to `/users` with a JSON payload (e.g., `{ "username": "s0123465", "password": "FR90!5g@+ni", "type": "admin" }`) with no or expired token. |
+| 4 | The server returns a *401 - UnauthorizedError*. |
+| 5 | The client displays an error message: "The token is not valid: please authenticate again in order to proceed." |
+
+
+
+#### Scenario 2.3 
+
+|  Scenario 2.3 | (Insufficient rights - 403) |
+| :-----------: | :-----------------------------: |
+| Precondition | A non-admin user attempts to access the endpoint and the system is running and accessible. |
+| Post condition | Action is blocked, 403 error. |
+| **Step#** | **Description** |
+| 1 | Operator tries to send a POST to `/users` with a JSON payload (e.g., `{ "username": "s0123465", "password": "FR90!5g@+ni", "type": "admin" }`). |
+| 2 | The server returns *403 - InsufficientRightsError*. |
+
+
+
+#### Scenario 2.4
+
+|  Scenario 2.4 | (Username already in use - 409) |
+| :-----------: | :-----------------------------: |
+| Precondition | Admin is authenticated and the system is running and accessible. |
+| Post condition | No user is created, 409 error. |
+| **Step#** | **Description** |
+| 1 | Admin accesses the user creation interface. |
+| 2 | Admin fills in `username`, `password`, and `type`, with an username already in use|
+| 3 | Client sends POST to `/users` with a JSON payload (e.g., `{ "username": "s0123465", "password": "FR90!5g@+ni", "type": "admin" }`). |
+| 4 | Server returns 409 Conflict with message `"Entity with code xxxxx already exists"`. |
+| 4 | The server finds an existing user with the same username and returns a *409 - ConflictError*. |
+| 5 | The client displays an error message: "Already existing username: please choose another one." |
+
+
+
+
+### Use Case 3 (UC3): User Management - Retrieve All Users
+
+| Actors Involved  | Admin |
+| :--------------: | :---: |
+| **Precondition** | Admin user is authenticated with a valid token and the system is running and accessible. |
+| **Post condition** | The system returns a list of all users. |
+| **Nominal Scenario** | Admin sends a GET request to `/users`. The server validates the token and returns all user records. |
+| **Variants TBD** | - The system might support pagination or filtering in future versions. |
+| **Exceptions** | - **Unauthorized**: token is missing or invalid.<br>- **Insufficient Rights**: user is not an admin.<br>- **Internal Server Error**: backend issue. |
+
+#### Scenario 3.1
+
+|  Scenario 3.1 | (Nominal scenario - 200) |
+| :-----------: | :------------------------: |
+| Precondition | Admin is authenticated and the system is running and accessible. |
+| Post condition | List of users is returned. |
+| **Step#** | **Description** |
+| 1 | Admin accesses the user management panel. |
+| 2 | Client sends a GET request to `/users` with his token. |
+| 3 | Server verifies token and role, returns *200* |
+| 4 | Client shows the list of users. |
+
+
+### Use Case 4 (UC4): User Management - Retrieve a Specific User
+
+| Actors Involved  | Admin |
+| :--------------: | :---: |
+| **Precondition** | Admin is authenticated with a valid token and the system is running and accessible. |
+| **Post condition** | The server returns details of the requested user. |
+| **Nominal Scenario** | Admin sends GET request to `/users/{username}` and receives the corresponding user data. |
+| **Variants TBD** | - The username might be pre-populated via UI search or filters. |
+| **Exceptions** | - **Unauthorized** if token is missing or invalid.<br>- **Insufficient Rights** if user is not an admin.<br>- **NotFound** if user does not exist.<br>- **Internal Server Error** for backend issues. |
+
+
+#### Scenario 4.1
+
+| Scenario 4.1 | (Nominal scenario - 200) |
+| :----------: | :-------------------------------: |
+| Precondition | Admin is authenticated with a valid token and the system is running and accessible. |
+| Post condition | The requested user's info is displayed |
+| **Step#** | **Description** |
+| 1 | Admin accesses the user management panel. |
+| 2 | Admin searches for user `s123456`. |
+| 3 | Client sends GET to `/users/s123456`. |
+| 4 | Server verifies token and role. |
+| 5 | Server returns 200 OK with the user's data. |
+
+
+#### Scenario 4.2
+
+| Scenario 4.2 | (User not found - 404) |
+| :----------: | :------------------------------: |
+| Precondition | Admin is authenticated with a valid token and the system is running and accessible. |
+| Post condition | The user is returned, error 404 is returned. |
+| **Step#** | **Description** |
+| 1 | Admin accesses the user management panel. |
+| 2 | Admin searches for user `a000000`. |
+| 2 | Admin tries to access `/users/a000000`. |
+| 3 | Server checks user existence and returns a *404 - NotFoundError*. |
+| 5 | The client displays an error message: "User not found." |
+
+
+### Use Case 5 (UC5): User Management - Delete a User 
+
+| Actors Involved  | Admin |
+| :--------------: | :---: |
+| **Precondition** | Admin is authenticated with a valid token and the system is running and accessible. |
+| **Post condition** | The specified user is removed from the system. |
+| **Nominal Scenario** | Admin sends DELETE request to `/users/{username}`. The system removes the user and returns 204 (No Content). |
+| **Variants TBD** | - UI may confirm deletion before proceeding.<br>- Deleting the last admin may be restricted (future variant). |
+| **Exceptions** | - **Unauthorized** if invalid or wrong token is present.<br>- **Insufficient Rights** if role is not Admin.<br>- **User Not Found** if user doesn't exist.<br>- **Internal Server Error** if backend fails. |
+
+
+#### Scenario 5.1 
+
+| Scenario 5.1 | (Nominal scenario - 200) |
+| :----------: | :-------------------: |
+| Precondition | Admin is authenticated with a valid token and the system is running and accessible. |
+| Post condition | The user is removed from the system. |
+| **Step#** | **Description** |
+
+| 1 | Admin accesses the user management panel. |
+| 2 | Admin selects user `s123456` to delete. |
+| 3 | Client sends DELETE request to `/users/s123456`. |
+| 4 | Server verifies token and role. |
+| 4 | Server deletes user and returns *204*. | 
+
+
+### Use Case 6 (UC6): Networks Management - Retrieve all networks
+
+| Actors Involved  | Admin, Operator, Viewer |
+| :--------------: | :---------------------: |
+| **Precondition** | Authenticated user with valid token and the system is running and accessible. |
+| **Post condition** | Network list is retrieved. |
+| **Nominal Scenario** | The user sends a GET request to `/networks`. The server returns 200 with the requested data. |
+| **Variants TBD** | - If the user is a viewer, returned data is read-only.<br>- Querying specific codes filters results. |
+| **Exceptions** | - **Unauthorized** if token is missing or invalid.<br>-  **InternalServerError** for backend issues. |
+
+
+
+#### Scenario 6.1 
+
+| Scenario 3.1 | (Nominal scenario - 200) |
+| :----------: | :-------------------------------------------: |
+| Precondition | User is authenticated with valid token and the system is running and accessible. |
+| Post condition | A list of networks is returned. |
+| **Step#** | **Description** |
+| 1 | User navigates to the network overview. |
+| 2 | Client sends GET request to `/networks`. |
+| 3 | Server verifies token and role, returns *200* |
+| 4 | Client shows the list of networks. |
+
+
+### Use Case 7 (UC7): Networks Management – Create a New Network
+
+| Actors Involved  | Admin, Operator |
+| :--------------: | :-------------: |
+| **Precondition** | Authenticated Admin or Operator with valid token and the system is running and accessible. |
+| **Post condition** | A new network is created. |
+| **Nominal Scenario** | The user sends a POST request to `/networks` with valid data. The server creates the network and returns 201. |
+| **Variants TBD** | - The request may include nested gateways/sensors, but they are ignored. |
+| **Exceptions** | - **Invalid input data** for invalid or missing fields.<br>- **Unauthorized** if token is missing or invalid.<br>- **Insufficient Rights** for Viewers.<br>- **Network code already in use** if network code already exists.<br>- **Internal Server Error** for backend issues. |
+
+#### Scenario 7.1
+
+| Scenario 7.1 | (Nominal scenario – 201) |
+| :----------: | :------------------------------: |
+| Precondition | Authenticated Admin or Operator with valid token and the system is running and accessible. |
+| Post condition | Network is successfully created |
+| **Step#** | **Description** |
+| 1 | User accesses the create network form. |
+| 2 | Fills in `code`, `name`, and `description`. |
+| 3 | Client sends POST request to `/networks` with JSON payload (e.g., `{ "code": "NET01", "name": "Alp Monitor", "description": "Alpine Weather Monitoring Network }`). |
+| 4 | Server validates and creates the network, returns *201*. |
+| 5 | Client shows confirmation to User. |
+
+
+### Use Case 8 (UC8): Networks Management – Retrieve a Specific Network
+
+| Actors Involved  | Admin, Operator, Viewer |
+| :--------------: | :---------------------: |
+| **Precondition** | Authenticated user with valid token and the system is running and accessible. |
+| **Post condition** | The specific network information is retrieved. |
+| **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}` and receives the network details. |
+| **Variants TBD** | - May support nested views (e.g., related gateways/sensors in UI). |
+| **Exceptions** | - **Unauthorized** if token is invalid.<br>- **Network Not Found** if the network code does not exist.<br>- **Internal Server Error** for backend issues. |
+
+#### Scenario 8.1
+
+| Scenario 8.1 | (Nominal scenario – 200) |
+| :----------: | :--------------------------: |
+| Precondition | User is authenticated |
+| Post condition | Network details are returned |
+| **Step#** | **Description** |
+
+| 1 | User navigates to the network overview. |
+| 1 | User selects a network (e.g., `NET001`). |
+| 2 | Client sends GET to `/networks/NET001`. |
+| 3 | Server validates token, returns *200*. |
+| 4 | Client shows the network info. |
+
+# 9 E 10 DA SISTEMARE
+
+## ✅ Use Case 9 (UC9): Networks Management – Update a Network
+
+| Actors Involved  | Admin, Operator |
+| :--------------: | :-------------: |
+| **Precondition** | Authenticated Admin or Operator with valid token. |
+| **Post condition** | The specified network is updated. |
+| **Nominal Scenario** | The user sends a PATCH request to `/networks/{networkCode}` with new values. |
+| **Variants TBD** | - The network code itself can be updated. |
+| **Exceptions** | - **400 BadRequest** for invalid/missing data.<br>- **401 Unauthorized** for missing/expired token.<br>- **403 InsufficientRights** for Viewers.<br>- **404 NotFound** if the network doesn't exist.<br>- **409 Conflict** if new code conflicts with existing one.<br>- **500 InternalServerError** for backend issues. |
+
+#### Scenario 9.1
+
+| Scenario 9.1 | (Nominal scenario – 204 No Content) |
+| :----------: | :-----------------------------: |
+| Precondition | Authenticated Admin or Operator |
+| Post condition | Network info is updated |
+| **Step#** | **Description** |
+| 1 | User chooses to edit a network (e.g., `NET01`). |
+| 2 | Updates name and description in UI. |
+| 3 | Client sends PATCH request to `/networks/NET01`. |
+| 4 | Server validates and applies changes. |
+| 5 | Server returns 204 No Content. |
+
+---
+
+## ✅ Use Case 10 (UC10): Networks Management – Delete a Network
+
+| Actors Involved  | Admin, Operator |
+| :--------------: | :-------------: |
+| **Precondition** | Authenticated Admin or Operator with valid token. |
+| **Post condition** | The specified network is deleted from the system. |
+| **Nominal Scenario** | The user sends a DELETE request to `/networks/{networkCode}`. The server deletes the record and returns 204. |
+| **Variants TBD** | - UI may prompt for confirmation before deletion. |
+| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 InsufficientRights** for Viewers.<br>- **404 NotFound** if network doesn’t exist.<br>- **500 InternalServerError** for backend failures. |
+
+#### Scenario 10.1
+
+| Scenario 10.1 | (Nominal scenario – 204 No Content) |
+| :-----------: | :-----------------------------: |
+| Precondition | Authenticated Admin or Operator |
+| Post condition | Network is deleted |
+| **Step#** | **Description** |
+| 1 | User selects network `NET01` for deletion. |
+| 2 | Client sends DELETE request to `/networks/NET01`. |
+| 3 | Server validates request and deletes the resource. |
+| 4 | Server returns 204 No Content. |
+
+---
+
+Let me know if you'd like to proceed with **Gateway** or **Sensor** management next, or would prefer to export these into a doc/markdown format!
+
+
+
 
 ### Use case x, UCx
 
