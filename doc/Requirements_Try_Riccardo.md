@@ -96,7 +96,7 @@ Profession: Head of Operations @ Eni Plenitude
 - Main skills: Project Management, some Environmental/Geotechnical domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.), Human rescources management, decision planning
 - Main tasks: Coordinate the Energy Data Department, by managing sensors and extracting useful data. They also manage human rescources inside the department, by assigning tasks to other employees.
 - Current State of Art: They are currently working in a fragmented and divided environment, they have multiple separate databases/excel files for storing measurements inserted manually. Their main challenge is the lack of optimization, which makes the entire process highly time-consuming and inefficient. Moreover, they are not very suited with the current technological means.
-- How can GeoControl solve their problems? Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis. Also, GeoControl, being fully vertically integrated, can simplify their job by giving them the possibility to use a single platform to manage everything, thus overcoming thei potential technological disadvantage.
+- How can GeoControl solve their problems? Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis. Also, GeoControl, being fully vertically integrated, can simplify their job by giving them the possibility to use a single platform to manage everything, thus overcoming their potential technological disadvantage.
 - How do they interact with GeoControl: each task corresponds to an individual transaction applied to GeoControl. Each transaction is created by accessing GeoControl endpoints, set up to manage networks, gateways and sensors. Admins, and only admins, can also manage human resources like users.
 To summarize, they can:
   - add new users
@@ -115,11 +115,11 @@ To summarize, they can:
 ### 2) Admin:
 - Profession: The technical administrator of the municipality of the city of Bardonecchia
 - Age: 40
-- Main skills: Environmental/Geotechnical domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.) in order to manage the technical and environmental area of Bardonecchia, a mountain municipality, Human rescources management, decision planning, Institutional Communication. 
+- Main skills: Environmental/Geotechnical domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.) in order to manage the technical and environmental area of Bardonecchia (a mountain municipality), human rescources management, decision planning, institutional Communication. 
 - Main task: Manage the technical and environmental area of Bardonecchia by managing the whole sensors networks and profiling them. They also have to communicate with regional authorities, vendors, and stakeholders on how to use the sensors data to enhance the municipality decisions on environmental matters.
 - Current State of Art: They are currently working in a fragmented and divided environment, they have multiple separate databases/excel files for storing measurements inserted manually. Their main challenge is the lack of optimization, which makes the entire process highly time-consuming and inefficient. Also, Bardonecchia currently relies on small distinct sensors networks, so data are extracted by different multiple sources and is not always structured and formatted in the same way.
-How can GeoControl solve their problems? Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis. Also, GeoControl, being fully vertically integrated, can simplify their job by giving them the possibility to use a single platform to merge all the sensors networks in one place.
-How do they interact with GeoControl: each task corresponds to an individual transaction applied to GeoControl. Each transaction is created by accessing GeoControl endpoints, set up to manage networks, gateways and sensors. Admins, and only admins, can also manage human resources like users.
+- How can GeoControl solve their problems? Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis. Also, GeoControl, being fully vertically integrated, can simplify their job by giving them the possibility to use a single platform to merge all the sensors networks in one place.
+- How do they interact with GeoControl: each task corresponds to an individual transaction applied to GeoControl. Each transaction is created by accessing GeoControl endpoints, set up to manage networks, gateways and sensors. Admins, and only admins, can also manage human resources like users.
 To summarize, they can:
   - add new users
   - delete and manage users
@@ -147,22 +147,20 @@ To summarize, they can:
 
 ### 4) Operator:
 - Profession: Environmental Operator at a consortium that deals with environmental monitoring in mountain areas
-Age: 30
+- Age: 30
 - Main skills: Skilled in installing, replacing, and maintaining sensors and gateways. 
 - Main tasks: They have to monitor sensors data in real time and check all the devices are currently working OK. Their duty is also to manually insert new data on the consortium database system.
 - Current State of the Art: They have to experience very long procedures to register, update or remove sensors from both the physical and logical networks
-- How can GeoControl solve their problems? GeoControl can offer them te opportunity to speed up their tasks by offering them rapid access for data transfering.
-- How can GeoControl solve their problems? GeoControl can offer every perk previously listed; another important advantage is that, since both Operators and Admin share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, communication times are sped up.
+- How can GeoControl solve their problems? GeoControl can offer every perk previously listed; another important advantage is that, since both Operators and Admin share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, both communication and access times for data transfering are sped up.
 - How do they interact with GeoControl? They are able to perform the same task as Admins, but they aren't allowed to access user-related functionalities (like CRUDing users).
 
 
 ### 5) Viewer:
 - Profession: Business Analyst for RealAnalyses.com
-Age: 40
+- Age: 40
 - Main skills: Extract relevant information and patterns from data, by applying predictive and machine learning algorithms.
-Current State of the Art: bad data formatting
 - Current state of the Art: They aim to extract patterns from data but they are forced to use multiple platforms to access many different data, which are also formatted in the most different ways. This causes a rather large overhead because they have to spend time to fix all this conflicts. They also have to pay subscriptions to multiple data sources.
-- How can GeoControl solve their problems? GeoControl can offer every perk previously listed; Being one single platform, thhey now have to pay just one subscription to have access to all the network data. Another important advantage is that, since both Operators, Viewers and Admins share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, communication times are sped up.
+- How can GeoControl solve their problems? GeoControl can offer every perk previously listed; Being one single platform, they now have to pay just one subscription to have access to all the network data. Another important advantage is that, since both Operators, Viewers and Admins share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, communication times are sped up.
 - How do they interact with GeoControl? They are only able to access to the GET endpoints to visualize data.
 
 
