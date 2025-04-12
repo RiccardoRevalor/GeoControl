@@ -282,17 +282,18 @@ Current State of the Art: bad data formatting
 |  NFR1   |      *Usability*                              |    Users on smartphone are able to put their credentials and authenticate  in <  1 min       |  FR0         |
 |  NFR2   |            *Usability*                        |     Desktop are able to put their credentials and authenticate  in <  30 sec       |  FR0         |
 |  NFR3   |             *Usability*                       |     Every distinct page is accessible within maximum 3 clicks    |    all FRs       |
-| NFR4 | *Usability* | Effort to learn how to use the whole page < 45 min | all FRs |
-| NFR5 | *Efficiency* | Response time for all the functions in normal server conditions (except for the Sign-in which is < 1 min): < 0.5 sec| all FRs |
-| NFR6 | *Reliability* | No more than six measurements per year, per sensor, are lost| FR6 |
-| NFR7 | *Reliability* | No response, unexpected shutdown, freeze < 3 per user per year | all FRs |
-| NFR8 | *Reliability* |Availability of server: 99.999% on one year (0.3 days) | all FRs |
-| NFR9 | *Portability* |Web app should be available on browser: Chrome from 135, Safari from 18.4, Firefox from 137, Edge from 134, Opera from 116, Chrome for Android from 135, Safari for iOS from 18.4, Samsung Internet from 127, Firefox for Android from 137| all FRs |
-| NFR10 | *Maintainability* | Effort to fix a defect < 1 person month | all FRs |
-| NFR11 | *Maintainability* | System update can be performed in < 1.5 hour | all FRs |
-| NFR12 | *Security* | End users of type "Operator" and "Viewer" cannot access in any way any info related to users | FR1 |
-| NFR13 | *Security* | External web site visitors (not signed-up) are not able to access any information or resources | all FRs |
+|  NFR4 | *Usability* | The client interface is compatible with the WCAG 2.1 Accessibility Standards, A Level | all FRs |
+| NFR5 | *Usability* | Effort to learn how to use the whole page < 45 min | all FRs |
+| NFR6 | *Efficiency* | Response time for all the functions in normal server conditions (except for the Sign-in which is < 1 min): < 0.5 sec| all FRs |
+| NFR7 | *Reliability* | No more than six measurements per year, per sensor, are lost| FR6 |
+| NFR8 | *Reliability* | No response, unexpected shutdown, freeze < 3 per user per year | all FRs |
+| NFR9 | *Reliability* | Availability of server: 99.999% on one year (0.3 days) | all FRs |
+| NFR10 | *Portability* | Web app should be available on browser: Chrome from 135, Safari from 18.4, Firefox from 137, Edge from 134, Opera from 116, Chrome for Android from 135, Safari for iOS from 18.4, Samsung Internet from 127, Firefox for Android from 137| all FRs |
+| NFR11 | *Maintainability* | Effort to fix a defect < 1 person month | all FRs |
+| NFR12 | *Maintainability* | System update can be performed in < 1.5 hour | all FRs |
+| NFR13 | *Security* | End users of type "Operator" and "Viewer" cannot access in any way any info related to users | FR1 |
 | NFR14 | *Security* | External web site visitors (not signed-up) are not able to access any information or resources | all FRs |
+| NFR15 | *Security* | Passwords must be stored using a secure one-way hashing algorithm (e.g., bcrypt) | FR0, FR1 |
 
 # Use case diagram and use cases
 
@@ -462,7 +463,7 @@ Current State of the Art: bad data formatting
 | 1 | Admin accesses the user creation interface. |
 | 2 | Admin fills in `username`, `password`, and `type`, with an username already in use|
 | 3 | Client sends POST to `/users` with a JSON payload (e.g., `{ "username": "s0123465", "password": "FR90!5g@+ni", "type": "admin" }`). |
-| 4 | Server returns 409 Conflict with message `"Entity with code xxxxx already exists"`. |
+| 4 | Server returns 409 Conflict with message `"User with code xxxxx already exists"`. |
 | 4 | The server finds an existing user with the same username and returns a *409 - ConflictError*. |
 | 5 | The client displays an error message: "Already existing username: please choose another one." |
 
@@ -490,6 +491,43 @@ Current State of the Art: bad data formatting
 | 2 | Client sends a GET request to `/users` with his token. |
 | 3 | Server verifies token and role, returns *200* |
 | 4 | Client shows the list of users. |
+
+#### Scenario 3.2
+
+| Scenario 3.2 | (Unauthorized - 401) |
+| :----------: | :------------------: |
+| Precondition | The token is missing or invalid. |
+| Post condition | The request is rejected with an error message. |
+| **Step#** | **Description** |
+| 1 | Admin accesses the user management panel. |
+| 2 | Client sends a GET request to `/users` **without a token or with an expired/invalid token**. |
+| 3 | Server detects the missing/invalid token and returns *401 Unauthorized*. |
+| 4 | Client shows an authentication error and prompts the user to log in again. |
+
+#### Scenario 3.3
+
+| Scenario 3.3 | (Forbidden - 403) |
+| :----------: | :----------------: |
+| Precondition | A non-admin user tries to access the user list. |
+| Post condition | The request is rejected with a *403 Forbidden*. |
+| **Step#** | **Description** |
+| 1 | A regular user tries to access the user management panel. |
+| 2 | Client sends a GET request to `/users` with a valid token. |
+| 3 | Server verifies the token and role, determines user is not admin, and returns *403 Forbidden*. |
+| 4 | Client shows an authorization error message and cannot proceed further. |
+
+#### Scenario 3.4
+
+| Scenario 3.4 | (Internal Server Error - 500) |
+| :----------: | :----------------------------: |
+| Precondition | Admin is authenticated but the backend service encounters a failure. |
+| Post condition | The system returns a *500 Internal Server Error*. |
+| **Step#** | **Description** |
+| 1 | Admin accesses the user management panel. |
+| 2 | Client sends a GET request to `/users` with a valid token. |
+| 3 | Server tries to retrieve user data but fails due to an internal issue (e.g., DB connection failure). |
+| 4 | Server returns *500 Internal Server Error*. |
+| 5 | Client shows a generic error message or "Try again later". |
 
 
 ### Use Case 4 (UC4): User Management - Retrieve a Specific User
@@ -555,6 +593,21 @@ Current State of the Art: bad data formatting
 | 3 | Client sends DELETE request to `/users/s123456`. |
 | 4 | Server verifies token and role. |
 | 4 | Server deletes user and returns *204*. | 
+
+
+#### Scenario 5.2
+
+| Scenario 5.2 | (User Not Found - 404) |
+| :----------: | :---------------------: |
+| Precondition | Admin is authenticated with a valid token and the system is running and accessible. |
+| Post condition | System returns a 404 error indicating the user to be deleted does not exist. |
+| **Step#** | **Description** |
+| 1 | Admin accesses the user management panel. |
+| 2 | Admin selects a user `s999999` (non-existent) to delete. |
+| 3 | Client sends DELETE request to `/users/s999999`. |
+| 4 | Server verifies token and role. |
+| 5 | Server does not find the specified user and returns *404 Not Found*. |
+| 6 | Client shows a "User not found" error message, and the deletion is not succesful. |
 
 
 ### Use Case 6 (UC6): Networks Management - Retrieve all networks
@@ -632,7 +685,7 @@ Current State of the Art: bad data formatting
 
 # 9 E 10 DA SISTEMARE
 
-## ✅ Use Case 9 (UC9): Networks Management – Update a Network
+### Use Case 9 (UC9): Networks Management – Update a Network
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
@@ -653,11 +706,10 @@ Current State of the Art: bad data formatting
 | 2 | Updates name and description in UI. |
 | 3 | Client sends PATCH request to `/networks/NET01`. |
 | 4 | Server validates and applies changes. |
-| 5 | Server returns 204 No Content. |
+| 5 | Server returns 204 No Content to notify network has been updated succesfully. |
 
----
 
-## ✅ Use Case 10 (UC10): Networks Management – Delete a Network
+### Use Case 10 (UC10): Networks Management – Delete a Network
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
@@ -679,9 +731,20 @@ Current State of the Art: bad data formatting
 | 3 | Server validates request and deletes the resource. |
 | 4 | Server returns 204 No Content. |
 
----
+#### Scenario 10.2
 
-Let me know if you'd like to proceed with **Gateway** or **Sensor** management next, or would prefer to export these into a doc/markdown format!
+| Scenario 10.2 | (Network Not Found – 404) |
+| :-----------: | :------------------------: |
+| Precondition | Authenticated Admin or Operator |
+| Post condition | Server responds with 404 Not Found |
+| **Step#** | **Description** |
+| 1 | User selects a non-existent network `NET99` for deletion. |
+| 2 | Client sends DELETE request to `/networks/NET99`. |
+| 3 | Server validates the token and role. |
+| 4 | Server does not find the specified network in the database. |
+| 5 | Server returns *404 Not Found*. |
+| 6 | Client displays a "Network not found" error message. |
+
 
 
 
