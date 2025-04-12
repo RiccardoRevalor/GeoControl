@@ -639,7 +639,7 @@ Current State of the Art: bad data formatting
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
-| **Precondition** | Authenticated Admin or Operator with valid token and the system is running and accessible. |
+| **Precondition** | Admin is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | A new network is created. |
 | **Nominal Scenario** | The user sends a POST request to `/networks` with valid data. The server creates the network and returns 201. |
 | **Variants TBD** | - The request may include nested gateways/sensors, but they are ignored. |
@@ -649,7 +649,7 @@ Current State of the Art: bad data formatting
 
 | Scenario 7.1 | (Nominal scenario – 201) |
 | :----------: | :------------------------------: |
-| Precondition | Authenticated Admin or Operator with valid token and the system is running and accessible. |
+| Precondition | Admin is authenticated with a valid token and the system is running and accessible. |
 | Post condition | Network is successfully created |
 | **Step#** | **Description** |
 | 1 | User accesses the create network form. |
@@ -663,7 +663,7 @@ Current State of the Art: bad data formatting
 
 | Actors Involved  | Admin, Operator, Viewer |
 | :--------------: | :---------------------: |
-| **Precondition** | Authenticated user with valid token and the system is running and accessible. |
+| **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | The specific network information is retrieved. |
 | **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}` and receives the network details. |
 | **Variants TBD** | - May support nested views (e.g., related gateways/sensors in UI). |
@@ -673,7 +673,7 @@ Current State of the Art: bad data formatting
 
 | Scenario 8.1 | (Nominal scenario – 200) |
 | :----------: | :--------------------------: |
-| Precondition | User is authenticated |
+| Precondition | Authenticated Admin or Operator with valid token, the selected network exists, the system is running and accessible. |
 | Post condition | Network details are returned |
 | **Step#** | **Description** |
 
@@ -689,7 +689,7 @@ Current State of the Art: bad data formatting
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
-| **Precondition** | Authenticated Admin or Operator with valid token. |
+| **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | The specified network is updated. |
 | **Nominal Scenario** | The user sends a PATCH request to `/networks/{networkCode}` with new values. |
 | **Variants TBD** | - The network code itself can be updated. |
@@ -699,7 +699,7 @@ Current State of the Art: bad data formatting
 
 | Scenario 9.1 | (Nominal scenario – 204 No Content) |
 | :----------: | :-----------------------------: |
-| Precondition | Authenticated Admin or Operator |
+| Precondition | Authenticated Admin or Operator with valid token, the selected network exists, the system is running and accessible. |
 | Post condition | Network info is updated |
 | **Step#** | **Description** |
 | 1 | User chooses to edit a network (e.g., `NET01`). |
@@ -713,7 +713,7 @@ Current State of the Art: bad data formatting
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
-| **Precondition** | Authenticated Admin or Operator with valid token. |
+| **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | The specified network is deleted from the system. |
 | **Nominal Scenario** | The user sends a DELETE request to `/networks/{networkCode}`. The server deletes the record and returns 204. |
 | **Variants TBD** | - UI may prompt for confirmation before deletion. |
@@ -723,19 +723,20 @@ Current State of the Art: bad data formatting
 
 | Scenario 10.1 | (Nominal scenario – 204 No Content) |
 | :-----------: | :-----------------------------: |
-| Precondition | Authenticated Admin or Operator |
+| Precondition | Authenticated Admin or Operator with valid token, the selected network exists, the system is running and accessible. |
 | Post condition | Network is deleted |
 | **Step#** | **Description** |
-| 1 | User selects network `NET01` for deletion. |
-| 2 | Client sends DELETE request to `/networks/NET01`. |
-| 3 | Server validates request and deletes the resource. |
-| 4 | Server returns 204 No Content. |
+| 1 | User navigates to the network overview. |
+| 2 | User selects a network (e.g., `NET001`) to be deleted. |
+| 3 | Client sends DELETE request to `/networks/NET01`. |
+| 4 | Server validates request and deletes the resource. |
+| 5 | Server returns 204 No Content. |
 
 #### Scenario 10.2
 
 | Scenario 10.2 | (Network Not Found – 404) |
 | :-----------: | :------------------------: |
-| Precondition | Authenticated Admin or Operator |
+| Precondition | Authenticated Admin or Operator with valid token, the system is running and accessible. |
 | Post condition | Server responds with 404 Not Found |
 | **Step#** | **Description** |
 | 1 | User selects a non-existent network `NET99` for deletion. |
@@ -746,6 +747,257 @@ Current State of the Art: bad data formatting
 | 6 | Client displays a "Network not found" error message. |
 
 
+### Use Case 11 (UC11): Gateways Management – Retrieve All Gateways of a Network
+
+| Actors Involved  | Admin, Operator, Viewer |
+| :--------------: | :---------------------: |
+| **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
+| **Post condition** | Returns a list of Gateways associated with the given network. |
+| **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/gateways`. The server returns a list of gateways with 200 OK. |
+| **Variants TBD** | - Support pagination or filtering by type/status. |
+| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 InsufficientRights** if user has no access to the network.<br>- **404 NotFound** if network does not exist.<br>- **500 InternalServerError** for backend failures. |
+
+#### Scenario 11.1
+
+| Scenario 11.1 | (Nominal scenario – 200) |
+| :----------: | :--------------------------: |
+| Precondition | Authenticated Admin or Operator with valid token, the selected network exists, the system is running and accessible. |
+| Post condition | Gateways details within a specific network are returned |
+| **Step#** | **Description** |
+
+| 1 | User navigates to the network gateways overview. |
+| 1 | User selects a network (e.g., `NET001`). |
+| 2 | Client sends GET to `/networks/NET001/gateways`. |
+| 3 | Server validates token, returns *200*. |
+| 4 | Client shows the gateways info for all gateways belonging to that specific network. |
+
+
+### Use Case 12 (UC13): Gateways Management – Register a Gateway to a Network
+
+| Actors Involved  | Admin, Operator |
+| :--------------: | :-------------: |
+| **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
+| **Post condition** | The specified gateway is associated with the selected network. |
+| **Nominal Scenario** | The user sends a POST request to `/networks/{networkCode}/gateways` with gateway data in the body. The server registers the gateway and returns 201 Created. |
+| **Variants TBD** | - Backend may auto-generate some metadata fields. |
+| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 InsufficientRights** for Viewer roles.<br>- **404 NotFound** if the network doesn’t exist.<br>- **409 Conflict** if the gateway already exists.<br>- **500 InternalServerError** for backend failures. |
+
+#### Scenario 12.1
+
+| Scenario 12.1 | (Nominal scenario – 201) |
+| :----------: | :------------------------------: |
+| Precondition | Authenticated Admin or Operator with valid token, the selected network exists, the system is running and accessible. |
+| Post condition | Gateways is successfully created withing the selected network. |
+| **Step#** | **Description** |
+| 1 | User selects a nwtwork (e.g., `NET001`). |
+| 2 | User accesses the create gateways form inside the network panel. |
+| 3 | Fills in `macAddress`, `name`, and `description`. |
+| 4 | Client sends POST request to `/networks/{networkCode}/gateways` with JSON payload (e.g., `{ "macAddress": "94:3F:BE:4C:4A:79", "name": "GW01", "description": "on-field aggregation node" }`). |
+| 5 | Server validates and adds the gateway to the selected network, returns *201*. |
+| 6 | Client shows confirmation to User. |
+
+### Use Case 13 (UC13): Gateways Management – Retrieve a Specific Gateway
+
+| Actors Involved  | Admin, Operator, Viewer |
+| :--------------: | :---------------------: |
+| **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
+| **Post condition** | Returns the gateway with the specified MAC address. |
+| **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/gateways/{gatewayMac}`. The server returns the gateway with 200 OK. |
+| **Variants TBD** | - UI may highlight MAC address in search results. |
+| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 InsufficientRights** if user lacks access.<br>- **404 NotFound** if network or gateway doesn't exist.<br>- **500 InternalServerError** for backend failures. |
+
+#### Scenario 13.1
+
+| Scenario 13.1 | (Nominal scenario – 200) |
+| :----------: | :------------------------------: |
+| Precondition | Authenticated Admin or Operator with valid token, the selected network exists, the gateway exists within the selected network, the system is running and accessible. |
+| Post condition | Server returns the requested gateway information. |
+| **Step#** | **Description** |
+| 1 | User navigates to the network overview. |
+| 2 | User selects a network (e.g., `NET001`) to be deleted. |
+| 3 | User identifies the MAC address of the gateway to look up (e.g., `94:3F:BE:4C:4A:79`). |
+| 2 | Client sends GET request to `/networks/{networkCode}/gateways/{gatewayMac}` (e.g. `/networks/NET001/gateways/94:3F:BE:4C:4A:79`). |
+| 3 | Server authenticates and checks access rights. |
+| 4 | Server retrieves the gateway data and returns it with *200 OK*. |
+| 5 | Client displays the gateway info to the User. |
+
+### Use Case 14 (UC14): Gateways Management – Update a Gateway's Configuration
+
+| Actors Involved  | Admin, Operator |
+| :--------------: | :-------------: |
+| **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
+| **Post condition** | The specified gateway inside a selected network is updated with the new configuration. |
+| **Nominal Scenario** | The user sends a PUT request to `/networks/{networkCode}/gateways/{gatewayMac}` with updated gateway data in the body. The server updates the gateway and returns 200 OK. |
+| **Variants TBD** | - UI may highlight changed fields. |
+| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 InsufficientRights** for Viewer roles.<br>- **404 NotFound** if the network or gateway doesn’t exist.<br>- **400 BadRequest** if the provided data is invalid.<br>- **500 InternalServerError** for backend failures. |
+
+#### Scenario 14.1
+
+| Scenario 14.1 | (Nominal scenario – 200) |
+| :----------: | :------------------------------: |
+| Precondition | Authenticated Admin or Operator with valid token and the gateway exists within the selected network. |
+| Post condition | The gateway is successfully updated with the new configuration. |
+| **Step#** | **Description** |
+| 1 | User navigates to the network overview. |
+| 2 | User selects a network (e.g., `NET001`) |
+| 3 | User identifies the MAC address of the gateway to update (e.g., `94:3F:BE:4C:4A:79`). |
+| 3 | UI presents an edit form with current gateway details. |
+| 4 | User updates `macAddress`, `name`, `description`|
+| 4 | Client sends PUT request to `/networks/NET001/gateways/94:3F:BE:4C:4A:79` with the updated JSON payload (e.g., `{ "macAddress": "1C:6A:66:95:EE:45", "name": "GW01 Updated", "description": "updated description" }`). |
+| 5 | Server validates the data and updates the gateway information. |
+| 6 | Server returns *200 OK* with updated gateway information. |
+| 7 | Client displays confirmation of the update to the user. |
+
+
+### Use Case 15 (UC15): Gateways Management – Delete a Gateway from a Network
+
+| Actors Involved  | Admin, Operator |
+| :--------------: | :-------------: |
+| **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
+| **Post condition** | The specified gateway is removed from the network. |
+| **Nominal Scenario** | The user sends a DELETE request to `/networks/{networkCode}/gateways/{gatewayMac}`. The server deletes the association and returns 204 No Content. |
+| **Variants TBD** | - UI may request confirmation before deletion. |
+| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 InsufficientRights** for Viewer roles.<br>- **404 NotFound** if network or gateway doesn’t exist.<br>- **500 InternalServerError** for backend failures. |
+
+#### Scenario 15.1
+
+| Scenario 15.1 | (Nominal scenario – 204) |
+| :----------: | :------------------------------: |
+| Precondition | Authenticated Admin or Operator with valid token, the selected network exists, the gateway exists within the selected network, the system is running and accessible. |
+| Post condition | The gateway is removed from the specified network. |
+| **Step#** | **Description** |
+| 1 | User navigates to the network overview. |
+| 2 | User selects a network (e.g., `NET001`) to be deleted. |
+| 1 | Inside the specific network, user selects a gateway to delete (e.g., `94:3F:BE:4C:4A:79`). |
+| 2 | UI asks for confirmation, user confirms. |
+| 3 | Client sends DELETE request to `/networks/{networkCode}/gateways/{gatewayMac}` (e.g. `/networks/NET001/gateways/94:3F:BE:4C:4A:79`). |
+| 4 | Server validates request and deletes the association. |
+| 5 | Server returns *204 No Content*. |
+| 6 | Client updates UI and confirms deletion. |
+
+
+### Use Case 16 (UC16): Sensors Management – Retrieve All Sensors of a Gateway
+
+| Actors Involved  | Admin, Operator, Viewer |
+| :--------------: | :-----------------: |
+| **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
+| **Post condition** | A list of sensors of the selected gateway is returned. |
+| **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors` to retrieve all sensors of the gateway. The server returns 200 OK with the list of sensors. |
+| **Variants TBD** | - Response may include pagination if there are many sensors. |
+| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **404 NotFound** if the network or gateway doesn’t exist.<br>- **500 InternalServerError** for backend failures. |
+
+#### Scenario 16.1
+
+| Scenario 16.1 | (Nominal scenario – 200) |
+| :----------: | :-----------------------------: |
+| Precondition | Authenticated user (Admin, Operator, or Viewer) with valid token and the selected gateway exists. |
+| Post condition | A list of sensors for the specified gateway is successfully retrieved. |
+| **Step#** | **Description** |
+| 1 | User navigates to the network overview. |
+| 2 | User selects a network (e.g., `NET001`) and a gateway (e.g., `94:3F:BE:4C:4A:79`). |
+| 3 | User sends GET request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors` (e.g. `/networks/NET001/gateways/94:3F:BE:4C:4A:79/sensors`). |
+| 4 | Server processes the request and returns a list of sensors with *200 OK*. |
+| 5 | Client displays the list of sensors to the user. |
+
+
+### Use Case 17 (UC17): Sensors Management – Create a New Sensor for a Gateway
+
+| Actors Involved  | Admin, Operator |
+| :--------------: | :-------------: |
+| **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
+| **Post condition** | A new sensor is created and associated with the specified gateway. |
+| **Nominal Scenario** | The user sends a POST request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors` with sensor data. The server creates the sensor and returns 201 Created. |
+| **Variants TBD** | - Backend may auto-generate some metadata fields. |
+| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 InsufficientRights** for Viewer roles.<br>- **404 NotFound** if the network or gateway doesn’t exist.<br>- **409 Conflict** if the sensor MAC address already exists.<br>- **500 InternalServerError** for backend failures. |
+
+#### Scenario 17.1
+
+| Scenario 17.1 | (Nominal scenario – 201) |
+| :----------: | :-------------------------------: |
+| Precondition | Authenticated Admin or Operator with valid token and the selected network and gateway exist. |
+| Post condition | A new sensor is successfully created and associated with the specified gateway. |
+| **Step#** | **Description** |
+| 1 | User navigates to the network overview. |
+| 2 | User selects a network (e.g., `NET001`) and a gateway (e.g., `94:3F:BE:4C:4A:79`). |
+| 3 | User accesses the create sensor form for the selected gateway. |
+| 4 | User fills in the sensor data (e.g., `macAddress`, `name`, `description`, `variable`, `unit`). |
+| 5 | User sends a POST request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors` (e.g. `/networks/NET001/gateways/94:3F:BE:4C:4A:79/sensors`) with the sensor JSON data. |
+| 6 | Server validates the data and creates the sensor, returning *201 Created*. |
+| 7 | Client shows confirmation to the user. |
+
+
+### Use Case 18 (UC18): Sensors Management – Retrieve a Specific Sensor
+
+| Actors Involved  | Admin, Operator, Viewer |
+| :--------------: | :-----------------: |
+| **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
+| **Post condition** | The specified sensor's details are returned. |
+| **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}` to retrieve a specific sensor's details. The server returns 200 OK with the sensor data. |
+| **Variants TBD** | - The response may contain additional metadata or configurations specific to the sensor. |
+| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **404 NotFound** if the network, gateway, or sensor doesn’t exist.<br>- **500 InternalServerError** for backend failures. |
+
+#### Scenario 18.1
+
+| Scenario 18.1 | (Nominal scenario – 200) |
+| :----------: | :-------------------------------: |
+| Precondition | Authenticated user (Admin, Operator, or Viewer) with valid token and the specified sensor exists. |
+| Post condition | The details of the specified sensor are successfully retrieved. |
+| **Step#** | **Description** |
+| 1 | User navigates to the network overview. |
+| 2 | User selects a network (e.g., `NET001`), a gateway (e.g., `94:3F:BE:4C:4A:79`), and a sensor (e.g., `4F:72:D2:6B:3B:27`). |
+| 3 | User sends GET request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}` (e.g. `/networks/NET001/gateways/94:3F:BE:4C:4A:79/sensors/4F:72:D2:6B:3B:27`). |
+| 4 | Server processes the request and returns the sensor data with *200 OK*. |
+| 5 | Client displays the sensor details to the user. |
+
+
+### Use Case 19 (UC19): Sensors Management – Update a Sensor
+
+| Actors Involved  | Admin, Operator |
+| :--------------: | :-------------: |
+| **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
+| **Post condition** | The specified sensor is updated with the new configuration. |
+| **Nominal Scenario** | The user sends a PATCH request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}` with updated sensor data. The server updates the sensor and returns 204 No Content. |
+| **Variants TBD** | - UI may highlight changed fields. |
+| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 InsufficientRights** for Viewer roles.<br>- **404 NotFound** if the network, gateway, or sensor doesn’t exist.<br>- **409 Conflict** if the sensor MAC address already exists.<br>- **500 InternalServerError** for backend failures. |
+
+#### Scenario 19.1
+
+| Scenario 19.1 | (Nominal scenario – 204) |
+| :----------: | :-------------------------------: |
+| Precondition | Authenticated Admin or Operator with valid token, the selected network, gateway and sensor exist and the system is running and accessible. |
+| Post condition | The sensor is successfully updated with the new configuration. |
+| **Step#** | **Description** |
+| 1 | User navigates to the network overview. |
+| 2 | User selects a network (e.g., `NET001`), a gateway (e.g., `94:3F:BE:4C:4A:79`), and a sensor (e.g., `4F:72:D2:6B:3B:27`). |
+| 3 | User accesses the edit form for the selected sensor. |
+| 4 | User updates the sensor's `name`, `description`, or other fields. |
+| 5 | User sends PATCH request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}` (e.g. `/networks/NET001/gateways/94:3F:BE:4C:4A:79/sensors/4F:72:D2:6B:3B:27`) with the updated JSON data. |
+| 6 | Server processes the request and returns *204 No Content*. |
+| 7 | Client shows confirmation to the user. |
+
+
+### Use Case 20 (UC20): Sensors Management – Delete a Sensor
+
+| Actors Involved  | Admin, Operator |
+| :--------------: | :-------------: |
+| **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
+| **Post condition** | The specified sensor is deleted. |
+| **Nominal Scenario** | The user sends a DELETE request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}` to delete a sensor. The server deletes the sensor and returns 204 No Content. |
+| **Variants TBD** | - Response may include the updated sensor list. |
+| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 InsufficientRights** for Viewer roles.<br>- **404 NotFound** if the network, gateway, or sensor doesn’t exist.<br>- **500 InternalServerError** for backend failures. |
+
+#### Scenario 20.1
+
+| Scenario 20.1 | (Nominal scenario – 204) |
+| :----------: | :-------------------------------: |
+| Precondition | Authenticated Admin or Operator with valid token, the selected network, gateway and sensor exist and the system is running and accessible. |
+| Post condition | The sensor is successfully deleted from the gateway. |
+| **Step#** | **Description** |
+| 1 | User navigates to the network overview. |
+| 2 | User selects a network (e.g., `NET001`), a gateway (e.g., `94:3F:BE:4C:4A:79`), and a sensor (e.g., `4F:72:D2:6B:3B:27`). |
+| 3 | User sends DELETE request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}` (e.g. `/networks/NET001/gateways/94:3F:BE:4C:4A:79/sensors/4F:72:D2:6B:3B:27`). |
+| 4 | Server processes the request and deletes the sensor, returning *204 No Content*. |
+| 5 | Client shows confirmation to the user. |
 
 
 
