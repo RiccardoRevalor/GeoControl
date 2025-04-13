@@ -96,7 +96,7 @@ Profession: Head of Operations @ Eni Plenitude
 - Main skills: Project Management, some Environmental/Geotechnical domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.), Human rescources management, decision planning
 - Main tasks: Coordinate the Energy Data Department, by managing sensors and extracting useful data. They also manage human rescources inside the department, by assigning tasks to other employees.
 - Current State of Art: They are currently working in a fragmented and divided environment, they have multiple separate databases/excel files for storing measurements inserted manually. Their main challenge is the lack of optimization, which makes the entire process highly time-consuming and inefficient. Moreover, they are not very suited with the current technological means.
-- How can GeoControl solve their problems? Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis. Also, GeoControl, being fully vertically integrated, can simplify their job by giving them the possibility to use a single platform to manage everything, thus overcoming thei potential technological disadvantage.
+- How can GeoControl solve their problems? Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis. Also, GeoControl, being fully vertically integrated, can simplify their job by giving them the possibility to use a single platform to manage everything, thus overcoming their potential technological disadvantage.
 - How do they interact with GeoControl: each task corresponds to an individual transaction applied to GeoControl. Each transaction is created by accessing GeoControl endpoints, set up to manage networks, gateways and sensors. Admins, and only admins, can also manage human resources like users.
 To summarize, they can:
   - add new users
@@ -115,11 +115,11 @@ To summarize, they can:
 ### 2) Admin:
 - Profession: The technical administrator of the municipality of the city of Bardonecchia
 - Age: 40
-- Main skills: Environmental/Geotechnical domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.) in order to manage the technical and environmental area of Bardonecchia, a mountain municipality, Human rescources management, decision planning, Institutional Communication. 
+- Main skills: Environmental/Geotechnical domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.) in order to manage the technical and environmental area of Bardonecchia (a mountain municipality), human rescources management, decision planning, institutional Communication. 
 - Main task: Manage the technical and environmental area of Bardonecchia by managing the whole sensors networks and profiling them. They also have to communicate with regional authorities, vendors, and stakeholders on how to use the sensors data to enhance the municipality decisions on environmental matters.
 - Current State of Art: They are currently working in a fragmented and divided environment, they have multiple separate databases/excel files for storing measurements inserted manually. Their main challenge is the lack of optimization, which makes the entire process highly time-consuming and inefficient. Also, Bardonecchia currently relies on small distinct sensors networks, so data are extracted by different multiple sources and is not always structured and formatted in the same way.
-How can GeoControl solve their problems? Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis. Also, GeoControl, being fully vertically integrated, can simplify their job by giving them the possibility to use a single platform to merge all the sensors networks in one place.
-How do they interact with GeoControl: each task corresponds to an individual transaction applied to GeoControl. Each transaction is created by accessing GeoControl endpoints, set up to manage networks, gateways and sensors. Admins, and only admins, can also manage human resources like users.
+- How can GeoControl solve their problems? Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis. Also, GeoControl, being fully vertically integrated, can simplify their job by giving them the possibility to use a single platform to merge all the sensors networks in one place.
+- How do they interact with GeoControl: each task corresponds to an individual transaction applied to GeoControl. Each transaction is created by accessing GeoControl endpoints, set up to manage networks, gateways and sensors. Admins, and only admins, can also manage human resources like users.
 To summarize, they can:
   - add new users
   - delete and manage users
@@ -147,22 +147,20 @@ To summarize, they can:
 
 ### 4) Operator:
 - Profession: Environmental Operator at a consortium that deals with environmental monitoring in mountain areas
-Age: 30
+- Age: 30
 - Main skills: Skilled in installing, replacing, and maintaining sensors and gateways. 
 - Main tasks: They have to monitor sensors data in real time and check all the devices are currently working OK. Their duty is also to manually insert new data on the consortium database system.
 - Current State of the Art: They have to experience very long procedures to register, update or remove sensors from both the physical and logical networks
-- How can GeoControl solve their problems? GeoControl can offer them te opportunity to speed up their tasks by offering them rapid access for data transfering.
-- How can GeoControl solve their problems? GeoControl can offer every perk previously listed; another important advantage is that, since both Operators and Admin share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, communication times are sped up.
+- How can GeoControl solve their problems? GeoControl can offer every perk previously listed; another important advantage is that, since both Operators and Admin share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, both communication and access times for data transfering are sped up.
 - How do they interact with GeoControl? They are able to perform the same task as Admins, but they aren't allowed to access user-related functionalities (like CRUDing users).
 
 
 ### 5) Viewer:
 - Profession: Business Analyst for RealAnalyses.com
-Age: 40
+- Age: 40
 - Main skills: Extract relevant information and patterns from data, by applying predictive and machine learning algorithms.
-Current State of the Art: bad data formatting
 - Current state of the Art: They aim to extract patterns from data but they are forced to use multiple platforms to access many different data, which are also formatted in the most different ways. This causes a rather large overhead because they have to spend time to fix all this conflicts. They also have to pay subscriptions to multiple data sources.
-- How can GeoControl solve their problems? GeoControl can offer every perk previously listed; Being one single platform, thhey now have to pay just one subscription to have access to all the network data. Another important advantage is that, since both Operators, Viewers and Admins share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, communication times are sped up.
+- How can GeoControl solve their problems? GeoControl can offer every perk previously listed; Being one single platform, they now have to pay just one subscription to have access to all the network data. Another important advantage is that, since both Operators, Viewers and Admins share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, communication times are sped up.
 - How do they interact with GeoControl? They are only able to access to the GET endpoints to visualize data.
 
 
@@ -592,7 +590,7 @@ Current State of the Art: bad data formatting
 | 2 | Admin selects user `s123456` to delete. |
 | 3 | Client sends DELETE request to `/users/s123456`. |
 | 4 | Server verifies token and role. |
-| 4 | Server deletes user and returns *204*. | 
+| 5 | Server deletes user and returns *204*. | 
 
 
 #### Scenario 5.2
@@ -676,14 +674,12 @@ Current State of the Art: bad data formatting
 | Precondition | Authenticated Admin or Operator with valid token, the selected network exists, the system is running and accessible. |
 | Post condition | Network details are returned |
 | **Step#** | **Description** |
-
 | 1 | User navigates to the network overview. |
 | 1 | User selects a network (e.g., `NET001`). |
 | 2 | Client sends GET to `/networks/NET001`. |
 | 3 | Server validates token, returns *200*. |
 | 4 | Client shows the network info. |
 
-# 9 E 10 DA SISTEMARE
 
 ### Use Case 9 (UC9): Networks Management – Update a Network
 
@@ -729,8 +725,7 @@ Current State of the Art: bad data formatting
 | 1 | User navigates to the network overview. |
 | 2 | User selects a network (e.g., `NET001`) to be deleted. |
 | 3 | Client sends DELETE request to `/networks/NET01`. |
-| 4 | Server validates request and deletes the resource. |
-| 5 | Server returns 204 No Content. |
+| 5 | Server deletes the network and returns *204*. | 
 
 #### Scenario 10.2
 
@@ -766,13 +761,13 @@ Current State of the Art: bad data formatting
 | **Step#** | **Description** |
 
 | 1 | User navigates to the network gateways overview. |
-| 1 | User selects a network (e.g., `NET001`). |
-| 2 | Client sends GET to `/networks/NET001/gateways`. |
-| 3 | Server validates token, returns *200*. |
-| 4 | Client shows the gateways info for all gateways belonging to that specific network. |
+| 2 | User selects a network (e.g., `NET001`). |
+| 3 | Client sends GET to `/networks/NET001/gateways`. |
+| 4 | Server validates token, returns *200*. |
+| 5 | Client shows the gateways info for all gateways belonging to that specific network. |
 
 
-### Use Case 12 (UC13): Gateways Management – Register a Gateway to a Network
+### Use Case 12 (UC13): Gateways Management – Create a new Gateway for a Network
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
@@ -789,7 +784,7 @@ Current State of the Art: bad data formatting
 | Precondition | Authenticated Admin or Operator with valid token, the selected network exists, the system is running and accessible. |
 | Post condition | Gateways is successfully created withing the selected network. |
 | **Step#** | **Description** |
-| 1 | User selects a nwtwork (e.g., `NET001`). |
+| 1 | User selects a network (e.g., `NET001`). |
 | 2 | User accesses the create gateways form inside the network panel. |
 | 3 | Fills in `macAddress`, `name`, and `description`. |
 | 4 | Client sends POST request to `/networks/{networkCode}/gateways` with JSON payload (e.g., `{ "macAddress": "94:3F:BE:4C:4A:79", "name": "GW01", "description": "on-field aggregation node" }`). |
@@ -814,12 +809,12 @@ Current State of the Art: bad data formatting
 | Post condition | Server returns the requested gateway information. |
 | **Step#** | **Description** |
 | 1 | User navigates to the network overview. |
-| 2 | User selects a network (e.g., `NET001`) to be deleted. |
+| 2 | User selects a network (e.g., `NET001`). |
 | 3 | User identifies the MAC address of the gateway to look up (e.g., `94:3F:BE:4C:4A:79`). |
-| 2 | Client sends GET request to `/networks/{networkCode}/gateways/{gatewayMac}` (e.g. `/networks/NET001/gateways/94:3F:BE:4C:4A:79`). |
-| 3 | Server authenticates and checks access rights. |
-| 4 | Server retrieves the gateway data and returns it with *200 OK*. |
-| 5 | Client displays the gateway info to the User. |
+| 4 | Client sends GET request to `/networks/{networkCode}/gateways/{gatewayMac}` (e.g. `/networks/NET001/gateways/94:3F:BE:4C:4A:79`). |
+| 5 | Server authenticates and checks access rights. |
+| 6 | Server retrieves the gateway data and returns it with *200 OK*. |
+| 7 | Client displays the gateway info to the User. |
 
 ### Use Case 14 (UC14): Gateways Management – Update a Gateway's Configuration
 
@@ -841,12 +836,12 @@ Current State of the Art: bad data formatting
 | 1 | User navigates to the network overview. |
 | 2 | User selects a network (e.g., `NET001`) |
 | 3 | User identifies the MAC address of the gateway to update (e.g., `94:3F:BE:4C:4A:79`). |
-| 3 | UI presents an edit form with current gateway details. |
-| 4 | User updates `macAddress`, `name`, `description`|
-| 4 | Client sends PUT request to `/networks/NET001/gateways/94:3F:BE:4C:4A:79` with the updated JSON payload (e.g., `{ "macAddress": "1C:6A:66:95:EE:45", "name": "GW01 Updated", "description": "updated description" }`). |
-| 5 | Server validates the data and updates the gateway information. |
-| 6 | Server returns *200 OK* with updated gateway information. |
-| 7 | Client displays confirmation of the update to the user. |
+| 4 | UI presents an edit form with current gateway details. |
+| 5 | User updates `macAddress`, `name`, `description`|
+| 6 | Client sends PUT request to `/networks/NET001/gateways/94:3F:BE:4C:4A:79` with the updated JSON payload (e.g., `{ "macAddress": "1C:6A:66:95:EE:45", "name": "GW01 Updated", "description": "updated description" }`). |
+| 7 | Server validates the data and updates the gateway information. |
+| 8 | Server returns *200 OK* with updated gateway information. |
+| 9 | Client displays confirmation of the update to the user. |
 
 
 ### Use Case 15 (UC15): Gateways Management – Delete a Gateway from a Network
@@ -868,12 +863,12 @@ Current State of the Art: bad data formatting
 | **Step#** | **Description** |
 | 1 | User navigates to the network overview. |
 | 2 | User selects a network (e.g., `NET001`) to be deleted. |
-| 1 | Inside the specific network, user selects a gateway to delete (e.g., `94:3F:BE:4C:4A:79`). |
-| 2 | UI asks for confirmation, user confirms. |
-| 3 | Client sends DELETE request to `/networks/{networkCode}/gateways/{gatewayMac}` (e.g. `/networks/NET001/gateways/94:3F:BE:4C:4A:79`). |
-| 4 | Server validates request and deletes the association. |
-| 5 | Server returns *204 No Content*. |
-| 6 | Client updates UI and confirms deletion. |
+| 3 | Inside the specific network, user selects a gateway to delete (e.g., `94:3F:BE:4C:4A:79`). |
+| 4 | UI asks for confirmation, user confirms. |
+| 5 | Client sends DELETE request to `/networks/{networkCode}/gateways/{gatewayMac}` (e.g. `/networks/NET001/gateways/94:3F:BE:4C:4A:79`). |
+| 6 | Server validates request and deletes the association. |
+| 7 | Server returns *204 No Content*. |
+| 8 | Client updates UI and confirms deletion. |
 
 
 ### Use Case 16 (UC16): Sensors Management – Retrieve All Sensors of a Gateway
@@ -1001,9 +996,181 @@ Current State of the Art: bad data formatting
 
 
 
-### Use case x, UCx
+### Use Case 21 (UC21): Measurements Management – Retrieve Measurements for a set of sensors of a specific network
 
-..
+| Actors Involved  | Admin, Operator, Viewer |
+| :--------------: | :---------------------: |
+| **Precondition** | User is authenticated and the network exists and the system is running and accessible. |
+| **Post condition** | A list of measurements is returned for sensors within the network. |
+| **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/measurements` with optional filters (e.g., sensorMacs, startDate, endDate). The server returns 200 OK with filtered results. |
+| **Variants TBD** | - Filters by sensorMac, startDate and endDate.<br>- Supports pagination. |
+| **Exceptions** | - **401 Unauthorized** if not authenticated.<br>- **404 Network Not Found** if network does not exist.<br>- **500 Internal Server Error** on backend error. |
+
+#### Scenario 21.1
+
+| Scenario 21.1 | (Nominal scenario – 200) |
+| :----------: | :-----------------------------: |
+| Precondition | Authenticated user and network exists and the system is running and accessible. |
+| Post condition | Measurements for the network are displayed. |
+| **Step#** | **Description** |
+| 1 | User navigates to the network overview. |
+| 2 | User selects a network (e.g., `NET001`) |
+| 3 | Client sends GET request to `/networks/{networkCode}/measurements` (e.g. `/networks/NET001/measurements`). |
+| 4 | Server retrieves matching measurements and returns *200* with JSON data. |
+| 5 | Client displays results on the dashboard. |
+
+
+
+### Use Case 22 (UC22): Measurements Management – Retrieve only statistics for a set of sensors of a specific network
+
+| Actors Involved  | Admin, Operator |
+| :--------------: | :-------------: |
+| **Precondition** | Authenticated user, network exists, data available for sensors and the system is running and accessible. |
+| **Post condition** | Summary statistics (e.g., mean, variance) are returned. |
+| **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/stats` with optional filters (e.g., sensorMacs, startDate, endDate). The server returns 200 OK with statistical data. |
+| **Variants TBD** | - Aggregation by type or sensor.<br>- Supports time window filters. |
+| **Exceptions** | - **401 Unauthorized** for invalid token.<br>- **404 Network Not Found** if network doesn’t exist.<br>- **500 Internal Server Error** on backend errors. |
+
+#### Scenario 22.1
+
+| Scenario 22.1 | (Nominal scenario – 200) |
+| :----------: | :-----------------------------: |
+| Precondition | Valid session and network is active and the system is running and accessible. |
+| Post condition | Statistics are returned. |
+| **Step#** | **Description** |
+| 1 | User navigates to the network overview. |
+| 2 | User selects a network (e.g., `NET001`) |
+| 3 | Client sends GET request to `/networks/{networkCode}/stats` (e.g. `/networks/NET001/stats`). |
+| 4 | Server retrieves matching measurement stats and returns *200* with JSON data. |
+| 5 | Client displays results on the dashboard. |
+
+
+### Use Case 23 (UC23): Measurements Manageement – Retrieve only outliers measurements for a set of sensors of a specific network
+
+| Actors Involved  | Admin, Operator |
+| :--------------: | :-------------: |
+| **Precondition** | Authenticated user and network exists and the system is running and accessible. |
+| **Post condition** | Outlier measurements are returned. |
+| **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/outliers` with optional filters (e.g., sensorMacs, startDate, endDate). The server returns 200 OK with the outlier measurements. |
+| **Variants TBD** | - Filter by sensor type or time window.<br>- Pagination support. |
+| **Exceptions** | - **401 Unauthorized** if token is missing.<br>- **404 Network Not Found** if network not found.<br>- **500 Internal Server Error** on backend error. |
+
+#### Scenario 23.1
+
+| Scenario 23.1 | (Nominal scenario – 200) |
+| :----------: | :-----------------------------: |
+| Precondition | Authenticated session and valid network and the system is running and accessible. |
+| Post condition | Outliers are returned to user. |
+| **Step#** | **Description** |
+| 1 | User navigates to the network overview. |
+| 2 | User selects a network (e.g., `NET001`) |
+| 3 | Client sends GET request to `/networks/{networkCode}/outliers` (e.g. `/networks/NET001/outliers`). |
+| 4 | Server retrieves matching measurement outliers and returns *200* with JSON data. |
+| 5 | Client displays results on the dashboard. |
+
+
+
+### Use Case 24 (UC24): Measurements Management – Store Measurements for a Sensor
+
+| Actors Involved  | Admin, Operator |
+| :--------------: | :-------------: |
+| **Precondition** | User is authenticated and the target sensor exists and the system is running and accessible. |
+| **Post condition** | A new measurement is stored for the sensor. |
+| **Nominal Scenario** | The user sends a POST request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/measurements` with measurements data. The server returns 201 Created. |
+| **Variants TBD** | - Measurements are timestamped in ISO 8601 with local timezone and converted to UTC. |
+| **Exceptions** | - **400 Invalid input data** for invalid or missing fields.<br>- **401 Unauthorized** if token is missing or invalid.<br>- **403 Insufficient Rights** for Viewers.<br>- **404 Network/Gateway/Sensor not found** if network/gateway/sensor not found.<br>- **500 Internal Server Error** for backend error. |
+
+#### Scenario 24.1
+
+| Scenario 24.1 | (Nominal scenario – 201) |
+| :----------: | :-------------------------------: |
+| Precondition | Authenticated Admin or Operator with valid token and the selected network and gateway exist and the system is running and accessible. |
+| Post condition | A new measurement is successfully created and associated with the specified sensor. |
+| **Step#** | **Description** |
+| 1 | User navigates to the network overview. |
+| 2 | User selects a network (e.g., `NET001`) and a gateway (e.g., `94:3F:BE:4C:4A:79`) and a sensor (e.g., `4F:72:D2:6B:3B:27`). |
+| 3 | User accesses the create measurement form for the selected sensor. |
+| 4 | User fills in the measurement data (e.g., `createdAt`, `value`). |
+| 5 | User sends a POST request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/measurements` (e.g. `/networks/NET001/gateways/94:3F:BE:4C:4A:79/sensors/4F:72:D2:6B:3B:27/measurements`) with the measurement JSON data. |
+| 6 | Server validates the data and creates the measurement, returning *201 Created*. |
+| 7 | Client shows confirmation to the user. |
+
+
+
+
+### Use Case 25 (UC25): Measurements Management – Retrieve Measurements for a specific sensor
+
+| Actors Involved  | Admin, Operator, Viewer |
+| :--------------: | :---------------------: |
+| **Precondition** | User is authenticated and the network exists and the system is running and accessible. |
+| **Post condition** | A list of measurements is returned for the selected sensor. |
+| **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/measurements` with optional filters (startDate, endDate). The server returns 200 OK with filtered results. |
+| **Variants TBD** | - Filters by startDate and endDate.<br>- Supports pagination. |
+| **Exceptions** | - **401 Unauthorized** if not authenticated.<br>- **404 Network/Gateway/Sensor not found** if network/gateway/sensor not found.<br>- **500 Internal Server Error** on backend error. |
+
+#### Scenario 25.1
+
+| Scenario 25.1 | (Nominal scenario – 200) |
+| :----------: | :-----------------------------: |
+| Precondition | Authenticated user and network exists and the system is running and accessible. |
+| Post condition | Measurements for the sensor are displayed. |
+| **Step#** | **Description** |
+| 1 | User navigates to the network overview. |
+| 2 | User selects a network (e.g., `NET001`) and a gateway (e.g., `94:3F:BE:4C:4A:79`) and a sensor (e.g., `4F:72:D2:6B:3B:27`). |
+| 3 | Client sends GET request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/measurements` (e.g. `/networks/NET001/gateways/94:3F:BE:4C:4A:79/sensors/4F:72:D2:6B:3B:27/measurements`). |
+| 4 | Server retrieves matching measurements and returns *200* with JSON data. |
+| 5 | Client displays results on the dashboard. |
+
+
+
+### Use Case 26 (UC26): Measurements Management – Retrieve statistics for a specific sensor
+
+| Actors Involved  | Admin, Operator |
+| :--------------: | :-------------: |
+| **Precondition** | Authenticated user, network exists, data available for sensors and the system is running and accessible. |
+| **Post condition** | Summary statistics (e.g., mean, variance) are returned. |
+| **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/stats` with optional filters (startDate, endDate). The server returns 200 OK with statistical data. |
+| **Variants TBD** | - Aggregation by type or sensor.<br>- Supports time window filters. |
+| **Exceptions** | - **401 Unauthorized** for invalid token.<br>- **404 Network/Gateway/Sensor not found** if network/gateway/sensor not found.<br>- **500 Internal Server Error** on backend errors. |
+
+#### Scenario 26.1
+
+| Scenario 26.1 | (Nominal scenario – 200) |
+| :----------: | :-----------------------------: |
+| Precondition | Valid session and network is active and the system is running and accessible. |
+| Post condition | Statistics are returned. |
+| **Step#** | **Description** |
+| 1 | User navigates to the network overview. |
+| 2 | User selects a network (e.g., `NET001`) and a gateway (e.g., `94:3F:BE:4C:4A:79`) and a sensor (e.g., `4F:72:D2:6B:3B:27`). |
+| 3 | Client sends GET request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/stats` (e.g. `/networks/NET001/gateways/94:3F:BE:4C:4A:79/sensors/4F:72:D2:6B:3B:27/stats`). |
+| 4 | Server retrieves matching measurement stats and returns *200* with JSON data. |
+| 5 | Client displays results on the dashboard. |
+
+
+
+### Use Case 27 (UC27): Measurements Manageement – Retrieve only outliers measurements for a specific sensor
+
+| Actors Involved  | Admin, Operator |
+| :--------------: | :-------------: |
+| **Precondition** | Authenticated user and network exists and the system is running and accessible. |
+| **Post condition** | Outlier measurements are returned. |
+| **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/outliers`with optional filters (startDate, endDate). The server returns 200 OK with the outlier measurements. |
+| **Variants TBD** | - Filter by sensor type or time window.<br>- Pagination support. |
+| **Exceptions** | - **401 Unauthorized** if token is missing.<br>- **404 Network/Gateway/Sensor not found** if network/gateway/sensor not found.<br>- **500 Internal Server Error** on backend error. |
+
+#### Scenario 27.1
+
+| Scenario 27.1 | (Nominal scenario – 200) |
+| :----------: | :-----------------------------: |
+| Precondition | Authenticated session and valid network and the system is running and accessible. |
+| Post condition | Outliers are returned to user. |
+| **Step#** | **Description** |
+| 1 | User navigates to the network overview. |
+| 2 | User selects a network (e.g., `NET001`) and a gateway (e.g., `94:3F:BE:4C:4A:79`) and a sensor (e.g., `4F:72:D2:6B:3B:27`). |
+| 3 | Client sends GET request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/outliers` (e.g. `/networks/NET001/gateways/94:3F:BE:4C:4A:79/sensors/4F:72:D2:6B:3B:27/outliers`). |
+| 4 | Server retrieves matching measurement outliers and returns *200* with JSON data. |
+| 5 | Client displays results on the dashboard. |
+
 
 # Glossary
 
