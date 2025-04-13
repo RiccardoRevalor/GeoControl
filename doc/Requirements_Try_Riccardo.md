@@ -1011,6 +1011,45 @@ Current State of the Art: bad data formatting
 
 \<concepts must be used consistently all over the document, ex in use cases, requirements etc>
 
+Per me bisogenerebbe fare:
+1. class diagram + glossary nelle note
+2. glossary scritto
+(vedi ezgas)
+
+### Textual Glossary
+- **GeoControl**: A modular software system for continuous monitoring of physical and environmental variables in various contexts such as hydrogeological surveillance, historical building protection, and indoor parameter control. Initially developed for the Union of Mountain Communities of Piedmont, it is now used by public and private organizations.
+- **Software as a Service** (*SaaS*): Service model where the service provider offers use, not ownerhsip, of a software to a client, which usually has access to it trough platforms exchanging web traffic. The provider manages all needed physical and software resources, while the client pays subcription for continuing to use the software.
+- **Application Programming Interface** (*API*): Technically speaking and at a low level point of view, it's a mechanisms which enables two software components to communicate with each other using a set of definitions and protocols. In the context of GeoControl, the API is composed of all the web routes and endpoints which let the end clients receive data from the GeoControl server.
+- **Javascript Object Notation** (*JSON*): It's the format used for structuring and representing exchanged data between the GeoControl server and the client browser. In the GeoControl API, all data is transmitted in JSON format for consistency and ease of integration.
+- **User**: A User is a general term referring to any individual who interacts with GeoControl. A user can belong to one of several roles (e.g., Admin, Operator, Viewer). Every user ic characterized in the system by *username*, *password*, *type*.
+- **Admin**: An Admin is a special type of user with the highest level of access and control over the system. An Admin has full access to everthing and can also manage users.
+- **Operator**: An Operator is a type of user who has a limited but significant set of permissions in the system: they can manage networks, gateways, sensors, and insert measurements for a specific sensor. They cannot manage users.
+- **Viewer**: A Viewer is a type of user with the most restricted level of access. They can only visualize information about networks, gateways, sensors, measureents.
+- **Network**: A Network is a logical entity that serves as a container for multiple gateways and their associated sensors. It is identified by a unique alphanumeric *code* assigned during creation. Each network has also a *name* and a *description*. Networks are designed to logically group devices, enabling easier management and organization. For example, a network could represent a monitoring system for a specific municipality, a building, or any other geographic or organizational grouping. 
+Unlike a physical device, a network is purely a software construct that facilitates the organization, monitoring, and management of connected devices, ensuring efficient data flow and device management across various locations and use cases.
+- **Gateway**: A Gateway is a physical device uniquely identified by its *MAC address*, serving as the bridge between sensors and the GeoControl system. Each gateways has also a *name* and a *description*. It is equipped with a network interface, which allows it to communicate with the broader system. The gateway is connected to one or more sensors via serial interfaces, through which it receives data such as measurements and timestamps.
+The primary function of the gateway is to perform digital conversion of sensor data, enabling the transmission of this information over the network to the GeoControl system. This allows for real-time monitoring and data aggregation from various sensors, ensuring efficient data flow and system integration.
+- **Sensor**: A Sensor is a physical device responsible for measuring specific physical quantities, such as temperature, inclination, or humidity, typically at regular intervals (e.g., every 10 minutes). Although it does not have its own network interface, each sensor is uniquely identified by its MAC address (e.g., 71:B1:CE:01:C6:A9).
+Each sensor has a MAC Address, name, description, variable (e.g. "temperature"), unit (e.g. "°C") and communicates exclusively with its associated gateway through a serial connection. It transmits the measured value along with a timestamp that marks the precise moment the measurement was taken. The timestamp is sent to the system in ISO 8601 format, including the sensor's local timezone to ensure accurate temporal data representation.
+- **Measurement**: A Measurement represents the recorded data from a sensor, including the value of the physical quantity measured (e.g., temperature, inclination) and the exact timestamp of the measurement. It contains two primary components:
+  - Value: The numerical representation of the physical quantity measured, such as a temperature value of 1.8567.
+  - Timestamp: The exact date and time when the measurement was taken, represented in ISO 8601 format, with the appropriate time zone offset (e.g., "2025-02-18T17:00:00+01:00").
+Each measurement is associated with a sensor and is crucial for tracking the behavior and changes in the monitored physical quantity over time.
+- **Statistics**: Statistics represent a summary of a set of measurements collected from a sensor over a specified time range. They are computed to analyze the behavior of the monitored physical quantity and to detect anomalies, trends, or variations in the data.
+Each statistics object includes the following key components:
+  - startDate: The ISO 8601-formatted timestamp marking the beginning of the measurement interval used to compute the statistics (e.g., "2025-02-18T15:00:00Z").
+  - endDate: The ISO 8601-formatted timestamp marking the end of the measurement interval (e.g., "2025-02-18T17:00:00Z").
+  - mean: The arithmetic average of all measurement values collected within the specified time interval.
+  - variance: A numerical value indicating how much the measurement values deviate from the mean, used to quantify the variability in the data.
+  - upperThreshold: A predefined or dynamically computed upper bound, used to detect if any measurement values exceed acceptable limits.
+  - lowerThreshold: A predefined or dynamically computed lower bound, used to detect if any measurement values fall below acceptable limits.
+- **Outlier**: An outlier is a measurement that significantly deviates from the expected range or pattern of data, often lying outside predefined thresholds. Outliers may indicate anomalies, sensor errors, or unusual events in the monitored environment.
+- **Create, read, update, and delete** (*CRUD*): it summarizes the four basic operations for managing data resources.
+- **POST**: *Http* method used to create new rescources (e.g. submitting new data for networks, sensors, gateways, measurements).
+- **GET**: *Http* method used to fetch already existent data from the server (e.g. for viewing info related to already existent networks, sensors, gateways, measurements)
+- **PATCH**: *Http* method used to partially update already existent data (e.g. specific attributes of networks, sensors, gateways, measurements)
+- **DELETE**: *Http* method used to permanently delete a resource from the server (e.g. to delete networks, sensors, gateways, measurements)
+
 # System Design
 
 \<describe here system design>
