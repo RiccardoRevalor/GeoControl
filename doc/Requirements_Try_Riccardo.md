@@ -1226,3 +1226,5 @@ Each statistics object includes the following key components:
 # Deployment Diagram
 
 \<describe here deployment diagram >
+TODO: check this again. <br>
+![alt text](DeploymentDiag_GeoControl.drawio-1.png)
