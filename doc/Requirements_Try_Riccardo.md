@@ -53,8 +53,8 @@ The Business Model is essentialy structured as a **Software As A Service** (*Saa
 | Development Team |  Team composed of SWE, Data Engineers, Data Analysts, Network Engineers, SW Developers that actually project, create, code and test GeoControl |
 | Maintenance Team | Team whose aim is to fix the endpoints if they're down and mantain the GeoControl API 
 | Network of gateways of sensors | A logical grouping that acts as a container for multiple gateways |
-| Gateways of sensors | A physical device uniquely identified by its MAC address, equipped with a network interface, connected to one or more sensors via serial interfaces |
-| Sensors | The physical device that actually measures the physical quantity (temperature, inclination, etc.) every 10 minutes |
+| Gateways of sensors | A physical device uniquely identified by its MAC address, equipped with a network interface, connected to one or more sensors via serial interfaces. Gateways receive measurements from sensors and post them on the server. |
+| Sensors | The physical device that actually measures the physical quantity (temperature, inclination, etc.) every 10 minutes and send it to the associated gateway. |
 
 # Context Diagram and interfaces
 
@@ -74,9 +74,10 @@ The Business Model is essentialy structured as a **Software As A Service** (*Saa
 
 |   Actor   | Logical Interface | Physical Interface |
 | :-------: | :---------------: | :----------------: |
-| End User: Admin |    API Endpoints (all)         | PC, Smartphone              |
-| End User: Operator |   API Endpoints (all but user mgmt ones)           | PC, Smartphone              |
-| End User: Viewer |  API Endpoints (just the GET ones)            | PC, Smartphone              |
+| End User: Admin |    Web Interface         | PC, Smartphone              |
+| End User: Operator |   Web Interface          | PC, Smartphone              |
+| End User: Viewer |  Web Interface           | PC, Smartphone              |
+! Gateway | API POST Endpoint | Wireless Connection |
 
 
 # Stories and personas
@@ -109,7 +110,7 @@ To summarize, they can:
     - changing or deleting sensors
     - changing and deleting gateways
     - changing and deleting networks
-  - they can visualize and insert sensors measures
+  - they can visualize and insert sensors measures (although they on automatic measurements insertions by gateways)
 
 
 ### 2) Admin:
@@ -131,7 +132,7 @@ To summarize, they can:
     - changing or deleting sensors
     - changing and deleting gateways
     - changing and deleting networks
-  - they can visualize and insert sensors measures
+  - they can visualize and insert sensors measures (although they on automatic measurements insertions by gateways)
 
 ### 3) Operator:
 - Profession: Network Engineer for Cisco, Cisco NatureWatcher network
@@ -234,41 +235,41 @@ To summarize, they can:
            
 ### FR: Table of rights
 
-| Functional Requirement             | Admin | Operator | Viewer |
-|-----------------------------------|:-----:|:--------:|:------:|
+| Functional Requirement             | Admin | Operator | Viewer | Gateway
+|-----------------------------------|:-----:|:--------:|:------:|:------:|
 | **FR0 – Auth & Auth**             |    |        |      |
-|   FR0.1 - User sign-in         | ✅    | ✅       | ✅     |
-| **FR1 – User Management**         | ✅    | ❌       | ❌     |
-| FR1.1 – Create user               | ✅    | ❌       | ❌     |
-| FR1.2 – Get all users             | ✅    | ❌       | ❌     |
-| FR1.3 – Get user info             | ✅    | ❌       | ❌     |
-| FR1.4 – Delete user               | ✅    | ❌       | ❌     |
-| **FR2 – Network Management**      | ✅    | ✅       | ✅     |
-| FR2.1 – Create network            | ✅    | ✅       | ❌     |
-| FR2.2 – Get all networks          | ✅    | ✅       | ✅     |
-| FR2.3 – Get network info          | ✅    | ✅       | ✅     |
-| FR2.4 – Update network            | ✅    | ✅       | ❌     |
-| FR2.5 – Delete network            | ✅    | ✅       | ❌     |
-| **FR3 – Gateway Management**      |    |        |     |
-| FR3.1 – Create gateway            | ✅    | ✅       | ❌     |
-| FR3.2 – Get all gateways          | ✅    | ✅       | ✅     |
-| FR3.3 – Get gateway info          | ✅    | ✅       | ✅     |
-| FR3.4 – Update gateway            | ✅    | ✅       | ❌     |
-| FR3.5 – Delete gateway            | ✅    | ✅       | ❌     |
-| **FR4 – Sensor Management**       |     |        |      |
-| FR4.1 – Create sensor             | ✅    | ✅       | ❌     |
-| FR4.2 – Get all sensors           | ✅    | ✅       | ✅     |
-| FR4.3 – Get sensor info           | ✅    | ✅       | ✅     |
-| FR4.4 – Update sensor             | ✅    | ✅       | ❌     |
-| FR4.5 – Delete sensor             | ✅    | ✅       | ❌     |
-| **FR5 – Measurement Management**  |     |        |      |
-| FR5.1 – Store measurement         | ✅    | ✅       | ❌     |
-| FR5.2 – Get measurements (bulk)   | ✅    | ✅       | ✅     |
-| FR5.3 – Get stats (bulk)          | ✅    | ✅       | ✅     |
-| FR5.4 – Get outliers (bulk)       | ✅    | ✅       | ✅     |
-| FR5.5 – Get sensor measurements   | ✅    | ✅       | ✅     |
-| FR5.6 – Get sensor stats          | ✅    | ✅       | ✅     |
-| FR5.7 – Get sensor outliers       | ✅    | ✅       | ✅     |
+|   FR0.1 - User sign-in         | ✅    | ✅       | ✅     | ❌ |
+| **FR1 – User Management**         | ✅    | ❌       | ❌     | ❌     |
+| FR1.1 – Create user               | ✅    | ❌       | ❌     | ❌     |
+| FR1.2 – Get all users             | ✅    | ❌       | ❌     | ❌     |
+| FR1.3 – Get user info             | ✅    | ❌       | ❌     | ❌     |
+| FR1.4 – Delete user               | ✅    | ❌       | ❌     | ❌     |
+| **FR2 – Network Management**      |     |        |      |
+| FR2.1 – Create network            | ✅    | ✅       | ❌     | ❌     |
+| FR2.2 – Get all networks          | ✅    | ✅       | ✅     | ❌     |
+| FR2.3 – Get network info          | ✅    | ✅       | ✅     | ❌     |
+| FR2.4 – Update network            | ✅    | ✅       | ❌     | ❌     |
+| FR2.5 – Delete network            | ✅    | ✅       | ❌     | ❌     |
+| **FR3 – Gateway Management**      |    |        |     | |
+| FR3.1 – Create gateway            | ✅    | ✅       | ❌     | ❌     |
+| FR3.2 – Get all gateways          | ✅    | ✅       | ✅     | ❌     |
+| FR3.3 – Get gateway info          | ✅    | ✅       | ✅     | ❌     |
+| FR3.4 – Update gateway            | ✅    | ✅       | ❌     | ❌     |
+| FR3.5 – Delete gateway            | ✅    | ✅       | ❌     | ❌     |
+| **FR4 – Sensor Management**       |     |        |      | |
+| FR4.1 – Create sensor             | ✅    | ✅       | ❌     | ❌     |
+| FR4.2 – Get all sensors           | ✅    | ✅       | ✅     | ❌     |
+| FR4.3 – Get sensor info           | ✅    | ✅       | ✅     | ❌     |
+| FR4.4 – Update sensor             | ✅    | ✅       | ❌     | ❌     |
+| FR4.5 – Delete sensor             | ✅    | ✅       | ❌     | ❌     |
+| **FR5 – Measurement Management**  |     |        |      | |
+| FR5.1 – Store measurement         | ✅    | ✅       | ❌     | ✅     |
+| FR5.2 – Get measurements (bulk)   | ✅    | ✅       | ✅     | ❌     |
+| FR5.3 – Get stats (bulk)          | ✅    | ✅       | ✅     | ❌     |
+| FR5.4 – Get outliers (bulk)       | ✅    | ✅       | ✅     | ❌     |
+| FR5.5 – Get sensor measurements   | ✅    | ✅       | ✅     | ❌     |
+| FR5.6 – Get sensor stats          | ✅    | ✅       | ✅     | ❌     |
+| FR5.7 – Get sensor outliers       | ✅    | ✅       | ✅     | ❌     |
 
 
 ## Non Functional Requirements
@@ -1045,7 +1046,7 @@ To summarize, they can:
 | 5 | Client displays results on the dashboard. |
 
 
-### Use Case 23 (UC23): Measurements Manageement – Retrieve only outliers measurements for a set of sensors of a specific network
+### Use Case 23 (UC23): Measurements Management – Retrieve only outliers measurements for a set of sensors of a specific network
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
@@ -1070,21 +1071,21 @@ To summarize, they can:
 
 
 
-### Use Case 24 (UC24): Measurements Management – Store Measurements for a Sensor
+### Use Case 24 (UC24): Measurements Management – User stores Measurements for a Sensor
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
-| **Precondition** | User is authenticated and the target sensor exists and the system is running and accessible. |
+| **Precondition** | User is authenticated with a valid token, the sensor Mac Address, gateways Mac address, network code are already saved in GeoControl, and the system is running and accessible. |
 | **Post condition** | A new measurement is stored for the sensor. |
 | **Nominal Scenario** | The user sends a POST request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/measurements` with measurements data. The server returns 201 Created. |
 | **Variants TBD** | - Measurements are timestamped in ISO 8601 with local timezone and converted to UTC. |
-| **Exceptions** | - **400 Invalid input data** for invalid or missing fields.<br>- **401 Unauthorized** if token is missing or invalid.<br>- **403 Insufficient Rights** for Viewers.<br>- **404 Network/Gateway/Sensor not found** if network/gateway/sensor not found.<br>- **500 Internal Server Error** for backend error. |
+| **Exceptions** | **404 Invalid arguments** for invalid/not recognized sensor Mac Address, gateways Mac address, network code.<br> - **400 Invalid input data** for invalid or missing fields.<br>- **401 Unauthorized** if token is missing or invalid.<br>- **403 Insufficient Rights** for Viewers.<br> |
 
 #### Scenario 24.1
 
 | Scenario 24.1 | (Nominal scenario – 201) |
 | :----------: | :-------------------------------: |
-| Precondition | Authenticated Admin or Operator with valid token and the selected network and gateway exist and the system is running and accessible. |
+| Precondition | Sensor and gateways are connected to the network can communicate; the sensor Mac Address, gateways Mac address, network code are already saved in GeoControl, and the system is running and accessible. |
 | Post condition | A new measurement is successfully created and associated with the specified sensor. |
 | **Step#** | **Description** |
 | 1 | User navigates to the network overview. |
@@ -1095,10 +1096,45 @@ To summarize, they can:
 | 6 | Server validates the data and creates the measurement, returning *201 Created*. |
 | 7 | Client shows confirmation to the user. |
 
+### Use Case 25 (UC25): Measurements Management – Gateway stores Measurements for a Sensor
+
+| Actors Involved  | Gateway |
+| :--------------: | :-------------: |
+| **Precondition** | Sensor and gateways are connected to the network can communicate; the sensor Mac Address, gateways Mac address, network code are already saved in GeoControl, and the system is running and accessible. |
+| **Post condition** | A new measurement is stored for the sensor. |
+| **Nominal Scenario** | The user sends a POST request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/measurements` with measurements data. The server returns 201 Created. |
+| **Variants TBD** | - Measurements are timestamped in ISO 8601 with local timezone and converted to UTC. |
+| **Exceptions** | **404 Invalid arguments** for invalid/not recognized sensor Mac Address, gateways Mac address, network code.<br> - **400 Invalid input data** for invalid or missing fields.<br>- **401 Unauthorized** if token is missing or invalid.<br>- **403 Insufficient Rights** for Viewers.<br> |
+
+#### Scenario 25.1
+
+| Scenario 25.1 | (Nominal scenario – 201) |
+| :----------: | :-------------------------------: |
+| Precondition | Sensor and gateways are connected to the network can communicate; the sensor Mac Address, gateways Mac address, network code are already saved in GeoControl, and the system is running and accessible. |
+| Post condition | A new measurement is successfully created and associated with the specified sensor. |
+| **Step#** | **Description** |
+| 1 | Gateway sends a *POST Http* request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/measurements` (e.g. `/networks/NET001/gateways/94:3F:BE:4C:4A:79/sensors/4F:72:D2:6B:3B:27/measurements`) with the measurement JSON data. |
+| 2 | The server looks up the networkCode, gatewayMac, sensorMac |
+| 3 | Server validates the data and creates the measurement, returning *201 Created*. |
+
+
+#### Scenario 25.2
+
+| Scenario 25.2 | (Invalid arguments: invalid/not recognized sensor Mac Address, gateways Mac address, network code – 404) |
+| :----------: | :-------------------------------: |
+| Precondition | Sensor and gateways are connected to the network can communicate; the sensor Mac Address, gateways Mac address, network code are **not** saved in GeoControl, and the system is running and accessible. |
+| Post condition | An error 404 is returned by the system |
+| **Step#** | **Description** |
+| 1 | Gateway sends a *POST Http* request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/measurements` (e.g. `/networks/NET001/gateways/94:3F:BE:4C:4A:79/sensors/4F:72:D2:6B:3B:27/measurements`) with the measurement JSON data. |
+| 2 | The server looks up the networkCode, gatewayMac, sensorMac |
+| 3 | Either one, two, or all the codes are nto present in the server returns a *404 - NotFound* error. | 
 
 
 
-### Use Case 25 (UC25): Measurements Management – Retrieve Measurements for a specific sensor
+
+
+
+### Use Case 26 (UC26): Measurements Management – Retrieve Measurements for a specific sensor
 
 | Actors Involved  | Admin, Operator, Viewer |
 | :--------------: | :---------------------: |
@@ -1108,9 +1144,9 @@ To summarize, they can:
 | **Variants TBD** | - Filters by startDate and endDate.<br>- Supports pagination. |
 | **Exceptions** | - **401 Unauthorized** if not authenticated.<br>- **404 Network/Gateway/Sensor not found** if network/gateway/sensor not found.<br>- **500 Internal Server Error** on backend error. |
 
-#### Scenario 25.1
+#### Scenario 26.1
 
-| Scenario 25.1 | (Nominal scenario – 200) |
+| Scenario 26.1 | (Nominal scenario – 200) |
 | :----------: | :-----------------------------: |
 | Precondition | Authenticated user and network exists and the system is running and accessible. |
 | Post condition | Measurements for the sensor are displayed. |
@@ -1123,7 +1159,7 @@ To summarize, they can:
 
 
 
-### Use Case 26 (UC26): Measurements Management – Retrieve statistics for a specific sensor
+### Use Case 27 (UC27): Measurements Management – Retrieve statistics for a specific sensor
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
@@ -1133,9 +1169,9 @@ To summarize, they can:
 | **Variants TBD** | - Aggregation by type or sensor.<br>- Supports time window filters. |
 | **Exceptions** | - **401 Unauthorized** for invalid token.<br>- **404 Network/Gateway/Sensor not found** if network/gateway/sensor not found.<br>- **500 Internal Server Error** on backend errors. |
 
-#### Scenario 26.1
+#### Scenario 28.1
 
-| Scenario 26.1 | (Nominal scenario – 200) |
+| Scenario 28.1 | (Nominal scenario – 200) |
 | :----------: | :-----------------------------: |
 | Precondition | Valid session and network is active and the system is running and accessible. |
 | Post condition | Statistics are returned. |
@@ -1148,7 +1184,7 @@ To summarize, they can:
 
 
 
-### Use Case 27 (UC27): Measurements Manageement – Retrieve only outliers measurements for a specific sensor
+### Use Case 29 (UC29): Measurements Manageement – Retrieve only outliers measurements for a specific sensor
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
@@ -1158,9 +1194,9 @@ To summarize, they can:
 | **Variants TBD** | - Filter by sensor type or time window.<br>- Pagination support. |
 | **Exceptions** | - **401 Unauthorized** if token is missing.<br>- **404 Network/Gateway/Sensor not found** if network/gateway/sensor not found.<br>- **500 Internal Server Error** on backend error. |
 
-#### Scenario 27.1
+#### Scenario 29.1
 
-| Scenario 27.1 | (Nominal scenario – 200) |
+| Scenario 29.1 | (Nominal scenario – 200) |
 | :----------: | :-----------------------------: |
 | Precondition | Authenticated session and valid network and the system is running and accessible. |
 | Post condition | Outliers are returned to user. |
