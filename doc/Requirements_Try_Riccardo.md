@@ -1208,6 +1208,12 @@ To summarize, they can:
 | 5 | Client displays results on the dashboard. |
 
 
+![alt text](GeoControl_UC_ADMIN.drawio-1.svg)
+
+![alt text](GeoControl_UC_VIEWER.drawio-1.svg)
+
+![alt text](GeoControl_UC_GATEWAY.drawio-1.svg)
+
 # Glossary
 
 \<use UML class diagram to define important terms, or concepts in the domain of the application, and their relationships>
