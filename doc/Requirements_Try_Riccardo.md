@@ -65,7 +65,7 @@ The Business Model is essentialy structured as a **Software As A Service** (*Saa
 \<actors are a subset of stakeholders> <br>
 
 *First Attempt: Contexct Diagram with the three essential Actors of the API* <br>
-![alt text](image-1.png) <br>
+![alt text](image-2.png) <br>
 
 ## Interfaces
 
