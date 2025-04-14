@@ -1210,9 +1210,13 @@ To summarize, they can:
 
 ![alt text](GeoControl_UC_ADMIN.drawio-1.svg)
 
+![alt text](GeoControl_UC_OPERATOR.drawio.svg)
+
 ![alt text](GeoControl_UC_VIEWER.drawio-1.svg)
 
 ![alt text](GeoControl_UC_GATEWAY.drawio-1.svg)
+
+
 
 # Glossary
 
