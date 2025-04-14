@@ -1169,7 +1169,7 @@ To summarize, they can:
 | **Variants TBD** | - Aggregation by type or sensor.<br>- Supports time window filters. |
 | **Exceptions** | - **401 Unauthorized** for invalid token.<br>- **404 Network/Gateway/Sensor not found** if network/gateway/sensor not found.<br>- **500 Internal Server Error** on backend errors. |
 
-#### Scenario 28.1
+#### Scenario 27.1
 
 | Scenario 28.1 | (Nominal scenario – 200) |
 | :----------: | :-----------------------------: |
@@ -1184,7 +1184,7 @@ To summarize, they can:
 
 
 
-### Use Case 29 (UC29): Measurements Manageement – Retrieve only outliers measurements for a specific sensor
+### Use Case 28 (UC28): Measurements Manageement – Retrieve only outliers measurements for a specific sensor
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
@@ -1194,7 +1194,7 @@ To summarize, they can:
 | **Variants TBD** | - Filter by sensor type or time window.<br>- Pagination support. |
 | **Exceptions** | - **401 Unauthorized** if token is missing.<br>- **404 Network/Gateway/Sensor not found** if network/gateway/sensor not found.<br>- **500 Internal Server Error** on backend error. |
 
-#### Scenario 29.1
+#### Scenario 28.1
 
 | Scenario 29.1 | (Nominal scenario – 200) |
 | :----------: | :-----------------------------: |
@@ -1228,6 +1228,9 @@ Per me bisogenerebbe fare:
 1. class diagram + glossary nelle note
 2. glossary scritto
 (vedi ezgas)
+
+![alt text](GeoControl_ClassDiag.drawio.drawio-1.svg)
+
 
 ### Textual Glossary
 - **GeoControl**: A modular software system for continuous monitoring of physical and environmental variables in various contexts such as hydrogeological surveillance, historical building protection, and indoor parameter control. Initially developed for the Union of Mountain Communities of Piedmont, it is now used by public and private organizations.
@@ -1273,4 +1276,4 @@ Each statistics object includes the following key components:
 
 \<describe here deployment diagram >
 TODO: check this again. <br>
-![alt text](DeploymentDiag_GeoControl.drawio-1.png)
+![alt text](DeploymentDiag_GeoControl-Page-1.drawio-1.svg)
