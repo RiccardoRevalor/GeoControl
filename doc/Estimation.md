@@ -44,7 +44,45 @@ Consider the GeoControl project as described in the swagger, assume that you are
 
 | Activity name | Estimated effort (person hours) |
 | ------------- | ------------------------------- |
-|               |                                 |
+| **1. Requirements Planning**          |         |
+| 1a. Business model definition         |         |
+| 1b. Stakeholders analysis             |         |
+| 1c. Context diagram and interface analysis |    |
+| 1d. Personas and user stories         |         |
+| 1e. Functional requirements (FR) definition     |     |
+| 1f. Non-functional requirements (NFR) definition |    |
+| 1g. Use cases and scenarios           |         |
+| 1h. Class diagram                     |         |
+| 1i. Glossary                          |         |
+| **2. System Design**                  |         |
+| 2a. Subsystems/components definition  |         |
+| **3. Software Design**                |         |
+| 3a. Model of software classes         |         |
+| 3b. Definition of endpoints and data flow |     |
+| 3c. UI/UX and interface mockups       |        |
+| **4. Code Implementation**           |         |
+| 4a. Database ER schema and table creation |     |
+| 4b. Backend implementation (DB side)  |         |
+| 4c. Backend implementation (server side) |      |
+| 4d. Integration between backend and frontend |  |
+| **5. Unit & API Test Session**       |         |
+| 5a. Unit tests for backend (DB side)  |         |
+| 5b. API tests for backend (server: routes testing) |    |
+| 5c. Unit tests for front-end components |       |
+| 5d. Execution and debugging of Unit tests |     |
+| **6. Management Documentation**       |         |
+| **7. Final Project Delivery**         |         |
+| 7a. Final code review and polishing   |         |
+| 7b. Packaging and deployment setup    |         |
+| 7c. Final presentation/demo           |         |
+
+
+
+
+
+
+
+
 
 ###
 
