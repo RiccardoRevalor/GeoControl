@@ -54,39 +54,30 @@ Consider the GeoControl project as described in the swagger, assume that you are
 | 1g. Use cases and scenarios           |         |
 | 1h. Class diagram                     |         |
 | 1i. Glossary                          |         |
-| **2. System Design**                  |         |
-| 2a. Subsystems/components definition  |         |
-| **3. Software Design**                |         |
-| 3a. Model of software classes         |         |
-| 3b. Definition of endpoints and data flow |     |
-| 3c. UI/UX and interface mockups       |        |
-| **4. Code Implementation**           |         |
-| 4a. Database ER schema and table creation |     |
-| 4b. Backend implementation (DB side)  |         |
-| 4c. Backend implementation (server side) |      |
-| 4d. Integration between backend and frontend |  |
-| **5. Unit & API Test Session**       |         |
-| 5a. Unit tests for backend (DB side)  |         |
-| 5b. API tests for backend (server: routes testing) |    |
-| 5c. Unit tests for front-end components |       |
-| 5d. Execution and debugging of Unit tests |     |
-| **6. Management Documentation**       |         |
-| **7. Final Project Delivery**         |         |
-| 7a. Final code review and polishing   |         |
-| 7b. Packaging and deployment setup    |         |
-| 7c. Final presentation/demo           |         |
+| 1g. Deployment Diagram|               |         |
+| **2. Software Design**                |         |
+| 2a. Software model         |         |
+| 2b. Definition of endpoints and data flow |     |
+| 2c. UI/UX and interface mockups       |        |
+| **3. Code Implementation**           |         |
+| 3a. Database ER schema and table creation |     |
+| 3b. Backend implementation (DB side)  |         |
+| 3c. Backend implementation (server side) |      |
+| 3d. Integration between backend and frontend |  |
+| **4. Unit & API Test Session**       |         |
+| 4a. Unit tests for backend (DB side)  |         |
+| 4b. API tests for backend (server: routes testing) |    |
+| 4c. Unit tests for front-end components |       |
+| 4d. Execution and debugging of Unit tests |     |
+| **5. Final Project Delivery**         |         |
+| 5a. Packaging and deployment setup    |         |
+| 5b. Final presentation/demo           |         |
 
 
 
+#### Gannt Chart
+![alt text](GeoControl-16-04-2025-2.svg)
 
-
-
-
-
-
-###
-
-Insert here Gantt chart with above activities
 
 # Summary
 
