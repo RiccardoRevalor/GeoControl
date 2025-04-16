@@ -44,36 +44,39 @@ Consider the GeoControl project as described in the swagger, assume that you are
 
 | Activity name | Estimated effort (person hours) |
 | ------------- | ------------------------------- |
-| **1. Requirements Planning**          |         |
-| 1a. Business model definition         |         |
-| 1b. Stakeholders analysis             |         |
-| 1c. Context diagram and interface analysis |    |
-| 1d. Personas and user stories         |         |
-| 1e. Functional requirements (FR) definition     |     |
-| 1f. Non-functional requirements (NFR) definition |    |
-| 1g. Use cases and scenarios           |         |
-| 1h. Class diagram                     |         |
-| 1i. Glossary                          |         |
-| 1g. Deployment Diagram|               |         |
-| **2. Software Design**                |         |
-| 2a. Software model         |         |
-| 2b. Definition of endpoints and data flow |     |
-| 2c. UI/UX and interface mockups       |        |
-| **3. Code Implementation**           |         |
-| 3a. Database ER schema and table creation |     |
-| 3b. Backend implementation (DB side)  |         |
-| 3c. Backend implementation (server side) |      |
-| 3d. Integration between backend and frontend |  |
-| **4. Unit & API Test Session**       |         |
-| 4a. Unit tests for backend (DB side)  |         |
-| 4b. API tests for backend (server: routes testing) |    |
-| 4c. Unit tests for front-end components |       |
-| 4d. Unit/API Test Session |     |
-| **5. Final reviews and polishing** | |
-| **6. Final Project Delivery**         |         |
-| 6a. Packaging and deployment    |         |
-| 6b. Final presentation/demo           |         |
+| **1. Requirements Planning**          |    40     |
+| 1a. Business model definition         |    4     |
+| 1b. Stakeholders analysis             |     4    |
+| 1c. Context diagram and interface analysis |  2  |
+| 1d. Personas and user stories         |    3     |
+| 1e. Functional requirements (FR) definition  8   |     |
+| 1f. Non-functional requirements (NFR) definition |  8  |
+| 1g. Use cases and scenarios           |    6     |
+| 1h. Class diagram                     |    3     |
+| 1i. Glossary                          |    1     |
+| 1g. Deployment Diagram|               |    1     |
+| **2. Software Design**                |    32     |
+| 2a. Software model         |         |    12
+| 2b. Definition of endpoints and data flow |  10   |
+| 2c. UI/UX and interface mockups       |     10   |
+| **3. Code Implementation**           |     200    |
+| 3a. Database ER schema and table creation |  15   |
+| 3b. Backend implementation (DB side)  |    60     |
+| 3c. Backend implementation (server side) |  85    |
+| 3d. Integration between backend and frontend | 40 |
+| **4. Unit & API Test Session \***       |   60      |
+| 4a. Unit tests for backend (DB side)  |  20       |
+| 4b. API tests for backend (server: routes testing) | 15   |
+| 4c. Unit tests for front-end components |   10    |
+| 4d. Unit/API Test Session |  15   |
+| **5. Final reviews and polishing** | 10 |
+| **6. Final Project Delivery**         |    10     |
+| 6a. Packaging and deployment    |   8      |
+| 6b. Final presentation/demo           |    2     |
 
+*: the division is: 
+- Unit tests: 30 ph dev + 10 ph testing
+- API tests: 15 ph dev + 5 ph testing, 
 
 
 #### Gannt Chart
