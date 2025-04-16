@@ -1,5 +1,8 @@
 # System Design Sketched 
 
+
+![alt text](Comp_Geo_design.drawio.svg)
+
 ## Key Components and Responsibilities
 
 ### Auth Service
@@ -66,6 +69,3 @@
 - The label “GeoControl_APIs” indicates the top-level interface through which all external requests come in.
   - This is often implemented as a set of endpoints.
   - Internally, those endpoints delegate requests to the respective services (Auth, User Management, etc.) for actual processing.
-
-### System Design Component Diagram 
-![alt text](Comp_Geo_design.drawio.svg)
