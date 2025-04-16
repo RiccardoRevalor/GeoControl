@@ -49,14 +49,14 @@ Consider the GeoControl project as described in the swagger, assume that you are
 | 1b. Stakeholders analysis             |     4    |
 | 1c. Context diagram and interface analysis |  2  |
 | 1d. Personas and user stories         |    3     |
-| 1e. Functional requirements (FR) definition  8   |     |
+| 1e. Functional requirements (FR) definition |  8   |     |
 | 1f. Non-functional requirements (NFR) definition |  8  |
 | 1g. Use cases and scenarios           |    6     |
 | 1h. Class diagram                     |    3     |
 | 1i. Glossary                          |    1     |
-| 1g. Deployment Diagram|               |    1     |
+| 1g. Deployment Diagram               |    1     |
 | **2. Software Design**                |    32     |
-| 2a. Software model         |         |    12
+| 2a. Software model                  |    12
 | 2b. Definition of endpoints and data flow |  10   |
 | 2c. UI/UX and interface mockups       |     10   |
 | **3. Code Implementation**           |     200    |
