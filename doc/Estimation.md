@@ -68,10 +68,11 @@ Consider the GeoControl project as described in the swagger, assume that you are
 | 4a. Unit tests for backend (DB side)  |         |
 | 4b. API tests for backend (server: routes testing) |    |
 | 4c. Unit tests for front-end components |       |
-| 4d. Execution and debugging of Unit tests |     |
-| **5. Final Project Delivery**         |         |
-| 5a. Packaging and deployment setup    |         |
-| 5b. Final presentation/demo           |         |
+| 4d. Unit/API Test Session |     |
+| **5. Final reviews and polishing** | |
+| **6. Final Project Delivery**         |         |
+| 6a. Packaging and deployment    |         |
+| 6b. Final presentation/demo           |         |
 
 
 
