@@ -76,7 +76,7 @@ Consider the GeoControl project as described in the swagger, assume that you are
 
 
 #### Gannt Chart
-![alt text](GeoControl-16-04-2025-2.svg)
+![alt text](GeoControl_Gannt.png)
 
 
 # Summary
