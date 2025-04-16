@@ -1229,7 +1229,7 @@ Per me bisogenerebbe fare:
 2. glossary scritto
 (vedi ezgas)
 
-![alt text](GeoControl_ClassDiag.drawio.drawio-1.svg)
+![alt text](ClassDiagram_2_GeoControl.drawio.svg)
 
 
 ### Textual Glossary
