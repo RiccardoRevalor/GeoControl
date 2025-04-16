@@ -56,9 +56,9 @@ Consider the GeoControl project as described in the swagger, assume that you are
 | 1i. Glossary                          |    1     |
 | 1g. Deployment Diagram               |    1     |
 | **2. Software Design**                |    32     |
-| 2a. Software model                  |    12
-| 2b. Definition of endpoints and data flow |  10   |
-| 2c. UI/UX and interface mockups       |     10   |
+| 2a. Software model                  |    14
+| 2b. Definition of endpoints and data flow |  14   |
+| 2c. UI/UX and interface mockups       |     6   |
 | **3. Code Implementation**           |     200    |
 | 3a. Database ER schema and table creation |  15   |
 | 3b. Backend implementation (DB side)  |    60     |
