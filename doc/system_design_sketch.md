@@ -68,4 +68,4 @@
   - Internally, those endpoints delegate requests to the respective services (Auth, User Management, etc.) for actual processing.
 
 ### System Design Component Diagram 
-![alt text](../Comp_Geo_design.drawio.svg)
+![alt text](Comp_Geo_design.drawio.svg)
