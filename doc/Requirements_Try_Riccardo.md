@@ -60,16 +60,9 @@ The Business Model is essentialy structured as a **Software As A Service** (*Saa
 
 ## Context Diagram
 
-\<Define here Context diagram using UML use case diagram> <br>
-
-\<actors are a subset of stakeholders> <br>
-
-*First Attempt: Contexct Diagram with the three essential Actors of the API* <br>
 ![alt text](image-2.png) <br>
 
 ## Interfaces
-
-\<describe here each interface in the context diagram>
 
 
 |   Actor   | Logical Interface | Physical Interface |
@@ -81,14 +74,6 @@ The Business Model is essentialy structured as a **Software As A Service** (*Saa
 
 
 # Stories and personas
-
-\<A Persona is a realistic impersonation of an actor. Define here a few personas and describe in plain text how a persona interacts with the system>
-
-\<Persona is-an-instance-of actor>
-
-\<stories will be formalized later as scenarios in use cases>
-
-## Personas - Profiling/Segmentation
 
 Personas:
 ### 1) Admin:
@@ -1220,15 +1205,6 @@ To summarize, they can:
 
 # Glossary
 
-\<use UML class diagram to define important terms, or concepts in the domain of the application, and their relationships>
-
-\<concepts must be used consistently all over the document, ex in use cases, requirements etc>
-
-Per me bisogenerebbe fare:
-1. class diagram + glossary nelle note
-2. glossary scritto
-(vedi ezgas)
-
 ![alt text](ClassDiagram_2_GeoControl.drawio.svg)
 
 
@@ -1339,6 +1315,4 @@ Each statistics object includes the following key components:
 
 # Deployment Diagram
 
-\<describe here deployment diagram >
-TODO: check this again. <br>
 ![alt text](DeploymentDiag_GeoControl-Page-1.drawio-1.svg)
