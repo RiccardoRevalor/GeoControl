@@ -16,19 +16,98 @@ Version: V1 - description of Geocontrol as described in the swagger
   - [Context Diagram](#context-diagram)
   - [Interfaces](#interfaces)
 - [Stories and personas](#stories-and-personas)
+  - [User 1 – Admin](#1-admin)
+  - [User 2 – Admin](#2-admin)
+  - [User 3 – Operator](#3-operator)
+  - [User 4 – Operator](#4-operator)
+  - [User 5 – Viewer](#5-viewer)
+  - [User 6 – Viewer](#6-viewer)
 - [Functional and non functional requirements](#functional-and-non-functional-requirements)
   - [Functional Requirements](#functional-requirements)
+    - [Table of rights](#fr-table-of-rights)
+
   - [Non Functional Requirements](#non-functional-requirements)
 - [Use case diagram and use cases](#use-case-diagram-and-use-cases)
   - [Use case diagram](#use-case-diagram)
-    - [Use case 1, UC1](#use-case-1-uc1)
+    - [Use case 1 (UC1): Authentication](#use-case-1-uc1-authentication)
       - [Scenario 1.1](#scenario-11)
       - [Scenario 1.2](#scenario-12)
-      - [Scenario 1.x](#scenario-1x)
-    - [Use case 2, UC2](#use-case-2-uc2)
-    - [Use case x, UCx](#use-case-x-ucx)
+      - [Scenario 1.3](#scenario-13)
+      - [Scenario 1.4](#scenario-14)
+      - [Scenario 1.5](#scenario-15)
+    - [Use case 2 (UC2): User Management – Create a new user](#use-case-2-uc2-user-management---create-a-new-user)
+      - [Scenario 2.1](#scenario-21)
+      - [Scenario 2.2](#scenario-22)
+      - [Scenario 2.3](#scenario-23)
+      - [Scenario 2.4](#scenario-24)
+    - [Use case 3 (UC3): User Management – Retrieve All Users](#use-case-3-uc3-user-management---retrieve-all-users)
+      - [Scenario 3.1](#scenario-31)
+      - [Scenario 3.2](#scenario-32)
+      - [Scenario 3.3](#scenario-33)
+      - [Scenario 3.4](#scenario-34)
+    - [Use case 4 (UC4): User Management – Retrieve a Specific User](#use-case-4-uc4-user-management---retrieve-a-specific-user)
+      - [Scenario 4.1](#scenario-41)
+      - [Scenario 4.2](#scenario-42)
+    - [Use case 5 (UC5): User Management – Delete a User](#use-case-5-uc5-user-management---delete-a-user)
+      - [Scenario 5.1](#scenario-51)
+      - [Scenario 5.2](#scenario-52)
+    - [Use case 6 (UC6): Networks Management - Retrieve All Networks](#use-case-6-uc6-networks-management---retrieve-all-networks)
+      - [Scenario 6.1](#scenario-61)
+    - [Use case 7 (UC7): Networks Management - Create a New Network](#use-case-7-uc7-networks-management---create-a-new-network)
+      - [Scenario 7.1](#scenario-71)
+    - [Use case 8 (UC8): Networks Management - Retrieve a Specific Network](#use-case-8-uc8-networks-management---retrieve-a-specific-network)
+      - [Scenario 8.1](#scenario-81)
+    - [Use case 9 (UC9): Networks Management - Update a Network](#use-case-9-uc9-networks-management---update-a-network)
+      - [Scenario 9.1](#scenario-91)
+    - [Use case 10 (UC10): Networks Management - Delete a Network](#use-case-10-uc10-networks-management---delete-a-network)
+      - [Scenario 10.1](#scenario-101)
+      - [Scenario 10.2](#scenario-102)
+    - [Use case 11 (UC11): Gateways Management - Retrieve All Gateways](#use-case-11-uc11-gateways-management---retrieve-all-gateways-of-a-network)
+      - [Scenario 11.1](#scenario-111)
+    - [Use case 12 (UC12): Gateways Management - Create a New Gateway](#use-case-12-uc12-gateways-management---create-a-new-gateway-for-a-network)
+      - [Scenario 12.1](#scenario-121)
+    - [Use case 13 (UC13): Gateways Management - Retrieve a Specific Gateway](#use-case-13-uc13-gateways-management---retrieve-a-specific-gateway)
+      - [Scenario 13.1](#scenario-131)
+    - [Use case 14 (UC14): Gateways Management - Update a Gateway](#use-case-14-uc14-gateways-management---update-a-gateways-configuration)
+      - [Scenario 14.1](#scenario-141)
+    - [Use case 15 (UC15): Gateways Management - Delete a Gateway](#use-case-15-uc15-gateways-management---delete-a-gateway-from-a-network)
+      - [Scenario 15.1](#scenario-151)
+    - [Use case 16 (UC16): Sensors Management - Retrieve All Sensors](#use-case-16-uc16-sensors-management---retrieve-all-sensors-of-a-gateway)
+      - [Scenario 16.1](#scenario-161)
+    - [Use case 17 (UC17): Sensors Management - Create a New Sensor](#use-case-17-uc17-sensors-management---create-a-new-sensor-for-a-gateway)
+      - [Scenario 17.1](#scenario-171)
+    - [Use case 18 (UC18): Sensors Management - Retrieve a Specific Sensor](#use-case-18-uc18-sensors-management---retrieve-a-specific-sensor)
+      - [Scenario 18.1](#scenario-181)
+    - [Use case 19 (UC19): Sensors Management - Update a Sensor](#use-case-19-uc19-sensors-management---update-a-sensor)
+      - [Scenario 19.1](#scenario-191)
+    - [Use case 20 (UC20): Sensors Management - Delete a Sensor](#use-case-20-uc20-sensors-management---delete-a-sensor)
+      - [Scenario 20.1](#scenario-201)
+    - [Use case 21 (UC21): Measurements Management - Retrieve Measurements for a set of sensors of a specific network](#use-case-21-uc21-measurements-management---retrieve-measurements-for-a-set-of-sensors-of-a-specific-network)
+      - [Scenario 21.1](#scenario-211)
+    - [Use case 22 (UC22): Measurements Management - Retrieve only statistics for a set of sensors of a specific network](#use-case-22-uc22-measurements-management---retrieve-only-statistics-for-a-set-of-sensors-of-a-specific-network)
+      - [Scenario 22.1](#scenario-221)
+    - [Use case 23 (UC23): Measurements Management - Retrieve only Outlier Measurements for a set of sensors of a specific network](#use-case-23-uc23-measurements-management---retrieve-only-outliers-measurements-for-a-set-of-sensors-of-a-specific-network)
+      - [Scenario 23.1](#scenario-231)
+    - [Use case 24 (UC24): Measurements Management - User Stores Measurements for a Sensor](#use-case-24-uc24-measurements-management---user-stores-measurements-for-a-sensor)
+      - [Scenario 24.1](#scenario-241)
+    - [Use case 25 (UC25): Measurements Management - Gateway Stores Measurements for a Sensor](#use-case-25-uc25-measurements-management---gateway-stores-measurements-for-a-sensor)
+      - [Scenario 25.1](#scenario-251)
+      - [Scenario 25.2](#scenario-252)
+    - [Use case 26 (UC26): Measurements Management - Retrieve Measurements for a Specific Sensor](#use-case-26-uc26-measurements-management---retrieve-measurements-for-a-specific-sensor)
+      - [Scenario 26.1](#scenario-261)
+    - [Use case 27 (UC27): Measurements Management - Retrieve Only Statistics for a Specific Sensor](#use-case-27-uc27-measurements-management---retrieve-only-statistics-for-a-specific-sensor)
+      - [Scenario 27.1](#scenario-271)
+    - [Use case 28 (UC28): Measurements Management - Retrieve Only Outliers for a Specific Sensor](#use-case-28-uc28-measurements-management---retrieve-only-outliers-for-a-specific-sensor)
+      - [Scenario 28.1](#scenario-281)
+
+
+
 - [Glossary](#glossary)
+  - [UML Class Diagram](#uml-class-diagram)
+  - [Textual Glossary](#textual-glossary)
 - [System Design](#system-design)
+  - [Key Components and Responsibilities](#key-components-and-responsibilities)
+  - [Interaction Flow](#interaction-flow)
 - [Deployment Diagram](#deployment-diagram)
 
 # Informal description
@@ -61,8 +140,7 @@ The Business Model is essentialy structured as a **Software As A Service** (*Saa
 ## Context Diagram
 
 ![alt text](image-2.png) <br>
-
-NOTE: sensor is not an actor because it does not directly interact with the GeoControl system. Instead, it communicates exclusively with its  specific gateway, which in turn sends data to the GeoControl server.
+*NOTE: sensor is not an actor because it does not directly interact with the GeoControl system. Instead, it communicates exclusively with its  specific gateway, which in turn sends data to the GeoControl server.*
 
 ## Interfaces
 
@@ -78,13 +156,14 @@ NOTE: sensor is not an actor because it does not directly interact with the GeoC
 # Stories and personas
 
 ### 1) Admin:
-- Profession: Head of Operations @ Eni Plenitude
-- Age: 60
-- Main skills: Project Management, some Environmental/Geotechnical domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.), Human resources management, decision planning
-- Main tasks: Coordinate the Energy Data Department, by managing sensors and extracting useful data. They also manage human resources inside the department, by assigning tasks to other employees.
-- Current State of Art: They are currently working in a fragmented and divided environment, they have multiple separate databases/excel files for storing measurements inserted manually. Their main challenge is the lack of optimization, which makes the entire process highly time-consuming and inefficient. Moreover, they are not very suited with the current technological means.
-- How can GeoControl solve their problems? Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis. Also, GeoControl, being fully vertically integrated, can simplify their job by giving them the possibility to use a single platform to manage everything, thus overcoming their potential technological disadvantage.
-- How do they interact with GeoControl: each task corresponds to an individual transaction applied to GeoControl. Each transaction is created by accessing GeoControl endpoints, set up to manage networks, gateways and sensors. Admins, and only admins, can also manage human resources like users.
+- **Profession:** Head of Operations @ Eni Plenitude
+- **Age:** 60
+- **Main skills:** Project Management, some Environmental/Geotechnical domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.), Human resources management, decision planning.
+- **Main tasks:** Coordinate the Energy Data Department, by managing sensors and extracting useful data. They also manage human resources inside the department, by assigning tasks to other employees.
+- **Current State of Art:** They are currently working in a fragmented and divided environment, they have multiple separate databases/excel files for storing measurements inserted manually. Their main challenge is the lack of optimization, which makes the entire process highly time-consuming and inefficient. Moreover, they are not very suited with the current technological means.
+- **How can GeoControl solve their problems?** Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis. Also, GeoControl, being fully vertically integrated, can simplify their job by giving them the possibility to use a single platform to manage everything, thus overcoming their potential technological disadvantage.
+- **How do they interact with GeoControl?** each task corresponds to an individual transaction applied to GeoControl. Each transaction is created by accessing GeoControl endpoints, set up to manage networks, gateways and sensors. Admins, and only admins, can also manage human resources like users. 
+
 To summarize, they can:
   - add new users
   - delete and manage users
@@ -96,17 +175,18 @@ To summarize, they can:
     - changing or deleting sensors
     - changing and deleting gateways
     - changing and deleting networks
-  - they can visualize and insert sensors measures (although they on automatic measurements insertions by gateways)
+  - they can visualize and insert sensors measures (although measurements are for the most part automatically inserted by gateways)
 
 
 ### 2) Admin:
-- Profession: The technical administrator of the municipality of the city of Bardonecchia
-- Age: 40
-- Main skills: Environmental/Geotechnical domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.) in order to manage the technical and environmental area of Bardonecchia (a mountain municipality), human resources management, decision planning, institutional Communication. 
-- Main task: Manage the technical and environmental area of Bardonecchia by managing the whole sensors networks and profiling them. They also have to communicate with regional authorities, vendors, and stakeholders on how to use the sensors data to enhance the municipality decisions on environmental matters.
-- Current State of Art: They are currently working in a fragmented and divided environment, they have multiple separate databases/excel files for storing measurements inserted manually. Their main challenge is the lack of optimization, which makes the entire process highly time-consuming and inefficient. Also, Bardonecchia currently relies on small distinct sensors networks, so data are extracted by different multiple sources and is not always structured and formatted in the same way.
-- How can GeoControl solve their problems? Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis. Also, GeoControl, being fully vertically integrated, can simplify their job by giving them the possibility to use a single platform to merge all the sensors networks in one place.
-- How do they interact with GeoControl: each task corresponds to an individual transaction applied to GeoControl. Each transaction is created by accessing GeoControl endpoints, set up to manage networks, gateways and sensors. Admins, and only admins, can also manage human resources like users.
+- **Profession:** The technical administrator of the municipality of the city of Bardonecchia
+- **Age:** 40
+- **Main skills:** Environmental/Geotechnical domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.) in order to manage the technical and environmental area of Bardonecchia (a mountain municipality), human resources management, decision planning, institutional Communication. 
+- **Main task:** Manage the technical and environmental area of Bardonecchia by managing the whole sensor's networks and profiling them. They also have to communicate with regional authorities, vendors, and stakeholders on how to use the sensors data to enhance the municipality decisions on environmental matters.
+- **Current State of Art:** They are currently working in a fragmented and divided environment, they have multiple separate databases/excel files for storing measurements inserted manually. Their main challenge is the lack of optimization, which makes the entire process highly time-consuming and inefficient. Also, Bardonecchia currently relies on small distinct sensors networks, so data are extracted by different multiple sources and is not always structured and formatted in the same way.
+- **How can GeoControl solve their problems?** Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis. Also, GeoControl, being fully vertically integrated, can simplify their job by giving them the possibility to use a single platform to merge all the sensors networks in one place.
+- **How do they interact with GeoControl?** each task corresponds to an individual transaction applied to GeoControl. Each transaction is created by accessing GeoControl endpoints, set up to manage networks, gateways and sensors. Admins, and only admins, can also manage human resources like users.
+
 To summarize, they can:
   - add new users
   - delete and manage users
@@ -118,54 +198,50 @@ To summarize, they can:
     - changing or deleting sensors
     - changing and deleting gateways
     - changing and deleting networks
-  - they can visualize and insert sensors measures (although they on automatic measurements insertions by gateways)
+  - they can visualize and insert sensors measures (although measurements are for the most part automatically inserted by gateways)
 
 ### 3) Operator:
-- Profession: Network Engineer for Cisco, Cisco NatureWatcher network
-- Age: 57
-- Main Skills: Strong background in networking protocols, edge computing, and IoT infrastructure deployment. Skilled in configuring gateways, optimizing network topologies, and troubleshooting connectivity issues in remote environments.
-- Main Tasks: Responsible for designing and maintaining the communication infrastructure between various sensors installed on the Cisco NatureWatcher network. Often works in challenging environments to ensure stable data flow, performs on-site diagnostics, and updates firmware or network settings on remote gateways.
-- Current State of the Art: Uses fragmented tools to manage devices, often needing to SSH into each node manually. Firmware updates and connectivity checks require multiple steps and physical intervention. Lack of a unified interface makes coordination with field teams slow and error-prone.
-- How can GeoControl solve their problems? GeoControl provides a centralized interface to monitor the entire device network, enabling remote diagnostics and updates, streamlining configuration tasks, and reducing the need for on-site interventions. It also allows the engineer to visualize network performance metrics and connectivity health in real time.
-- How do they interact with GeoControl? They have access to most admin-level features related to device and gateway management, but they do not handle user administration. Their role is focused on maintaining the network layer and ensuring data is flowing reliably through the system.
+- **Profession:** Network Engineer for Cisco, Cisco NatureWatcher network
+- **Age:** 57
+- **Main Skills:** Strong background in networking protocols, edge computing, and IoT infrastructure deployment. Skilled in configuring gateways, optimizing network topologies, and troubleshooting connectivity issues in remote environments.
+- **Main Tasks:** Responsible for designing and maintaining the communication infrastructure between various sensors installed on the Cisco NatureWatcher network. Often works in challenging environments to ensure stable data flow, performs on-site diagnostics, and updates firmware or network settings on remote gateways.
+- **Current State of the Art:** Uses fragmented tools to manage devices, often needing to SSH into each node manually. Firmware updates and connectivity checks require multiple steps and physical intervention. Lack of a unified interface makes coordination with field teams slow and error-prone.
+- **How can GeoControl solve their problems?** GeoControl provides a centralized interface to monitor the entire device network, enabling remote diagnostics and updates, streamlining configuration tasks, and reducing the need for on-site interventions. It also allows the engineer to visualize network performance metrics and connectivity health in real time.
+- **How do they interact with GeoControl?** They have access to most admin-level features related to device and gateway management, but they do not handle user administration. Their role is focused on maintaining the network layer and ensuring data is flowing reliably through the system.
 
 
 
 
 ### 4) Operator:
-- Profession: Environmental Operator at a consortium that deals with environmental monitoring in mountain areas
-- Age: 30
-- Main skills: Skilled in installing, replacing, and maintaining sensors and gateways. 
-- Main tasks: They have to monitor sensors data in real time and check all the devices are currently working OK. Their duty is also to manually insert new data on the consortium database system.
-- Current State of the Art: They have to experience very long procedures to register, update or remove sensors from both the physical and logical networks
-- How can GeoControl solve their problems? GeoControl can offer every perk previously listed; another important advantage is that, since both Operators and Admin share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, both communication and access times for data transferring are sped up.
-- How do they interact with GeoControl? They are able to perform the same task as Admins, but they aren't allowed to access user-related functionalities (like CRUDing users).
+- **Profession:** Environmental Operator at a consortium that deals with environmental monitoring in mountain areas
+- **Age:** 30
+- **Main skills:** Skilled in installing, replacing, and maintaining sensors and gateways. 
+- **Main tasks:** They have to monitor sensors data in real time and check all the devices are currently working OK. Their duty is also to manually insert new data on the consortium database system.
+- **Current State of the Art:** They have to experience very long procedures to register, update or remove sensors from both the physical and logical networks
+- **How can GeoControl solve their problems?** GeoControl can offer every perk previously listed; another important advantage is that, since both Operators and Admin share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, both communication and access times for data transferring are sped up.
+- **How do they interact with GeoControl?** They are able to perform the same task as Admins, but they aren't allowed to access user-related functionalities (like CRUDing users).
 
 
 ### 5) Viewer:
-- Profession: Business Analyst for RealAnalyses.com
-- Age: 40
-- Main skills: Extract relevant information and patterns from data, by applying predictive and machine learning algorithms.
-- Current state of the Art: They aim to extract patterns from data but they are forced to use multiple platforms to access many different data, which are also formatted in the most different ways. This causes a rather large overhead because they have to spend time to fix all this conflicts. They also have to pay subscriptions to multiple data sources.
-- How can GeoControl solve their problems? GeoControl can offer every perk previously listed; Being one single platform, they now have to pay just one subscription to have access to all the network data. Another important advantage is that, since both Operators, Viewers and Admins share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, communication times are sped up.
-- How do they interact with GeoControl? They are only able to access to the GET endpoints to visualize data.
+- **Profession:** Business Analyst for RealAnalyses.com
+- **Age:** 40
+- **Main skills:** Extract relevant information and patterns from data, by applying predictive and machine learning algorithms.
+- **Current state of the Art:** They aim to extract patterns from data but they are forced to use multiple platforms to access many different data, which are also formatted in the most different ways. This causes a rather large overhead because they have to spend time to fix all this conflicts. They also have to pay subscriptions to multiple data sources.
+- **How can GeoControl solve their problems?** GeoControl can offer every perk previously listed; Being one single platform, they now have to pay just one subscription to have access to all the network data. Another important advantage is that, since both Operators, Viewers and Admins share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, communication times are sped up.
+- **How do they interact with GeoControl?** They are only able to access the GET endpoints to visualize data.
 
 
 ### 6) Viewer:
-- Profession: Environmental Risk Consultant at TerraScope Analytics
-- Age: 45
-- Main Skills: Expertise in geospatial data analysis, environmental risk modeling, and interpretation of satellite imagery and sensor data. Skilled in GIS platforms and Python-based analytics.
-- Current State of the Art: Uses a variety of disconnected tools and manual data collection methods to monitor environmental risks, often relying on outdated data sources or custom scripts to preprocess inconsistent datasets. This limits their ability to respond quickly to critical environmental events.
-- How can GeoControl solve their problems? GeoControl allows them to access up-to-date, harmonized data from various sensors and locations through a single dashboard. This eliminates the need for manual data wrangling and reduces the risk of missing crucial signals. The platform also helps maintain alignment with field Operators and Admins, ensuring quick validation and response when potential threats arise.
-- How do they interact with GeoControl? They access only the GET endpoints, using the platform to visualize risk indicators, historical trends, and alert patterns through intuitive dashboards and map-based interfaces.
+- **Profession:** Environmental Risk Consultant at TerraScope Analytics
+- **Age:** 45
+- **Main Skills:** Expertise in geospatial data analysis, environmental risk modeling, and interpretation of satellite imagery and sensor data. Skilled in GIS platforms and Python-based analytics.
+- **Current State of the Art:** Uses a variety of disconnected tools and manual data collection methods to monitor environmental risks, often relying on outdated data sources or custom scripts to preprocess inconsistent datasets. This limits their ability to respond quickly to critical environmental events.
+- **How can GeoControl solve their problems?** GeoControl allows them to access up-to-date, harmonized data from various sensors and locations through a single dashboard. This eliminates the need for manual data wrangling and reduces the risk of missing crucial signals. The platform also helps maintain alignment with field Operators and Admins, ensuring quick validation and response when potential threats arise.
+- **How do they interact with GeoControl?** They access only the GET endpoints, using the platform to visualize risk indicators, historical trends, and alert patterns through intuitive dashboards and map-based interfaces.
 
 
 
 
-
-
-
- 
 
 
 
@@ -221,7 +297,7 @@ To summarize, they can:
 |-----------------------------------|:-----:|:--------:|:------:|:------:|
 | **FR0 – Auth & Auth**             |    |        |      |
 |   FR0.1 - User sign-in         | ✅    | ✅       | ✅     | ❌ |
-| **FR1 – User Management**         | ✅    | ❌       | ❌     | ❌     |
+| **FR1 – User Management**         |     |       |      |      |
 | FR1.1 – Create user               | ✅    | ❌       | ❌     | ❌     |
 | FR1.2 – Get all users             | ✅    | ❌       | ❌     | ❌     |
 | FR1.3 – Get user info             | ✅    | ❌       | ❌     | ❌     |
@@ -260,7 +336,7 @@ To summarize, they can:
 |   ID    | Type | Description | Refers to |
 | :-----: | :--------------------------------: | :---------: | :-------: |
 |  NFR1   |      *Usability*                              |    Users on smartphone are able to put their credentials and authenticate  in <  1 min       |  FR0         |
-|  NFR2   |            *Usability*                        |     Desktop are able to put their credentials and authenticate  in <  30 sec       |  FR0         |
+|  NFR2   |            *Usability*                        |     Desktop users are able to put their credentials and authenticate  in <  30 sec       |  FR0         |
 |  NFR3   |             *Usability*                       |     Every distinct page is accessible within maximum 3 clicks    |    all FRs       |
 |  NFR4 | *Usability* | The client interface is compatible with the WCAG 2.1 Accessibility Standards, A Level | all FRs |
 | NFR5 | *Usability* | Effort to learn how to use the whole page < 45 min | all FRs |
@@ -286,18 +362,8 @@ To summarize, they can:
 
 ![alt text](GeoControl_UC_VIEWER.drawio-1.svg)
 
-![alt text](GeoControl_UC_GATEWAY.drawio-1.svg)
+<img src="./GeoControl_UC_GATEWAY.drawio-1.svg" height="200"/>
 
-
-### Use case 1, UC1
-
-| Actors Involved  |                                                                      |
-| :--------------: | :------------------------------------------------------------------: |
-|   Precondition   | \<Boolean expression, must evaluate to true before the UC can start> |
-|  Post condition  |  \<Boolean expression, must evaluate to true after UC is finished>   |
-| Nominal Scenario |         \<Textual description of actions executed by the UC>         |
-|     Variants     |                      \<other normal executions>                      |
-|    Exceptions    |                        \<exceptions, errors >                        |
 
 ### Use Case 1 (UC1): Authentication
 
@@ -306,20 +372,11 @@ To summarize, they can:
 | **Precondition** | A registered user exists and the system is running and accessible. |
 | **Post condition** | The user is authenticated and can access the website|
 | **Nominal Scenario** | The user enters the login info (username and password) and sends a POST to the server, which checks the credentials and validates them in order to log the user in.  |
-| **Variants TBD** | - A user might use alternative login flows if biometric or multi-factor authentication is supported (even though the API currently expects a username/password pair).<br>- The client may automatically redirect to a dashboard upon successful authentication. |
-| **Exceptions** | - **Invalid input data:** If required fields are missing or malformed, the API returns a 400 error (BadRequest).<br>- **Unauthorized credentials:** If the username/password combination is invalid, the API returns a 401 error (UnauthorizedError).<br>- **User not found:** If the user does not exist, a 404 error (NotFoundError) is returned.<br>- **Internal server error:** Any unexpected issues result in a 500 error (InternalServerError). |
+| **Variants** |  |
+| **Exceptions** | - **400 Invalid input data:** If required fields are missing or malformed.<br>- **401 Invalid username or password:** If the username/password combination is invalid.<br>- **404 User not found:** If the user does not exist.<br>- **500 Internal server error:** Any unexpected backend issues. |
 
 
 #### Scenario 1.1
-
-\<describe here scenarios instances of UC1>
-
-\<a scenario is a sequence of steps that corresponds to a particular execution of one use case>
-
-\<a scenario is a more formal description of a story>
-
-\<only relevant scenarios should be described>
-
 |  Scenario 1.1| (Nominal Scenario - 200)                                                                           |
 | :------------: | :------------------------------------------------------------------------: |
 |  Precondition  | A registered user exists and the system is running and accessible. |
@@ -387,15 +444,15 @@ To summarize, they can:
 
 
 
-### Use case 2 (UC2): User Management – Create a new user
+### Use case 2 (UC2): User Management - Create a new user
 
 | Actors Involved  | Admin |
 | :--------------: | :---: |
 | **Precondition** | Admin user is authenticated and holds a valid token and the system is running and accessible. |
 | **Post condition** | A new user is created in the system. |
 | **Nominal Scenario** | Admin sends a POST request to `/users` with valid user data. The system creates the user and responds with *201 - User created*. |
-| **Variants TBD** | - Optional fields like `description` might be added.<br>- Password strength checks could be enforced client-side. |
-| **Exceptions** | - **Invalid input data:** if required fields are missing or malformed.<br>- **Unauthorized:** if no or invalid token is provided.<br>- Insufficient Rights** if user is not an Admin.<br>- **Username already in use** if the username already exists.<br>- **Internal server error** for unexpected issues. |
+| **Variants** |  |
+| **Exceptions** | - **400 Invalid input data:** if required fields are missing or malformed.<br>- **401 Unauthorized:** if no or invalid token is provided.<br>- **403 Insufficient Rights** if user is not an Admin.<br>- **409 Username already in use** if the username already exists.<br>- **500 Internal server error** for unexpected issues. |
 
 
 #### Scenario 2.1
@@ -463,8 +520,8 @@ To summarize, they can:
 | **Precondition** | Admin user is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | The system returns a list of all users. |
 | **Nominal Scenario** | Admin sends a GET request to `/users`. The server validates the token and returns all user records. |
-| **Variants TBD** | - The system might support pagination or filtering in future versions. |
-| **Exceptions** | - **Unauthorized**: token is missing or invalid.<br>- **Insufficient Rights**: user is not an admin.<br>- **Internal Server Error**: backend issue. |
+| **Variants** | |
+| **Exceptions** | - **401 Unauthorized**: token is missing or invalid.<br>- **403 Insufficient Rights**: user is not an admin.<br>- **500 Internal Server Error**: backend issue. |
 
 #### Scenario 3.1
 
@@ -523,8 +580,8 @@ To summarize, they can:
 | **Precondition** | Admin is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | The server returns details of the requested user. |
 | **Nominal Scenario** | Admin sends GET request to `/users/{username}` and receives the corresponding user data. |
-| **Variants TBD** | - The username might be pre-populated via UI search or filters. |
-| **Exceptions** | - **Unauthorized** if token is missing or invalid.<br>- **Insufficient Rights** if user is not an admin.<br>- **NotFound** if user does not exist.<br>- **Internal Server Error** for backend issues. |
+| **Variants** |  |
+| **Exceptions** | - **401 Unauthorized** if token is missing or invalid.<br>- **403 Insufficient Rights** if user is not an admin.<br>- **404 User Not Found** if user does not exist.<br>- **500 Internal Server Error** for backend issues. |
 
 
 #### Scenario 4.1
@@ -562,18 +619,17 @@ To summarize, they can:
 | **Precondition** | Admin is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | The specified user is removed from the system. |
 | **Nominal Scenario** | Admin sends DELETE request to `/users/{username}`. The system removes the user and returns 204 (No Content). |
-| **Variants TBD** | - UI may confirm deletion before proceeding.<br>- Deleting the last admin may be restricted (future variant). |
-| **Exceptions** | - **Unauthorized** if invalid or wrong token is present.<br>- **Insufficient Rights** if role is not Admin.<br>- **User Not Found** if user doesn't exist.<br>- **Internal Server Error** if backend fails. |
+| **Variants** | |
+| **Exceptions** | - **401 Unauthorized** if invalid or wrong token is present.<br>- **403 Insufficient Rights** if role is not Admin.<br>- **404 User Not Found** if user doesn't exist.<br>- **500 Internal Server Error** if backend fails. |
 
 
 #### Scenario 5.1 
 
-| Scenario 5.1 | (Nominal scenario - 200) |
+| Scenario 5.1 | (Nominal scenario - 204) |
 | :----------: | :-------------------: |
 | Precondition | Admin is authenticated with a valid token and the system is running and accessible. |
 | Post condition | The user is removed from the system. |
 | **Step#** | **Description** |
-
 | 1 | Admin accesses the user management panel. |
 | 2 | Admin selects user `s123456` to delete. |
 | 3 | Client sends DELETE request to `/users/s123456`. |
@@ -603,8 +659,8 @@ To summarize, they can:
 | **Precondition** | Authenticated user with valid token and the system is running and accessible. |
 | **Post condition** | Network list is retrieved. |
 | **Nominal Scenario** | The user sends a GET request to `/networks`. The server returns 200 with the requested data. |
-| **Variants TBD** | - If the user is a viewer, returned data is read-only.<br>- Querying specific codes filters results. |
-| **Exceptions** | - **Unauthorized** if token is missing or invalid.<br>-  **InternalServerError** for backend issues. |
+| **Variants** |  |
+| **Exceptions** | - **401 Unauthorized** if token is missing or invalid.<br>-  **500 Internal Server Error** for backend issues. |
 
 
 
@@ -621,15 +677,15 @@ To summarize, they can:
 | 4 | Client shows the list of networks. |
 
 
-### Use Case 7 (UC7): Networks Management – Create a New Network
+### Use Case 7 (UC7): Networks Management - Create a New Network
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
 | **Precondition** | Admin is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | A new network is created. |
 | **Nominal Scenario** | The user sends a POST request to `/networks` with valid data. The server creates the network and returns 201. |
-| **Variants TBD** | - The request may include nested gateways/sensors, but they are ignored. |
-| **Exceptions** | - **Invalid input data** for invalid or missing fields.<br>- **Unauthorized** if token is missing or invalid.<br>- **Insufficient Rights** for Viewers.<br>- **Network code already in use** if network code already exists.<br>- **Internal Server Error** for backend issues. |
+| **Variants** |  |
+| **Exceptions** | - **400 Invalid input data** for invalid or missing fields.<br>- **401 Unauthorized** if token is missing or invalid.<br>- **403 Insufficient Rights** for Viewers.<br>- **409 Network code already in use** if network code already exists.<br>- **500 Internal Server Error** for backend issues. |
 
 #### Scenario 7.1
 
@@ -645,15 +701,15 @@ To summarize, they can:
 | 5 | Client shows confirmation to User. |
 
 
-### Use Case 8 (UC8): Networks Management – Retrieve a Specific Network
+### Use Case 8 (UC8): Networks Management - Retrieve a Specific Network
 
 | Actors Involved  | Admin, Operator, Viewer |
 | :--------------: | :---------------------: |
 | **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | The specific network information is retrieved. |
 | **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}` and receives the network details. |
-| **Variants TBD** | - May support nested views (e.g., related gateways/sensors in UI). |
-| **Exceptions** | - **Unauthorized** if token is invalid.<br>- **Network Not Found** if the network code does not exist.<br>- **Internal Server Error** for backend issues. |
+| **Variants** | |
+| **Exceptions** | - **401 Unauthorized** if token is invalid.<br>- **404 Network Not Found** if the network code does not exist.<br>- **500 Internal Server Error** for backend issues. |
 
 #### Scenario 8.1
 
@@ -669,15 +725,15 @@ To summarize, they can:
 | 4 | Client shows the network info. |
 
 
-### Use Case 9 (UC9): Networks Management – Update a Network
+### Use Case 9 (UC9): Networks Management - Update a Network
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
 | **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | The specified network is updated. |
 | **Nominal Scenario** | The user sends a PATCH request to `/networks/{networkCode}` with new values. |
-| **Variants TBD** | - The network code itself can be updated. |
-| **Exceptions** | - **400 BadRequest** for invalid/missing data.<br>- **401 Unauthorized** for missing/expired token.<br>- **403 InsufficientRights** for Viewers.<br>- **404 NotFound** if the network doesn't exist.<br>- **409 Conflict** if new code conflicts with existing one.<br>- **500 InternalServerError** for backend issues. |
+| **Variants** | |
+| **Exceptions** | - **400 Invalid Input Data** for invalid/missing data.<br>- **401 Unauthorized** for missing/expired token.<br>- **403 Insufficient Rights** for Viewers.<br>- **404 Network Not Found** if the network doesn't exist.<br>- **409 Network code already in use** if new code conflicts with existing one.<br>- **500 Internal Server Error** for backend issues. |
 
 #### Scenario 9.1
 
@@ -693,15 +749,15 @@ To summarize, they can:
 | 5 | Server returns 204 No Content to notify network has been updated succesfully. |
 
 
-### Use Case 10 (UC10): Networks Management – Delete a Network
+### Use Case 10 (UC10): Networks Management - Delete a Network
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
 | **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | The specified network is deleted from the system. |
 | **Nominal Scenario** | The user sends a DELETE request to `/networks/{networkCode}`. The server deletes the record and returns 204. |
-| **Variants TBD** | - UI may prompt for confirmation before deletion. |
-| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 InsufficientRights** for Viewers.<br>- **404 NotFound** if network doesn’t exist.<br>- **500 InternalServerError** for backend failures. |
+| **Variants** | |
+| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 Insufficient Rights** for Viewers.<br>- **404 Network Not Found** if network doesn’t exist.<br>- **500 Internal Server Error** for backend failures. |
 
 #### Scenario 10.1
 
@@ -730,15 +786,15 @@ To summarize, they can:
 | 6 | Client displays a "Network not found" error message. |
 
 
-### Use Case 11 (UC11): Gateways Management – Retrieve All Gateways of a Network
+### Use Case 11 (UC11): Gateways Management - Retrieve All Gateways of a Network
 
 | Actors Involved  | Admin, Operator, Viewer |
 | :--------------: | :---------------------: |
 | **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | Returns a list of Gateways associated with the given network. |
 | **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/gateways`. The server returns a list of gateways with 200 OK. |
-| **Variants TBD** | - Support pagination or filtering by type/status. |
-| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 InsufficientRights** if user has no access to the network.<br>- **404 NotFound** if network does not exist.<br>- **500 InternalServerError** for backend failures. |
+| **Variants** |  |
+| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **404 Network Not Found** if network does not exist.<br>- **500 Internal Server Error** for backend failures. |
 
 #### Scenario 11.1
 
@@ -747,7 +803,6 @@ To summarize, they can:
 | Precondition | Authenticated Admin or Operator with valid token, the selected network exists, the system is running and accessible. |
 | Post condition | Gateways details within a specific network are returned |
 | **Step#** | **Description** |
-
 | 1 | User navigates to the network gateways overview. |
 | 2 | User selects a network (e.g., `NET001`). |
 | 3 | Client sends GET to `/networks/NET001/gateways`. |
@@ -755,15 +810,15 @@ To summarize, they can:
 | 5 | Client shows the gateways info for all gateways belonging to that specific network. |
 
 
-### Use Case 12 (UC12): Gateways Management – Create a new Gateway for a Network
+### Use Case 12 (UC12): Gateways Management - Create a new Gateway for a Network
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
 | **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | The specified gateway is associated with the selected network. |
 | **Nominal Scenario** | The user sends a POST request to `/networks/{networkCode}/gateways` with gateway data in the body. The server registers the gateway and returns 201 Created. |
-| **Variants TBD** | - Backend may auto-generate some metadata fields. |
-| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 InsufficientRights** for Viewer roles.<br>- **404 NotFound** if the network doesn’t exist.<br>- **409 Conflict** if the gateway already exists.<br>- **500 InternalServerError** for backend failures. |
+| **Variants** | |
+| **Exceptions** | - **400 Invalid Input Data** for invalid/missing data.<br>- **401 Unauthorized** for invalid/missing token.<br>- **403 Insufficient Rights** for Viewer roles.<br>- **404 Network Not Found** if the network doesn’t exist.<br>- **409 Gateway mac address already in use** if the gateway already exists.<br>- **500 Internal Server Error** for backend failures. |
 
 #### Scenario 12.1
 
@@ -779,15 +834,15 @@ To summarize, they can:
 | 5 | Server validates and adds the gateway to the selected network, returns *201*. |
 | 6 | Client shows confirmation to User. |
 
-### Use Case 13 (UC13): Gateways Management – Retrieve a Specific Gateway
+### Use Case 13 (UC13): Gateways Management - Retrieve a Specific Gateway
 
 | Actors Involved  | Admin, Operator, Viewer |
 | :--------------: | :---------------------: |
 | **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | Returns the gateway with the specified MAC address. |
 | **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/gateways/{gatewayMac}`. The server returns the gateway with 200 OK. |
-| **Variants TBD** | - UI may highlight MAC address in search results. |
-| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 InsufficientRights** if user lacks access.<br>- **404 NotFound** if network or gateway doesn't exist.<br>- **500 InternalServerError** for backend failures. |
+| **Variants** | |
+| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **404 Network/Gateway not found** if network or gateway doesn't exist.<br>- **500 Internal Server Error** for backend failures. |
 
 #### Scenario 13.1
 
@@ -804,15 +859,15 @@ To summarize, they can:
 | 6 | Server retrieves the gateway data and returns it with *200 OK*. |
 | 7 | Client displays the gateway info to the User. |
 
-### Use Case 14 (UC14): Gateways Management – Update a Gateway's Configuration
+### Use Case 14 (UC14): Gateways Management - Update a Gateway's Configuration
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
 | **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | The specified gateway inside a selected network is updated with the new configuration. |
 | **Nominal Scenario** | The user sends a PUT request to `/networks/{networkCode}/gateways/{gatewayMac}` with updated gateway data in the body. The server updates the gateway and returns 200 OK. |
-| **Variants TBD** | - UI may highlight changed fields. |
-| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 InsufficientRights** for Viewer roles.<br>- **404 NotFound** if the network or gateway doesn’t exist.<br>- **400 BadRequest** if the provided data is invalid.<br>- **500 InternalServerError** for backend failures. |
+| **Variants** | |
+| **Exceptions** | - **400 Invalid Input Data** for invalid/missing data.<br>- **401 Unauthorized** for invalid/missing token.<br>- **403 Insufficient Rights** for Viewer roles.<br>- **404 Network/Gateway not found** if network or gateway doesn't exist.<br>- **409 Gateway mac address already in use** if the gateway already exists.<br>- **500 Internal Server Error** for backend failures. |
 
 #### Scenario 14.1
 
@@ -832,15 +887,15 @@ To summarize, they can:
 | 9 | Client displays confirmation of the update to the user. |
 
 
-### Use Case 15 (UC15): Gateways Management – Delete a Gateway from a Network
+### Use Case 15 (UC15): Gateways Management - Delete a Gateway from a Network
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
 | **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | The specified gateway is removed from the network. |
 | **Nominal Scenario** | The user sends a DELETE request to `/networks/{networkCode}/gateways/{gatewayMac}`. The server deletes the association and returns 204 No Content. |
-| **Variants TBD** | - UI may request confirmation before deletion. |
-| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 InsufficientRights** for Viewer roles.<br>- **404 NotFound** if network or gateway doesn’t exist.<br>- **500 InternalServerError** for backend failures. |
+| **Variants** |  |
+| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 Insufficient Rights** for Viewer roles.<br>- **404 Network/Gateway not found** if network or gateway doesn't exist.<br>-  **500 Internal Server Error** for backend failures. |
 
 #### Scenario 15.1
 
@@ -859,15 +914,15 @@ To summarize, they can:
 | 8 | Client updates UI and confirms deletion. |
 
 
-### Use Case 16 (UC16): Sensors Management – Retrieve All Sensors of a Gateway
+### Use Case 16 (UC16): Sensors Management - Retrieve All Sensors of a Gateway
 
 | Actors Involved  | Admin, Operator, Viewer |
 | :--------------: | :-----------------: |
 | **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | A list of sensors of the selected gateway is returned. |
 | **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors` to retrieve all sensors of the gateway. The server returns 200 OK with the list of sensors. |
-| **Variants TBD** | - Response may include pagination if there are many sensors. |
-| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **404 NotFound** if the network or gateway doesn’t exist.<br>- **500 InternalServerError** for backend failures. |
+| **Variants** | |
+| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **404 Network/Gateway not found** if the network or gateway doesn’t exist.<br>- **500 Internal Server Error** for backend failures. |
 
 #### Scenario 16.1
 
@@ -883,15 +938,16 @@ To summarize, they can:
 | 5 | Client displays the list of sensors to the user. |
 
 
-### Use Case 17 (UC17): Sensors Management – Create a New Sensor for a Gateway
+### Use Case 17 (UC17): Sensors Management - Create a New Sensor for a Gateway
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
 | **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | A new sensor is created and associated with the specified gateway. |
 | **Nominal Scenario** | The user sends a POST request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors` with sensor data. The server creates the sensor and returns 201 Created. |
-| **Variants TBD** | - Backend may auto-generate some metadata fields. |
-| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 InsufficientRights** for Viewer roles.<br>- **404 NotFound** if the network or gateway doesn’t exist.<br>- **409 Conflict** if the sensor MAC address already exists.<br>- **500 InternalServerError** for backend failures. |
+| **Variants** | |
+| **Exceptions** | - **400 Invalid Input Data** for invalid/missing data.<br>-  - **401 Unauthorized** for invalid/missing token.<br>- **403 Insufficient Rights** for Viewer roles.<br>- **404 Network/Gateway not found** if network or gateway doesn't exist.<br>- **409 Sensor mac address already in use** if the sensor MAC address already exists.<br>- **500 Internal Server Error** for backend failures. |
+
 
 #### Scenario 17.1
 
@@ -909,15 +965,15 @@ To summarize, they can:
 | 7 | Client shows confirmation to the user. |
 
 
-### Use Case 18 (UC18): Sensors Management – Retrieve a Specific Sensor
+### Use Case 18 (UC18): Sensors Management - Retrieve a Specific Sensor
 
 | Actors Involved  | Admin, Operator, Viewer |
 | :--------------: | :-----------------: |
 | **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | The specified sensor's details are returned. |
 | **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}` to retrieve a specific sensor's details. The server returns 200 OK with the sensor data. |
-| **Variants TBD** | - The response may contain additional metadata or configurations specific to the sensor. |
-| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **404 NotFound** if the network, gateway, or sensor doesn’t exist.<br>- **500 InternalServerError** for backend failures. |
+| **Variants** | |
+| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **Network/Gateway/Sensor not found** if the network, gateway, or sensor doesn’t exist.<br>- **500 Internal Server Error** for backend failures. |
 
 #### Scenario 18.1
 
@@ -933,15 +989,16 @@ To summarize, they can:
 | 5 | Client displays the sensor details to the user. |
 
 
-### Use Case 19 (UC19): Sensors Management – Update a Sensor
+### Use Case 19 (UC19): Sensors Management - Update a Sensor
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
 | **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | The specified sensor is updated with the new configuration. |
 | **Nominal Scenario** | The user sends a PATCH request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}` with updated sensor data. The server updates the sensor and returns 204 No Content. |
-| **Variants TBD** | - UI may highlight changed fields. |
-| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 InsufficientRights** for Viewer roles.<br>- **404 NotFound** if the network, gateway, or sensor doesn’t exist.<br>- **409 Conflict** if the sensor MAC address already exists.<br>- **500 InternalServerError** for backend failures. |
+| **Variants** | |
+| **Exceptions** | - **400 Invalid Input Data** for invalid/missing data.<br>- **401 Unauthorized** for invalid/missing token.<br>- **403 Insufficient Rights** for Viewer roles.<br>- **404 Network/Gateway/Sensor not found** if the network, gateway, or sensor doesn’t exist.<br>- **409 Sensor mac address already in use** if the sensor MAC address already exists.<br>- **500 Internal Server Error** for backend failures. |
+
 
 #### Scenario 19.1
 
@@ -959,15 +1016,15 @@ To summarize, they can:
 | 7 | Client shows confirmation to the user. |
 
 
-### Use Case 20 (UC20): Sensors Management – Delete a Sensor
+### Use Case 20 (UC20): Sensors Management - Delete a Sensor
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
 | **Precondition** | User is authenticated with a valid token and the system is running and accessible. |
 | **Post condition** | The specified sensor is deleted. |
 | **Nominal Scenario** | The user sends a DELETE request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}` to delete a sensor. The server deletes the sensor and returns 204 No Content. |
-| **Variants TBD** | - Response may include the updated sensor list. |
-| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 InsufficientRights** for Viewer roles.<br>- **404 NotFound** if the network, gateway, or sensor doesn’t exist.<br>- **500 InternalServerError** for backend failures. |
+| **Variants** | |
+| **Exceptions** | - **401 Unauthorized** for invalid/missing token.<br>- **403 Insufficient Rights** for Viewer roles.<br>- **404 Network/Gateway/Sensor not found** if the network, gateway, or sensor doesn’t exist.<br>- **500 Internal Server Error** for backend failures. |
 
 #### Scenario 20.1
 
@@ -984,14 +1041,14 @@ To summarize, they can:
 
 
 
-### Use Case 21 (UC21): Measurements Management – Retrieve Measurements for a set of sensors of a specific network
+### Use Case 21 (UC21): Measurements Management - Retrieve Measurements for a set of sensors of a specific network
 
 | Actors Involved  | Admin, Operator, Viewer |
 | :--------------: | :---------------------: |
 | **Precondition** | User is authenticated and the network exists and the system is running and accessible. |
 | **Post condition** | A list of measurements is returned for sensors within the network. |
 | **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/measurements` with optional filters (e.g., sensorMacs, startDate, endDate). The server returns 200 OK with filtered results. |
-| **Variants TBD** | - Filters by sensorMac, startDate and endDate.<br>- Supports pagination. |
+| **Variants** | |
 | **Exceptions** | - **401 Unauthorized** if not authenticated.<br>- **404 Network Not Found** if network does not exist.<br>- **500 Internal Server Error** on backend error. |
 
 #### Scenario 21.1
@@ -1009,14 +1066,14 @@ To summarize, they can:
 
 
 
-### Use Case 22 (UC22): Measurements Management – Retrieve only statistics for a set of sensors of a specific network
+### Use Case 22 (UC22): Measurements Management - Retrieve only statistics for a set of sensors of a specific network
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
 | **Precondition** | Authenticated user, network exists, data available for sensors and the system is running and accessible. |
 | **Post condition** | Summary statistics (e.g., mean, variance) are returned. |
 | **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/stats` with optional filters (e.g., sensorMacs, startDate, endDate). The server returns 200 OK with statistical data. |
-| **Variants TBD** | - Aggregation by type or sensor.<br>- Supports time window filters. |
+| **Variants** | |
 | **Exceptions** | - **401 Unauthorized** for invalid token.<br>- **404 Network Not Found** if network doesn’t exist.<br>- **500 Internal Server Error** on backend errors. |
 
 #### Scenario 22.1
@@ -1033,14 +1090,14 @@ To summarize, they can:
 | 5 | Client displays results on the dashboard. |
 
 
-### Use Case 23 (UC23): Measurements Management – Retrieve only outliers measurements for a set of sensors of a specific network
+### Use Case 23 (UC23): Measurements Management - Retrieve only outliers measurements for a set of sensors of a specific network
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
 | **Precondition** | Authenticated user and network exists and the system is running and accessible. |
 | **Post condition** | Outlier measurements are returned. |
 | **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/outliers` with optional filters (e.g., sensorMacs, startDate, endDate). The server returns 200 OK with the outlier measurements. |
-| **Variants TBD** | - Filter by sensor type or time window.<br>- Pagination support. |
+| **Variants** | |
 | **Exceptions** | - **401 Unauthorized** if token is missing.<br>- **404 Network Not Found** if network not found.<br>- **500 Internal Server Error** on backend error. |
 
 #### Scenario 23.1
@@ -1058,15 +1115,15 @@ To summarize, they can:
 
 
 
-### Use Case 24 (UC24): Measurements Management – User stores Measurements for a Sensor
+### Use Case 24 (UC24): Measurements Management - User stores Measurements for a Sensor
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
 | **Precondition** | User is authenticated with a valid token, the sensor Mac Address, gateways Mac address, network code are already saved in GeoControl, and the system is running and accessible. |
 | **Post condition** | A new measurement is stored for the sensor. |
 | **Nominal Scenario** | The user sends a POST request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/measurements` with measurements data. The server returns 201 Created. |
-| **Variants TBD** | - Measurements are timestamped in ISO 8601 with local timezone and converted to UTC. |
-| **Exceptions** | **404 Invalid arguments** for invalid/not recognized sensor Mac Address, gateways Mac address, network code.<br> - **400 Invalid input data** for invalid or missing fields.<br>- **401 Unauthorized** if token is missing or invalid.<br>- **403 Insufficient Rights** for Viewers.<br> |
+| **Variants** | |
+| **Exceptions** | - **400 Invalid input data** for invalid or missing fields.<br>- **401 Unauthorized** if token is missing or invalid.<br>- **403 Insufficient Rights** for Viewers.<br> -**404 Network/Gateway/Sensor not found** for invalid/not recognized sensor Mac Address, gateways Mac address, network code.<br> - **500 Internal Server Error** on backend error. |
 
 #### Scenario 24.1
 
@@ -1083,15 +1140,15 @@ To summarize, they can:
 | 6 | Server validates the data and creates the measurement, returning *201 Created*. |
 | 7 | Client shows confirmation to the user. |
 
-### Use Case 25 (UC25): Measurements Management – Gateway stores Measurements for a Sensor
+### Use Case 25 (UC25): Measurements Management - Gateway stores Measurements for a Sensor
 
 | Actors Involved  | Gateway |
 | :--------------: | :-------------: |
 | **Precondition** | Sensor and gateways are connected to the network can communicate; the sensor Mac Address, gateways Mac address, network code are already saved in GeoControl, and the system is running and accessible. |
 | **Post condition** | A new measurement is stored for the sensor. |
 | **Nominal Scenario** | The user sends a POST request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/measurements` with measurements data. The server returns 201 Created. |
-| **Variants TBD** | - Measurements are timestamped in ISO 8601 with local timezone and converted to UTC. |
-| **Exceptions** | **404 Invalid arguments** for invalid/not recognized sensor Mac Address, gateways Mac address, network code.<br> - **400 Invalid input data** for invalid or missing fields.<br>- **401 Unauthorized** if token is missing or invalid.<br>- **403 Insufficient Rights** for Viewers.<br> |
+| **Variants** | |
+| **Exceptions** | - **400 Invalid input data** for invalid or missing fields.<br>- **401 Unauthorized** if token is missing or invalid.<br>- **403 Insufficient Rights** for Viewers.<br> -**404 Network/Gateway/Sensor not found** for invalid/not recognized sensor Mac Address, gateways Mac address, network code.<br> - **500 Internal Server Error** on backend error. |
 
 #### Scenario 25.1
 
@@ -1117,18 +1174,14 @@ To summarize, they can:
 | 3 | Either one, two, or all the codes are nto present in the server returns a *404 - NotFound* error. | 
 
 
-
-
-
-
-### Use Case 26 (UC26): Measurements Management – Retrieve Measurements for a specific sensor
+### Use Case 26 (UC26): Measurements Management - Retrieve Measurements for a specific sensor
 
 | Actors Involved  | Admin, Operator, Viewer |
 | :--------------: | :---------------------: |
 | **Precondition** | User is authenticated and the network exists and the system is running and accessible. |
 | **Post condition** | A list of measurements is returned for the selected sensor. |
 | **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/measurements` with optional filters (startDate, endDate). The server returns 200 OK with filtered results. |
-| **Variants TBD** | - Filters by startDate and endDate.<br>- Supports pagination. |
+| **Variants** | |
 | **Exceptions** | - **401 Unauthorized** if not authenticated.<br>- **404 Network/Gateway/Sensor not found** if network/gateway/sensor not found.<br>- **500 Internal Server Error** on backend error. |
 
 #### Scenario 26.1
@@ -1146,14 +1199,14 @@ To summarize, they can:
 
 
 
-### Use Case 27 (UC27): Measurements Management – Retrieve statistics for a specific sensor
+### Use Case 27 (UC27): Measurements Management - Retrieve statistics for a specific sensor
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
 | **Precondition** | Authenticated user, network exists, data available for sensors and the system is running and accessible. |
 | **Post condition** | Summary statistics (e.g., mean, variance) are returned. |
 | **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/stats` with optional filters (startDate, endDate). The server returns 200 OK with statistical data. |
-| **Variants TBD** | - Aggregation by type or sensor.<br>- Supports time window filters. |
+| **Variants** | |
 | **Exceptions** | - **401 Unauthorized** for invalid token.<br>- **404 Network/Gateway/Sensor not found** if network/gateway/sensor not found.<br>- **500 Internal Server Error** on backend errors. |
 
 #### Scenario 27.1
@@ -1171,14 +1224,14 @@ To summarize, they can:
 
 
 
-### Use Case 28 (UC28): Measurements Manageement – Retrieve only outliers measurements for a specific sensor
+### Use Case 28 (UC28): Measurements Manageement - Retrieve only outliers measurements for a specific sensor
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
 | **Precondition** | Authenticated user and network exists and the system is running and accessible. |
 | **Post condition** | Outlier measurements are returned. |
 | **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/outliers` with optional filters (startDate, endDate). The server returns 200 OK with the outlier measurements. |
-| **Variants TBD** | - Filter by sensor type or time window.<br>- Pagination support. |
+| **Variants** | |
 | **Exceptions** | - **401 Unauthorized** if token is missing.<br>- **404 Network/Gateway/Sensor not found** if network/gateway/sensor not found.<br>- **500 Internal Server Error** on backend error. |
 
 #### Scenario 28.1
@@ -1213,7 +1266,7 @@ To summarize, they can:
 - **Viewer**: A Viewer is a type of user with the most restricted level of access. They can only visualize information about networks, gateways, sensors, measurements.
 - **Network**: A Network is a logical entity that serves as a container for multiple gateways and their associated sensors. It is identified by a unique alphanumeric *code* assigned during creation. Each network has also a *name* and a *description*. Networks are designed to logically group devices, enabling easier management and organization. For example, a network could represent a monitoring system for a specific municipality, a building, or any other geographic or organizational grouping. 
 Unlike a physical device, a network is purely a software construct that facilitates the organization, monitoring, and management of connected devices, ensuring efficient data flow and device management across various locations and use cases.
-- **Gateway**: A Gateway is a physical device uniquely identified by its *MAC address*, serving as the bridge between sensors and the GeoControl system. Each gateways has also a *name* and a *description*. It is equipped with a network interface, which allows it to communicate with the broader system. The gateway is connected to one or more sensors via serial interfaces, through which it receives data such as measurements and timestamps.
+- **Gateway**: A Gateway is a physical device uniquely identified by its *MAC address*, serving as the bridge between sensors and the GeoControl system. Each gateway has also a *name* and a *description*. It is equipped with a network interface, which allows it to communicate with the broader system. The gateway is connected to one or more sensors via serial interfaces, through which it receives data such as measurements and timestamps.
 The primary function of the gateway is to perform digital conversion of sensor data, enabling the transmission of this information over the network to the GeoControl system. This allows for real-time monitoring and data aggregation from various sensors, ensuring efficient data flow and system integration.
 - **Sensor**: A Sensor is a physical device responsible for measuring specific physical quantities, such as temperature, inclination, or humidity, typically at regular intervals (e.g., every 10 minutes). Although it does not have its own network interface, each sensor is uniquely identified by its MAC address (e.g., 71:B1:CE:01:C6:A9).
 Each sensor has a MAC Address, name, description, variable (e.g. "temperature"), unit (e.g. "°C") and communicates exclusively with its associated gateway through a serial connection. It transmits the measured value along with a timestamp that marks the precise moment the measurement was taken. The timestamp is sent to the system in ISO 8601 format, including the sensor's local timezone to ensure accurate temporal data representation.
@@ -1239,6 +1292,7 @@ Each statistics object includes the following key components:
 # System Design
 
 ![alt text](Comp_Geo_design.drawio.svg)
+
 ## Key Components and Responsibilities
 
 ### Auth Service

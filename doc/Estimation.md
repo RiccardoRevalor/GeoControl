@@ -9,7 +9,6 @@ Version:
 
 ## Estimate by size
 
-###
 
 |                                                                                                         | Estimate |
 | ------------------------------------------------------------------------------------------------------- | -------- |
@@ -23,7 +22,6 @@ Version:
 *: approx. 10 for models/entities on the server side, 10 for API endpoints/testing, 5 for utils     
 ## Estimate by product decomposition
 
-###
 
 | component name       | Estimated effort (person hours) |
 | -------------------- | ------------------------------- |
@@ -42,7 +40,6 @@ Version:
 
 ## Estimate by activity decomposition
 
-###
 
 | Activity name | Estimated effort (person hours) |
 | ------------- | ------------------------------- |
@@ -83,13 +80,11 @@ Version:
 - API tests: 10 ph dev + 5 ph testing/reviewing 
 
 
-#### Gannt Chart
+### Gannt Chart
 ![alt text](GeoControl_Gannt.png)
 
 
 # Summary
-
-Report here the results of the three estimation approaches. The estimates may differ. Discuss here the possible reasons for the difference
 
 |                                    | Estimated effort | Estimated duration |
 | ---------------------------------- | ---------------- | ------------------ |
