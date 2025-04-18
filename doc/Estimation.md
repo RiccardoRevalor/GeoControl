@@ -1,8 +1,8 @@
 # Project Estimation
 
-Date:
+Date: 18/04/2025
 
-Version:
+Version: V1.1 
 
 # Estimation approach
 
@@ -81,7 +81,7 @@ Version:
 
 
 ### Gannt Chart
-![alt text](GeoControl_Gannt.png)
+![alt text](./assets/GeoControl_Gannt.png)
 
 
 # Summary
