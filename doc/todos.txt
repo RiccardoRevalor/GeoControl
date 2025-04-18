@@ -1,3 +1,11 @@
 1. If we put maintenance as stakeholder, do we have to set up ad-hoc endpoints for them?
 2. Can sensor autonomously collect and send new measures? Or are just the users who send them through the Network POST route?
 3. Put a free plan to test the endpoints and have a limited number of calls/day
+
+
+
+domande:
+1) nel context diagram la freccia per il gateway è giusta o va bidirezionale?
+2) nel use case UC14 step 5 ho tolto update mac address (lasciato name e descr)
+3) use case diagram non sempre corrisponde coi numeri
+4) deployment aggiungiamo descrizione?

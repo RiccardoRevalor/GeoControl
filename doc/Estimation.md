@@ -6,9 +6,8 @@ Version:
 
 # Estimation approach
 
-Consider the GeoControl project as described in the swagger, assume that you are going to develop the project INDEPENDENT of the deadlines of the course, and from scratch
 
-# Estimate by size
+## Estimate by size
 
 ###
 
@@ -22,7 +21,7 @@ Consider the GeoControl project as described in the swagger, assume that you are
 | Estimated calendar time, in calendar weeks (Assume team of 4 people, 8 hours per day, 5 days per week ) |   250/160 = 1.56 weeks       |
 
 *: approx. 10 for models/entities on the server side, 10 for API endpoints/testing, 5 for utils     
-# Estimate by product decomposition
+## Estimate by product decomposition
 
 ###
 
@@ -41,7 +40,7 @@ Consider the GeoControl project as described in the swagger, assume that you are
 ***: estimated size of API tests: 375 LOC ($\sim$ 15% of code size, the percentage is usually lower than the one for Unit tests since we just have to test the routes here), productivity 25 LOC per person hour so:  $ph = \frac{375 \text{ LOC}}{25 \text{ LOC/h}} = 15$
 
 
-# Estimate by activity decomposition
+## Estimate by activity decomposition
 
 ###
 

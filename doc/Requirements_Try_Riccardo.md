@@ -38,7 +38,7 @@ GeoControl is a software system designed for monitoring physical and environment
 # Business Model
 The Union of Mountain Communities of Piedmont region faced a pressing challenge in managing and monitoring environmental and physical variables across its territories. In response, the region issued a public tender to find a suitable solution. After a thorough selection process, GeoControl emerged as the winning project, offering a robust system capable of meeting the region’s needs.
 The project was initially funded by the Union of Mountain Communities of Piedmont, which provided the necessary capital to cover the due diligence, exploratory analysis, development, and testing phases. Following the successful completion of these stages, a private company was established to continue the project’s development, commercialization, and expansion. Despite the transition to a private entity, the Union of Mountain Communities of Piedmont retained a minority stake in the company. This arrangement allowed the region to maintain a connection to the project while enabling broader business growth, more flexible management, and the potential for wider market reach.
-The Business Model is essentialy structured as a **Software As A Service** (*SaaS*): the clients (which are divided into Public entities, such as other regions, regional/state offices, and Private Entities, like private companies operating in the hydrogeological, energy or forestry/lumber markets) are required to pay a monthly subscription to get full access to the API. The monthly subscription is waived for the Union of Mountain Communities of Piedmont being an early investor of the project.
+The Business Model is essentialy structured as a **Software As A Service** (*SaaS*): the clients (which are divided into Public entities, such as other regions, regional/state offices, and Private Entities, like private companies operating in the hydrogeological, energy or forestry/lumber markets) are required to pay a monthly subscription to get full access to the software functionalities. The monthly subscription is waived for the Union of Mountain Communities of Piedmont being an early investor of the project.
 
 # Stakeholders
 
@@ -51,7 +51,7 @@ The Business Model is essentialy structured as a **Software As A Service** (*Saa
 | End User: Operator | Person who can manage networks gateways, sensors and insert measurements |
 | End User: Viewer  | Person who can just consult and read data |
 | Development Team |  Team composed of SWE, Data Engineers, Data Analysts, Network Engineers, SW Developers that actually project, create, code and test GeoControl |
-| Maintenance Team | Team whose aim is to fix the endpoints if they're down and mantain the GeoControl API 
+| Maintenance Team | Team whose aim is to fix the endpoints if they're down and maintain the GeoControl API 
 | Network of gateways of sensors | A logical grouping that acts as a container for multiple gateways |
 | Gateways of sensors | A physical device uniquely identified by its MAC address, equipped with a network interface, connected to one or more sensors via serial interfaces. Gateways receive measurements from sensors and post them on the server. |
 | Sensors | The physical device that actually measures the physical quantity (temperature, inclination, etc.) every 10 minutes and send it to the associated gateway. |
@@ -62,6 +62,8 @@ The Business Model is essentialy structured as a **Software As A Service** (*Saa
 
 ![alt text](image-2.png) <br>
 
+NOTE: sensor is not an actor because it does not directly interact with the GeoControl system. Instead, it communicates exclusively with its  specific gateway, which in turn sends data to the GeoControl server.
+
 ## Interfaces
 
 
@@ -70,17 +72,16 @@ The Business Model is essentialy structured as a **Software As A Service** (*Saa
 | End User: Admin |    Web Interface         | PC, Smartphone              |
 | End User: Operator |   Web Interface          | PC, Smartphone              |
 | End User: Viewer |  Web Interface           | PC, Smartphone              |
-! Gateway | API POST Endpoint | Wireless Connection |
+| Gateway | API POST Endpoint | Wireless Connection |
 
 
 # Stories and personas
 
-Personas:
 ### 1) Admin:
-Profession: Head of Operations @ Eni Plenitude
+- Profession: Head of Operations @ Eni Plenitude
 - Age: 60
-- Main skills: Project Management, some Environmental/Geotechnical domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.), Human rescources management, decision planning
-- Main tasks: Coordinate the Energy Data Department, by managing sensors and extracting useful data. They also manage human rescources inside the department, by assigning tasks to other employees.
+- Main skills: Project Management, some Environmental/Geotechnical domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.), Human resources management, decision planning
+- Main tasks: Coordinate the Energy Data Department, by managing sensors and extracting useful data. They also manage human resources inside the department, by assigning tasks to other employees.
 - Current State of Art: They are currently working in a fragmented and divided environment, they have multiple separate databases/excel files for storing measurements inserted manually. Their main challenge is the lack of optimization, which makes the entire process highly time-consuming and inefficient. Moreover, they are not very suited with the current technological means.
 - How can GeoControl solve their problems? Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis. Also, GeoControl, being fully vertically integrated, can simplify their job by giving them the possibility to use a single platform to manage everything, thus overcoming their potential technological disadvantage.
 - How do they interact with GeoControl: each task corresponds to an individual transaction applied to GeoControl. Each transaction is created by accessing GeoControl endpoints, set up to manage networks, gateways and sensors. Admins, and only admins, can also manage human resources like users.
@@ -101,7 +102,7 @@ To summarize, they can:
 ### 2) Admin:
 - Profession: The technical administrator of the municipality of the city of Bardonecchia
 - Age: 40
-- Main skills: Environmental/Geotechnical domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.) in order to manage the technical and environmental area of Bardonecchia (a mountain municipality), human rescources management, decision planning, institutional Communication. 
+- Main skills: Environmental/Geotechnical domain (they must be aware of hydrogeological risks, environmental variables, like temperature, humidity, soil movement, etc.) in order to manage the technical and environmental area of Bardonecchia (a mountain municipality), human resources management, decision planning, institutional Communication. 
 - Main task: Manage the technical and environmental area of Bardonecchia by managing the whole sensors networks and profiling them. They also have to communicate with regional authorities, vendors, and stakeholders on how to use the sensors data to enhance the municipality decisions on environmental matters.
 - Current State of Art: They are currently working in a fragmented and divided environment, they have multiple separate databases/excel files for storing measurements inserted manually. Their main challenge is the lack of optimization, which makes the entire process highly time-consuming and inefficient. Also, Bardonecchia currently relies on small distinct sensors networks, so data are extracted by different multiple sources and is not always structured and formatted in the same way.
 - How can GeoControl solve their problems? Speed up and automation of critical tasks and make them less prone to human errors, have access to automatic, personalised and reliable calculations and statistical analysis. Also, GeoControl, being fully vertically integrated, can simplify their job by giving them the possibility to use a single platform to merge all the sensors networks in one place.
@@ -137,7 +138,7 @@ To summarize, they can:
 - Main skills: Skilled in installing, replacing, and maintaining sensors and gateways. 
 - Main tasks: They have to monitor sensors data in real time and check all the devices are currently working OK. Their duty is also to manually insert new data on the consortium database system.
 - Current State of the Art: They have to experience very long procedures to register, update or remove sensors from both the physical and logical networks
-- How can GeoControl solve their problems? GeoControl can offer every perk previously listed; another important advantage is that, since both Operators and Admin share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, both communication and access times for data transfering are sped up.
+- How can GeoControl solve their problems? GeoControl can offer every perk previously listed; another important advantage is that, since both Operators and Admin share the same platform, everything is more synchronized and everyone uses a single complete platform. As a result, both communication and access times for data transferring are sped up.
 - How do they interact with GeoControl? They are able to perform the same task as Admins, but they aren't allowed to access user-related functionalities (like CRUDing users).
 
 
@@ -173,10 +174,6 @@ To summarize, they can:
 
 ## Functional Requirements
 
-\<In the form DO SOMETHING, or VERB NOUN, describe high level capabilities of the system>
-
-\<they match to high level use cases>
-
 |  ID   | Description |
 | :---: | :---------: |
 | **FR0** | **Authorization and authentication**  |
@@ -204,10 +201,10 @@ To summarize, they can:
 | | |
 | **FR4** | **Sensors Management** |
 |  FR4.1  | New sensor Creation (Create a new sensor for an existent gateway using the gateway network code, gateway mac address and the sensor mac address, name, description, variable, unit)            |
-|  FR4.2 | Get all the created sensors for an existent gateway by passing the gateway netowork code and the gateway mac address|
-| FR4.3 | Get the info of a specific sensor for an existent gateway by specifying the gateway network code, the gate way mac address and the sensor mac address|
-| FR4.4| Update a specific sensor for an existent gateway by specifying its gateway network code, the gate way mac address and the sensor mac address, name and description, variable, unit |
-| FR4.5 |  Delete a specific gateway within an existent network by specifying its network code and mac address|
+|  FR4.2 | Get all the created sensors for an existent gateway by passing the gateway network code and the gateway mac address|
+| FR4.3 | Get the info of a specific sensor for an existent gateway by specifying the gateway network code, the gateway mac address and the sensor mac address|
+| FR4.4| Update a specific sensor for an existent gateway by specifying its gateway network code, the gateway mac address and the sensor mac address, name and description, variable, unit |
+| FR4.5 |  Delete a specific sensor within an existent network by specifying its network code and mac address|
 | | |
 | **FR5** |**Measurement Management** |
 | FR5.1 | Store a specific sensor measurement by passing the gateway network code and mac address, the sensor mac address and the "createdAt" and value of measurement |
@@ -259,9 +256,8 @@ To summarize, they can:
 
 ## Non Functional Requirements
 
-\<Describe constraints on functional requirements>
 
-|   ID    | Type (efficiency, reliability, ..) | Description | Refers to |
+|   ID    | Type | Description | Refers to |
 | :-----: | :--------------------------------: | :---------: | :-------: |
 |  NFR1   |      *Usability*                              |    Users on smartphone are able to put their credentials and authenticate  in <  1 min       |  FR0         |
 |  NFR2   |            *Usability*                        |     Desktop are able to put their credentials and authenticate  in <  30 sec       |  FR0         |
@@ -269,7 +265,7 @@ To summarize, they can:
 |  NFR4 | *Usability* | The client interface is compatible with the WCAG 2.1 Accessibility Standards, A Level | all FRs |
 | NFR5 | *Usability* | Effort to learn how to use the whole page < 45 min | all FRs |
 | NFR6 | *Efficiency* | Response time for all the functions in normal server conditions (except for the Sign-in which is < 1 min): < 0.5 sec| all FRs |
-| NFR7 | *Reliability* | No more than six measurements per year, per sensor, are lost| FR6 |
+| NFR7 | *Reliability* | No more than six measurements per year, per sensor, are lost| FR5 |
 | NFR8 | *Reliability* | No response, unexpected shutdown, freeze < 3 per user per year | all FRs |
 | NFR9 | *Reliability* | Availability of server: 99.999% on one year (0.3 days) | all FRs |
 | NFR10 | *Portability* | Web app should be available on browser: Chrome from 135, Safari from 18.4, Firefox from 137, Edge from 134, Opera from 116, Chrome for Android from 135, Safari for iOS from 18.4, Samsung Internet from 127, Firefox for Android from 137| all FRs |
@@ -281,11 +277,17 @@ To summarize, they can:
 
 # Use case diagram and use cases
 
+
 ## Use case diagram
 
-\<define here UML Use case diagram UCD summarizing all use cases, and their relationships>
+![alt text](GeoControl_UC_ADMIN.drawio-1.svg)
 
-\<next describe here each use case in the UCD>
+![alt text](GeoControl_UC_OPERATOR.drawio.svg)
+
+![alt text](GeoControl_UC_VIEWER.drawio-1.svg)
+
+![alt text](GeoControl_UC_GATEWAY.drawio-1.svg)
+
 
 ### Use case 1, UC1
 
@@ -448,8 +450,8 @@ To summarize, they can:
 | 2 | Admin fills in `username`, `password`, and `type`, with an username already in use|
 | 3 | Client sends POST to `/users` with a JSON payload (e.g., `{ "username": "s0123465", "password": "FR90!5g@+ni", "type": "admin" }`). |
 | 4 | Server returns 409 Conflict with message `"User with code xxxxx already exists"`. |
-| 4 | The server finds an existing user with the same username and returns a *409 - ConflictError*. |
-| 5 | The client displays an error message: "Already existing username: please choose another one." |
+| 5 | The server finds an existing user with the same username and returns a *409 - ConflictError*. |
+| 6 | The client displays an error message: "Already existing username: please choose another one." |
 
 
 
@@ -608,7 +610,7 @@ To summarize, they can:
 
 #### Scenario 6.1 
 
-| Scenario 3.1 | (Nominal scenario - 200) |
+| Scenario 6.1 | (Nominal scenario - 200) |
 | :----------: | :-------------------------------------------: |
 | Precondition | User is authenticated with valid token and the system is running and accessible. |
 | Post condition | A list of networks is returned. |
@@ -753,7 +755,7 @@ To summarize, they can:
 | 5 | Client shows the gateways info for all gateways belonging to that specific network. |
 
 
-### Use Case 12 (UC13): Gateways Management – Create a new Gateway for a Network
+### Use Case 12 (UC12): Gateways Management – Create a new Gateway for a Network
 
 | Actors Involved  | Admin, Operator |
 | :--------------: | :-------------: |
@@ -823,7 +825,7 @@ To summarize, they can:
 | 2 | User selects a network (e.g., `NET001`) |
 | 3 | User identifies the MAC address of the gateway to update (e.g., `94:3F:BE:4C:4A:79`). |
 | 4 | UI presents an edit form with current gateway details. |
-| 5 | User updates `macAddress`, `name`, `description`|
+| 5 | User updates `name`, `description`|
 | 6 | Client sends PUT request to `/networks/NET001/gateways/94:3F:BE:4C:4A:79` with the updated JSON payload (e.g., `{ "macAddress": "1C:6A:66:95:EE:45", "name": "GW01 Updated", "description": "updated description" }`). |
 | 7 | Server validates the data and updates the gateway information. |
 | 8 | Server returns *200 OK* with updated gateway information. |
@@ -848,7 +850,7 @@ To summarize, they can:
 | Post condition | The gateway is removed from the specified network. |
 | **Step#** | **Description** |
 | 1 | User navigates to the network overview. |
-| 2 | User selects a network (e.g., `NET001`) to be deleted. |
+| 2 | User selects a network (e.g., `NET001`) |
 | 3 | Inside the specific network, user selects a gateway to delete (e.g., `94:3F:BE:4C:4A:79`). |
 | 4 | UI asks for confirmation, user confirms. |
 | 5 | Client sends DELETE request to `/networks/{networkCode}/gateways/{gatewayMac}` (e.g. `/networks/NET001/gateways/94:3F:BE:4C:4A:79`). |
@@ -1175,13 +1177,13 @@ To summarize, they can:
 | :--------------: | :-------------: |
 | **Precondition** | Authenticated user and network exists and the system is running and accessible. |
 | **Post condition** | Outlier measurements are returned. |
-| **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/outliers`with optional filters (startDate, endDate). The server returns 200 OK with the outlier measurements. |
+| **Nominal Scenario** | The user sends a GET request to `/networks/{networkCode}/gateways/{gatewayMac}/sensors/{sensorMac}/outliers` with optional filters (startDate, endDate). The server returns 200 OK with the outlier measurements. |
 | **Variants TBD** | - Filter by sensor type or time window.<br>- Pagination support. |
 | **Exceptions** | - **401 Unauthorized** if token is missing.<br>- **404 Network/Gateway/Sensor not found** if network/gateway/sensor not found.<br>- **500 Internal Server Error** on backend error. |
 
 #### Scenario 28.1
 
-| Scenario 29.1 | (Nominal scenario – 200) |
+| Scenario 28.1 | (Nominal scenario – 200) |
 | :----------: | :-----------------------------: |
 | Precondition | Authenticated session and valid network and the system is running and accessible. |
 | Post condition | Outliers are returned to user. |
@@ -1193,30 +1195,22 @@ To summarize, they can:
 | 5 | Client displays results on the dashboard. |
 
 
-![alt text](GeoControl_UC_ADMIN.drawio-1.svg)
-
-![alt text](GeoControl_UC_OPERATOR.drawio.svg)
-
-![alt text](GeoControl_UC_VIEWER.drawio-1.svg)
-
-![alt text](GeoControl_UC_GATEWAY.drawio-1.svg)
-
-
 
 # Glossary
 
-![alt text](ClassDiagram_2_GeoControl.drawio.svg)
+### UML class diagram
+![alt text](UML_3.drawio.svg)
 
 
 ### Textual Glossary
 - **GeoControl**: A modular software system for continuous monitoring of physical and environmental variables in various contexts such as hydrogeological surveillance, historical building protection, and indoor parameter control. Initially developed for the Union of Mountain Communities of Piedmont, it is now used by public and private organizations.
-- **Software as a Service** (*SaaS*): Service model where the service provider offers use, not ownerhsip, of a software to a client, which usually has access to it trough platforms exchanging web traffic. The provider manages all needed physical and software resources, while the client pays subcription for continuing to use the software.
+- **Software as a Service** (*SaaS*): Service model where the service provider offers use, not ownership, of a software to a client, which usually has access to it through platforms exchanging web traffic. The provider manages all needed physical and software resources, while the client pays subscription for continuing to use the software.
 - **Application Programming Interface** (*API*): Technically speaking and at a low level point of view, it's a mechanisms which enables two software components to communicate with each other using a set of definitions and protocols. In the context of GeoControl, the API is composed of all the web routes and endpoints which let the end clients receive data from the GeoControl server.
 - **Javascript Object Notation** (*JSON*): It's the format used for structuring and representing exchanged data between the GeoControl server and the client browser. In the GeoControl API, all data is transmitted in JSON format for consistency and ease of integration.
-- **User**: A User is a general term referring to any individual who interacts with GeoControl. A user can belong to one of several roles (e.g., Admin, Operator, Viewer). Every user ic characterized in the system by *username*, *password*, *type*.
-- **Admin**: An Admin is a special type of user with the highest level of access and control over the system. An Admin has full access to everthing and can also manage users.
+- **User**: A User is a general term referring to any individual who interacts with GeoControl. A user can belong to one of several roles (e.g., Admin, Operator, Viewer). Every user is characterized in the system by *username*, *password*, *type*.
+- **Admin**: An Admin is a special type of user with the highest level of access and control over the system. An Admin has full access to everything and can also manage users.
 - **Operator**: An Operator is a type of user who has a limited but significant set of permissions in the system: they can manage networks, gateways, sensors, and insert measurements for a specific sensor. They cannot manage users.
-- **Viewer**: A Viewer is a type of user with the most restricted level of access. They can only visualize information about networks, gateways, sensors, measureents.
+- **Viewer**: A Viewer is a type of user with the most restricted level of access. They can only visualize information about networks, gateways, sensors, measurements.
 - **Network**: A Network is a logical entity that serves as a container for multiple gateways and their associated sensors. It is identified by a unique alphanumeric *code* assigned during creation. Each network has also a *name* and a *description*. Networks are designed to logically group devices, enabling easier management and organization. For example, a network could represent a monitoring system for a specific municipality, a building, or any other geographic or organizational grouping. 
 Unlike a physical device, a network is purely a software construct that facilitates the organization, monitoring, and management of connected devices, ensuring efficient data flow and device management across various locations and use cases.
 - **Gateway**: A Gateway is a physical device uniquely identified by its *MAC address*, serving as the bridge between sensors and the GeoControl system. Each gateways has also a *name* and a *description*. It is equipped with a network interface, which allows it to communicate with the broader system. The gateway is connected to one or more sensors via serial interfaces, through which it receives data such as measurements and timestamps.
@@ -1237,7 +1231,7 @@ Each statistics object includes the following key components:
   - lowerThreshold: A predefined or dynamically computed lower bound, used to detect if any measurement values fall below acceptable limits.
 - **Outlier**: An outlier is a measurement that significantly deviates from the expected range or pattern of data, often lying outside predefined thresholds. Outliers may indicate anomalies, sensor errors, or unusual events in the monitored environment.
 - **Create, read, update, and delete** (*CRUD*): it summarizes the four basic operations for managing data resources.
-- **POST**: *Http* method used to create new rescources (e.g. submitting new data for networks, sensors, gateways, measurements).
+- **POST**: *Http* method used to create new resources (e.g. submitting new data for networks, sensors, gateways, measurements).
 - **GET**: *Http* method used to fetch already existent data from the server (e.g. for viewing info related to already existent networks, sensors, gateways, measurements)
 - **PATCH**: *Http* method used to partially update already existent data (e.g. specific attributes of networks, sensors, gateways, measurements)
 - **DELETE**: *Http* method used to permanently delete a resource from the server (e.g. to delete networks, sensors, gateways, measurements)
