@@ -1315,4 +1315,4 @@ Each statistics object includes the following key components:
 
 # Deployment Diagram
 
-![alt text](DeploymentDiag_GeoControl-Page-1.drawio-1.svg)
+![alt text](DeploymentDiag_GeoControl.drawio.svg)
