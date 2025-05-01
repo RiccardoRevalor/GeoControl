@@ -1,6 +1,7 @@
 /**
  * SensorDAO.ts
- * Date: 2025-05-01
+ * Creation Date: 2025-05-01
+ * Last Revision Date: 2025-05-01
  * SWE Group 54
  */
 import { Entity, PrimaryColumn, Column, ManyToOne, JoinColumn, OneToMany } from "typeorm";

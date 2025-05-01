@@ -1,6 +1,7 @@
 /**
  * GatewayDAO.ts
- * Date: 2025-05-01
+ * Creation date: 2025-05-01
+ * Last revision date: 2025-05-01
  * SWE Group 54
  */
 import { Entity, PrimaryColumn, Column, ManyToOne, JoinColumn, OneToMany } from "typeorm";
