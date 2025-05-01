@@ -1,6 +1,6 @@
 import { DataSource, In, Repository } from "typeorm";
 import { MeasurementDAO, SensorDAO, GatewayDAO, NetworkDAO } from "@dao/index"
-import { findOrThrowNotFound, throwConflictFound } from "@utils";
+import { findOrThrowNotFound, throwConflictIfFound } from "@utils";
 
 /**
  * Interface defining the contract for the Measurement Repository.
@@ -67,7 +67,7 @@ export interface IMeasurementRepository {
 export class MeasurementRepository implements IMeasurementRepository {
 
     //INCOMPLETE!
-    
+
     private MeasurementRepo : Repository<MeasurementDAO>;
     private sensorRepo: Repository<SensorDAO>;
 
