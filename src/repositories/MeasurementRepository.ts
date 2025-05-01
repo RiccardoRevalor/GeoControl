@@ -1,5 +1,6 @@
 import { DataSource, In, Repository } from "typeorm";
 import { MeasurementDAO, SensorDAO, GatewayDAO, NetworkDAO } from "@dao/index"
+import { findOrThrowNotFound, throwConflictFound } from "@utils";
 
 /**
  * Interface defining the contract for the Measurement Repository.
@@ -55,9 +56,55 @@ export interface IMeasurementRepository {
         endDate?: Date
     ): Promise<MeasurementDAO[]>;
 
+}
 
+
+/**
+ * MeasurementRepository class: 
+ * TypeORM implementation of the IMeasurementRepository interface.
+ * Interacts directly with the database using TypeORM entities.
+ */
+export class MeasurementRepository implements IMeasurementRepository {
+
+    //INCOMPLETE!
     
+    private MeasurementRepo : Repository<MeasurementDAO>;
+    private sensorRepo: Repository<SensorDAO>;
 
+    constructor(dataSource: DataSource) {
+        //Initialize the repository for MeasurementDAO
+        this.MeasurementRepo = dataSource.getRepository(MeasurementDAO);
+
+
+
+        //Get the repository for SensorDAO as well
+        this.sensorRepo = dataSource.getRepository(SensorDAO);
+    }
+
+
+    /**
+     * @inheritdoc
+     */
+    async createMeasurement(
+        sensorMac: string,
+        createdAt: Date,
+        value: number
+    ): Promise<MeasurementDAO> {
+
+        //check if the sensor actually exists in the db, since the we have a foreign key related to sensorMac in the measurement table
+        findOrThrowNotFound(
+            await this.sensorRepo.find({ where: { sensorMac: sensorMac } }),
+            () => true,
+            `Sensor with MAC address '${sensorMac}' not found`
+        );
+
+        //Create the measurement in the database
+        return this.MeasurementRepo.save({
+           createdAt: createdAt,
+           value: value,
+           sensorMac: sensorMac
+        });
+    }
 
 
 
