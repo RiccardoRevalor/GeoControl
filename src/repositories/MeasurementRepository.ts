@@ -1,7 +1,6 @@
-import { DataSource, In, Repository, And, MoreThanOrEqual, LessThanOrEqual, EntityNotFoundError } from "typeorm";
-import { MeasurementDAO, SensorDAO, GatewayDAO, NetworkDAO } from "@dao/index"
-import { findOrThrowNotFound, throwConflictIfFound } from "@utils";
-import { query } from "express";
+import { AppDataSource } from "@database";
+import { Repository, EntityNotFoundError } from "typeorm";
+import { MeasurementDAO, SensorDAO} from "@dao/index"
 
 /**
  * rawSemsorStatsResult type:
@@ -132,14 +131,14 @@ export class MeasurementRepository implements IMeasurementRepository {
     private MeasurementRepo : Repository<MeasurementDAO>;
     private sensorRepo: Repository<SensorDAO>;
 
-    constructor(dataSource: DataSource) {
+    constructor() {
         //Initialize the repository for MeasurementDAO
-        this.MeasurementRepo = dataSource.getRepository(MeasurementDAO);
+        this.MeasurementRepo = AppDataSource.getRepository(MeasurementDAO);
 
 
 
         //Get the repository for SensorDAO as well
-        this.sensorRepo = dataSource.getRepository(SensorDAO);
+        this.sensorRepo = AppDataSource.getRepository(SensorDAO);
     }
 
     /**
