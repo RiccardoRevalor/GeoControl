@@ -3,6 +3,23 @@ import { MeasurementDAO, SensorDAO, GatewayDAO, NetworkDAO } from "@dao/index"
 import { findOrThrowNotFound, throwConflictIfFound } from "@utils";
 
 /**
+ * rawSemsorStatsResult type:
+ * This type is used to represent the result of a raw sensor statistics query.
+ * It contains the MAC address of the sensor, the mean (average) of the measurements and the variance of the measurements.
+ * It's introduced since it's more efficient to calculate the mean and variance in the repo levaraging the db engine, rather than in upper layers (ex controllers).
+ * So basically, te stack is the following:
+ * 1) here in te repo we alreasdy calculate the mean and variance using the db engine, so we don't have to do it in the controller layer
+ * 2) the controller will use these 2 values to calculate the std deviation and the confidence interval, so we don't have to do it in the repo layer
+ * 3) the interval will be used to label the measurements as outliers or not...this will all done with DTOs, not DAOs, by the controller
+*/
+export type rawSensorStatsResult = {
+    sensorMac: string, //grouped by sensorMac
+    mean: number, //average of the measurements
+    var: number, //variance of the measurements
+}
+
+
+/**
  * Interface defining the contract for the Measurement Repository.
  * This abstracts the database access logic.
  */
@@ -25,6 +42,22 @@ export interface IMeasurementRepository {
         endDate?: Date
     ): Promise<MeasurementDAO[]>;
 
+
+    /**
+     * @param networkCode The unique alphanumeric code of the network.
+     * @param sensorMacs  Optional array of sensor MAC addresses to filter the measurements.
+     * If empty or undefined, measurements for all sensors in the network are returned.
+     * @param startDate Optional start date (inclusive) for the measurement interval. It must be in ISO 8601 format with timezone.
+     * @param endDate Optional end date (inclusive) for the measurement interval. It must be in ISO 8601 format with timezone.
+     * @returns A promise resolving to an array of rawSensorStatsResult entities.
+     * @throws Any database-related errors.
+     */
+    getStatsByNetworkAndSensors(
+        networkCode: string,
+        sensorMacs?: string[],
+        startDate?: Date,
+        endDate?: Date
+    ): Promise<rawSensorStatsResult[]>;
 
 
     /**
@@ -80,6 +113,62 @@ export class MeasurementRepository implements IMeasurementRepository {
         //Get the repository for SensorDAO as well
         this.sensorRepo = dataSource.getRepository(SensorDAO);
     }
+
+
+    /**
+     * @inheritdoc
+     */
+    async getStatsByNetworkAndSensors(
+        networkCode: string,
+        sensorMacs?: string[],
+        startDate?: Date,
+        endDate?: Date
+    ): Promise<rawSensorStatsResult[]> {
+        
+        const queryBuilder = this.MeasurementRepo.createQueryBuilder("measurement")
+
+
+        queryBuilder
+            .select("measurement.sensorMac", "sensorMac")
+            .addSelect("AVG(measurement.value)", "mean")
+            .addSelect("VARIANCE(measurement.value)", "var")
+            
+            .innerJoin("measurement.sensor", "sensor")
+            .innerJoin("sensor.gateway", "gateway")
+            .innerJoin("gateway.network", "network")
+
+            .where("network.code = :networkCode", { networkCode: networkCode })
+
+
+            // Check if sensorMacs is provided and not empty, in this case filter by sensorMacs to just get stats for those sensors
+            if (sensorMacs && sensorMacs.length > 0) {
+                queryBuilder.andWhere("measurement.sensorMac IN (:...sensorMacs)", { sensorMacs: sensorMacs });
+            }
+
+            //check dates, if they are provided, filter by them to just get stats for createdAt in that range
+            if (startDate) {
+                queryBuilder.andWhere("measurement.createdAt >= :startDate", { startDate: startDate });
+            }
+            if (endDate) {
+                queryBuilder.andWhere("measurement.createdAt <= :endDate", { endDate: endDate });
+            }
+
+            //group by sensorMac to get the mean and variance for each sensor
+            queryBuilder.groupBy("measurement.sensorMac");
+
+
+            //retrieve result from the db
+            const result: rawSensorStatsResult[] = await queryBuilder.getRawMany<rawSensorStatsResult>();
+
+            return result;
+
+    }
+
+
+
+
+
+
 
 
     /**
