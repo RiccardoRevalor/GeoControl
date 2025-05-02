@@ -1,6 +1,7 @@
-import { DataSource, In, Repository } from "typeorm";
+import { DataSource, In, Repository, And, MoreThanOrEqual, LessThanOrEqual, EntityNotFoundError } from "typeorm";
 import { MeasurementDAO, SensorDAO, GatewayDAO, NetworkDAO } from "@dao/index"
 import { findOrThrowNotFound, throwConflictIfFound } from "@utils";
+import { query } from "express";
 
 /**
  * rawSemsorStatsResult type:
@@ -62,6 +63,8 @@ export interface IMeasurementRepository {
 
     /**
      * Store a measurement for a specific sensor in the database.
+     * @param NetworkCode The unique alphanumeric code of the network.
+     * @param gatewayMac The MAC address of the gateway.
      * @param sensorMac The MAC address of the sensor.
      * @param createdAt The timestamp of the measurement in ISO 8601 format with local timezone.
      * @param value The value of the measurement (can be either float or int).
@@ -69,6 +72,8 @@ export interface IMeasurementRepository {
      * @throws Any database-related errors.
      */
     createMeasurement(
+        networkCode: string,
+        gatewayMac: string,
         sensorMac: string,
         createdAt: Date,
         value: number
@@ -77,6 +82,8 @@ export interface IMeasurementRepository {
 
     /**
      * Retrieves measurements for a specific sensor within an optional date range.
+     * @param networkCode The unique alphanumeric code of the network.
+     * @param gatewayMac The MAC address of the gateway.
      * @param sensorMac The MAC address of the sensor.
      * @param startDate Optional start date (inclusive) for the measurement interval. It must be in ISO 8601 format with timezone.
      * @param endDate Optional end date (inclusive) for the measurement interval. It must be in ISO 8601 format with timezone.
@@ -84,10 +91,31 @@ export interface IMeasurementRepository {
      * @throws Any database-related errors.
      */
     getMeasurementsBySensor(
+        networkCode: string,
+        gatewayMac: string,
         sensorMac: string,
         startDate?: Date,
         endDate?: Date
     ): Promise<MeasurementDAO[]>;
+
+
+    /**
+     * Retrieves stats for a specific sensor within an optional date range.
+     * @param networkCode The unique alphanumeric code of the network.
+     * @param gatewayMac The MAC address of the gateway.
+     * @param sensorMac The MAC address of the sensor.
+     * @param startDate Optional start date (inclusive) for the measurement interval. It must be in ISO 8601 format with timezone.
+     * @param endDate Optional end date (inclusive) for the measurement interval. It must be in ISO 8601 format with timezone.
+     * @returns A promise resolving to an array of rawSensorStatsResult entities.
+     * @throws Any database-related errors.
+     */
+    getStatsBySensor(
+        networkCode: string,
+        gatewayMac: string,
+        sensorMac: string,
+        startDate?: Date,
+        endDate?: Date
+    ): Promise<rawSensorStatsResult[]>;
 
 }
 
@@ -114,6 +142,55 @@ export class MeasurementRepository implements IMeasurementRepository {
         this.sensorRepo = dataSource.getRepository(SensorDAO);
     }
 
+    /**
+     * @inheritdoc
+     */
+    async getMeasurementsByNetworkAndSensors(
+        networkCode: string,
+        sensorMacs?: string[],
+        startDate?: Date,
+        endDate?: Date
+    ): Promise<MeasurementDAO[]> {
+            
+        const queryBuilder = this.MeasurementRepo.createQueryBuilder("measurement")
+        
+        queryBuilder
+            .select("measurement")
+
+            .innerJoin("measurement.sensor", "sensor")
+            .innerJoin("sensor.gateway", "gateway")
+            .innerJoin("gateway.network", "network")
+
+            .where("network.networkCode = :networkCode", { networkCode: networkCode })
+
+            // Check if sensorMacs is provided and not empty, in this case filter by sensorMacs to just get stats for those sensors
+            if (sensorMacs && sensorMacs.length > 0) {
+                queryBuilder.andWhere("measurement.sensorMac IN (:...sensorMacs)", { sensorMacs: sensorMacs });
+            }
+
+            //check dates, if they are provided, filter by them to just get stats for createdAt in that range
+            if (startDate) {
+                queryBuilder.andWhere("measurement.createdAt >= :startDate", { startDate: startDate });
+            }
+            if (endDate) {
+                queryBuilder.andWhere("measurement.createdAt <= :endDate", { endDate: endDate });
+            }
+
+            const result: MeasurementDAO[] = await queryBuilder.getMany();
+
+            if (!result || result.length === 0) {
+                if (sensorMacs && sensorMacs.length > 0) {
+                    throw new EntityNotFoundError(MeasurementDAO, `No measurements found for network code '${networkCode}' and sensor MACs '${sensorMacs.join(", ")}'`);
+                } else {
+                    throw new EntityNotFoundError(MeasurementDAO, `No measurements found for network code '${networkCode}'`);
+                }
+            }
+            return result;
+
+        }
+
+
+
 
     /**
      * @inheritdoc
@@ -137,7 +214,7 @@ export class MeasurementRepository implements IMeasurementRepository {
             .innerJoin("sensor.gateway", "gateway")
             .innerJoin("gateway.network", "network")
 
-            .where("network.code = :networkCode", { networkCode: networkCode })
+            .where("network.networkCode = :networkCode", { networkCode: networkCode })
 
 
             // Check if sensorMacs is provided and not empty, in this case filter by sensorMacs to just get stats for those sensors
@@ -160,13 +237,18 @@ export class MeasurementRepository implements IMeasurementRepository {
             //retrieve result from the db
             const result: rawSensorStatsResult[] = await queryBuilder.getRawMany<rawSensorStatsResult>();
 
+            if (!result || result.length === 0) {
+                if (sensorMacs && sensorMacs.length > 0) {
+                    throw new EntityNotFoundError(MeasurementDAO, `No stats found for network code '${networkCode}' and sensor MACs '${sensorMacs.join(", ")}'`);
+                } else {
+                    throw new EntityNotFoundError(MeasurementDAO, `No stats found for network code '${networkCode}'`);
+                }
+            }
+
+
             return result;
 
     }
-
-
-
-
 
 
 
@@ -175,26 +257,129 @@ export class MeasurementRepository implements IMeasurementRepository {
      * @inheritdoc
      */
     async createMeasurement(
+        networkCode: string,
+        gatewayMac: string,
         sensorMac: string,
         createdAt: Date,
         value: number
     ): Promise<MeasurementDAO> {
 
-        //check if the sensor actually exists in the db, since the we have a foreign key related to sensorMac in the measurement table
-        findOrThrowNotFound(
-            await this.sensorRepo.find({ where: { sensorMac: sensorMac } }),
-            () => true,
-            `Sensor with MAC address '${sensorMac}' not found`
-        );
+        const sensorFound = await this.sensorRepo.findOne({
+            where: { sensorMac: sensorMac },
+            relations: ["gateway", "gateway.network"] // Load relations needed for checks
+        });
+    
+        //check if sensor exists and belongs to the correct gateway/network
+        if (!sensorFound) {
+            throw new EntityNotFoundError(SensorDAO, `Sensor with MAC address '${sensorMac}' not found`);
+        }
+        if (sensorFound.gateway.gatewayMac !== gatewayMac) {
+             throw new Error(`Gateway with MAC address '${gatewayMac}' not found for sensor '${sensorMac}'`);
+        }
+         if (sensorFound.gateway.network.networkCode !== networkCode) {
+            throw new Error(`Network with code '${networkCode}' not found for sensor '${sensorMac}'`);
+        }
+
+
 
         //Create the measurement in the database
         return this.MeasurementRepo.save({
            createdAt: createdAt,
            value: value,
-           sensorMac: sensorMac
+           sensor: {sensorMac: sensorMac} 
         });
     }
 
+
+    /**
+     * @inheritdoc
+     */
+    async getMeasurementsBySensor(
+        networkCode: string,
+        gatewayMac: string,
+        sensorMac: string,
+        startDate?: Date,
+        endDate?: Date
+    ): Promise<MeasurementDAO[]> {
+
+        const queryBuilder = this.MeasurementRepo.createQueryBuilder("measurement")
+        
+        queryBuilder
+            .select("measurement")
+
+            .innerJoin("measurement.sensor", "sensor")
+            .innerJoin("sensor.gateway", "gateway")
+            .innerJoin("gateway.network", "network")
+
+            .where("network.networkCode = :networkCode", { networkCode: networkCode })
+            .andWhere("gateway.gatewayMac = :gatewayMac", { gatewayMac: gatewayMac })
+            .andWhere("measurement.sensorMac = :sensorMac", { sensorMac: sensorMac })
+
+            //check dates, if they are provided, filter by them to just get stats for createdAt in that range
+            if (startDate) {
+                queryBuilder.andWhere("measurement.createdAt >= :startDate", { startDate: startDate });
+            }
+            if (endDate) {
+                queryBuilder.andWhere("measurement.createdAt <= :endDate", { endDate: endDate });
+            }
+
+            const result: MeasurementDAO[] = await queryBuilder.getMany();
+
+            if (!result || result.length === 0) {
+                throw new EntityNotFoundError(MeasurementDAO, `No measurements found for network code '${networkCode}', gateway MAC '${gatewayMac}' sensor MAC '${sensorMac}'`);
+            }
+
+            return result;
+    }
+
+
+    /**
+     * @inheritdoc
+     */
+    async getStatsBySensor(
+        networkCode: string,
+        gatewayMac: string,
+        sensorMac: string,
+        startDate?: Date,
+        endDate?: Date
+    ): Promise<rawSensorStatsResult[]> {
+
+        const queryBuilder = this.MeasurementRepo.createQueryBuilder("measurement")
+
+        queryBuilder
+            .select("measurement.sensorMac", "sensorMac")
+            .addSelect("AVG(measurement.value)", "mean")
+            .addSelect("VARIANCE(measurement.value)", "var")
+            
+            .innerJoin("measurement.sensor", "sensor")
+            .innerJoin("sensor.gateway", "gateway")
+            .innerJoin("gateway.network", "network")
+
+            .where("network.networkCode = :networkCode", { networkCode: networkCode })
+            .andWhere("gateway.gatewayMac = :gatewayMac", { gatewayMac: gatewayMac })
+            .andWhere("measurement.sensorMac = :sensorMac", { sensorMac: sensorMac })
+
+            //check dates, if they are provided, filter by them to just get stats for createdAt in that range
+            if (startDate) {
+                queryBuilder.andWhere("measurement.createdAt >= :startDate", { startDate: startDate });
+            }
+            if (endDate) {
+                queryBuilder.andWhere("measurement.createdAt <= :endDate", { endDate: endDate });
+            }
+
+
+            //group by sensorMac to get the mean and variance for each sensor
+            queryBuilder.groupBy("measurement.sensorMac");
+
+            //retrieve result from the db
+            const result: rawSensorStatsResult[] = await queryBuilder.getRawMany<rawSensorStatsResult>();
+
+            if (!result || result.length === 0) {
+                throw new EntityNotFoundError(MeasurementDAO, `No stats found for network code '${networkCode}', gateway MAC '${gatewayMac}' sensor MAC '${sensorMac}'`);
+            }
+
+            return result;
+    }
 
 
 }
