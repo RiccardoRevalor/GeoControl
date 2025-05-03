@@ -5,7 +5,7 @@
  * SWE Group 54
  */
 import { AppDataSource } from "@database";
-import { Repository, EntityNotFoundError, DeleteResult } from "typeorm";
+import { Repository, EntityNotFoundError, DeleteResult, UpdateResult } from "typeorm";
 import { NetworkDAO } from "@dao/index";
 import { NetworkUpdate } from "@dto/index";
 import { findOrThrowNotFound, throwConflictIfFound } from "@utils";
@@ -47,20 +47,20 @@ export interface INetworkRepository {
         networkDescription: string
     ): Promise<NetworkDAO>;
 
-
     /**
      * Update an existing network in the database.
-     * Keep in mind: since gateways are linked to the network, updating a network will also update all the gateways linked to it, by changing their foreign key networkCode.
-     * All of this is done automatically and in a single transaction by TypeORM, thanks to the onUpdate: "CASCADE" option in the GatewayDAO.
      * @param {string} oldnetworkCode - The old code of the network to update.
-     * @param {NetworkUpdate} networkUpdate - A DTO containing the new values for updating the network. All the fields are optional, so you can update only the fields you want.
-     * @returns {NetworkDAO} - The updated NetworkDAO object.
+     * @param {Partial<NetworkDAO>} networkUpdate - A Partial<NetworkDAO> object containing the new values for updating the network. All the fields are optional, so you can update only the fields you want.
+     * The Partial<NetworkDAO> will be built by the network controller from the NetworkUpdate DTO. Here we don't manage the DTO but only the Partial<NetworkDAO> object.
+     * @returns {void} void
+     * @throws {ConflictError} - If a network with the same networkCode already exists.
      * @throws {NotFoundError} - If no network is found with the provided oldnetworkCode.
      */
     updateNetwork(
         oldnetworkCode: string,
-        networkUpdate: NetworkUpdate
-    ): Promise<NetworkDAO>;
+        networkUpdate: Partial<NetworkDAO>
+    ): Promise<void>;
+
 
 
     /**
@@ -135,59 +135,51 @@ export class NetworkRepository implements INetworkRepository {
         });
     }
 
-
     /**
-     * @inheritdoc
+     * * @inheritdoc
      */
     async updateNetwork(
         oldnetworkCode: string,
-        networkUpdate: NetworkUpdate
-    ): Promise<NetworkDAO> {
+        networkUpdate: Partial<NetworkDAO>
+    ): Promise<void> {
 
-        //first check if the network exists
-        //this.getNetworkByNetworkCode will throw an error if the network is not found
-        let network: NetworkDAO;
-        try {
-            network = await this.getNetworkByNetworkCode(oldnetworkCode);
-        } catch (error) {
-            if (error instanceof NotFoundError) {
-                //custommize the error message to make it different from the standard one in this.getNetworkByNetworkCode method
-                //customied it specifically for the updateNetwork method
-                throw new NotFoundError(
-                    `Network with networkCode '${oldnetworkCode}' not found, it is not possible to update the network`
+        //the first check, to check if the network exists, is not needed since at the end the update method will give us the number of affected rows
+        //if the network is not found, the update method will return 0 affected rows
+        //this will trigger the NotFoundError at the end
+        
+        
+        //then check if the new networkCode already exists
+        //if it does, throw a ConflictError
+        //if it does not, update the network with the new values
+        if (networkUpdate.networkCode) {
+            if (networkUpdate.networkCode !== oldnetworkCode) {
+                throwConflictIfFound(
+                    await this.networkRepo.find({ where: { networkCode: networkUpdate.networkCode } }),
+                    () => true,
+                    `Network with networkCode '${networkUpdate.networkCode}' already exists, it is not possible to update the network, you have to change the networkCode to a different one`
                 );
-            } else {
-                throw error;
             }
         }
 
 
-        
-        //perform the update
-        //manually check if any of the fields are present in the networkUpdate object
-        //if the are, update the corresponding field in the network object
-        //if the field is not present, do not update it
+        //networkUpdate is a Partial<NetworkDAO>, this means that all the fields are optional
+        //so in some cases we can update only some fields, not all of them
+        //this is the reason why we use Partial<NetworkDAO> instead of NetworkDAO
 
-        if (networkUpdate.newNetworkCode) {
-            //check if the new networkCode already exists
-            throwConflictIfFound(
-                await this.networkRepo.find({ where: { networkCode: networkUpdate.newNetworkCode } }),
-                () => true,
-                `Network with networkCode '${networkUpdate.newNetworkCode}' already exists, it is not possible to update the networkCode`
+        const updateResult: UpdateResult =  await this.networkRepo.update(
+            { networkCode: oldnetworkCode }, //where clause to find the network to update
+            networkUpdate //new values to update the network with
+        )
+
+        //check if the network was found and updated
+        if (updateResult.affected === 0) {
+            throw new NotFoundError(
+                `Network with networkCode '${oldnetworkCode}' not found, it is not possible to update the network`
             );
-            network.networkCode = networkUpdate.newNetworkCode;
         }
 
-        if (networkUpdate.newNetworkName) {
-            network.networkName = networkUpdate.newNetworkName;
-        }
 
-        if (networkUpdate.newNetworkDescription) {
-            network.networkDescription = networkUpdate.newNetworkDescription;
-        }
 
-        //save the updated network
-        return this.networkRepo.save(network);
     }
 
 
