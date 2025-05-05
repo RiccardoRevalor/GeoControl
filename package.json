@@ -12,7 +12,9 @@
     "create-root": "ts-node -r tsconfig-paths/register scripts/create-root-user.ts",
     "build": "tsc",
     "test": "jest --coverage",
-    "test:db": "jest --testPathPattern='test/unit/repositories/.*\\.db\\.test\\.ts$'"
+    "test:repo": "jest --testPathPattern='test/unit/repositories/.*\\.test\\.ts$'",
+    "test:repo:db": "jest --testPathPattern='test/unit/repositories/.*\\.db\\.test\\.ts$'",
+    "test:repo:mock": "jest --testPathPattern='test/unit/repositories/.*\\.mock\\.test\\.ts$'"
   },
   "keywords": [],
   "author": "",
