@@ -3,18 +3,21 @@ import { NetworkDAO } from "@dao/NetworkDAO";
 import { NotFoundError } from "@models/errors/NotFoundError";
 import { ConflictError } from "@models/errors/ConflictError";
 import { mock } from "node:test";
+import { UpdateResult, DeleteResult } from "typeorm";
 
 
 const mockFind = jest.fn();
 const mockSave = jest.fn();
-const mockRemove = jest.fn();
+const mockUpdate = jest.fn();
+const mockDelete = jest.fn();
 
 jest.mock("@database", () => ({
   AppDataSource: {
     getRepository: () => ({
       find: mockFind,
       save: mockSave,
-      remove: mockRemove
+      update: mockUpdate,
+      delete: mockDelete,
     })
   }
 }));
@@ -159,6 +162,126 @@ describe("NetworkRepository: mocked database", () => {
         expect(allNetsReal).toBeDefined();
         expect(allNetsReal.length).toBe(0);
         expect(allNetsReal).toEqual([]);
+
+    });
+
+
+    it("update network", async () => {
+
+        //mockFind should not return a network, meaning the new networkCode is ok
+        mockFind.mockResolvedValue([]);
+
+
+        //mockUpdate should return affected rows = 1, meaning the network was found and updated
+        const mockUpdateResult: UpdateResult =  {
+            raw: [], //not important for this test
+            affected: 1,
+            generatedMaps: [] //not important for this test
+        }
+
+        mockUpdate.mockResolvedValue(mockUpdateResult);
+
+        //attempt to update the network
+        const netUpdate: Partial<NetworkDAO> = {
+            networkCode: "New Name",
+            networkDescription: "New Description"
+        };
+
+        //expect no errors to be thrown
+        await expect(repo.updateNetwork("networkCode1", netUpdate)).resolves.not.toThrow();
+
+
+        //check that mockUpdate has been called with the correct parameters
+        expect(mockUpdate).toHaveBeenCalledWith(
+            { networkCode: "networkCode1" },
+            {
+                networkCode: "New Name",
+                networkDescription: "New Description"
+            }
+        );
+
+        //Check that the mockFind has been called with the correct parameters
+        expect(mockFind).toHaveBeenCalledWith({
+            where: {
+                networkCode: "New Name"
+            }
+        });
+
+        
+
+    });
+
+
+    it("update network: not found", async () => {
+        
+        //simulate find throws anything to new network Code is ok
+        mockFind.mockResolvedValue([]);
+
+        //simulate the update method returns 0 affected rows, meaning the network was not found
+        const mockUpdateResult: UpdateResult =  {
+            raw: [],
+            affected: 0,
+            generatedMaps: []
+        }
+
+
+        //so the repository function should throw a NotFoundError
+        const updateArgs: Partial<NetworkDAO> = {
+            networkCode: "New Name",
+            networkDescription: "New Description"
+        };
+
+        const oldNetworkCode = "networkCode1";
+
+        //mock te behavior of update method to return 0 affected rows
+        mockUpdate.mockResolvedValue(mockUpdateResult);
+
+        await expect(repo.updateNetwork(oldNetworkCode, updateArgs)).rejects.toThrow(NotFoundError);
+
+    });
+
+    it("update network: conflict error", async () => {
+        //simulate find returns an existing network
+        //this means the new networkCode is already in use
+        //so a ConflictError should be thrown
+        const existingNet = new NetworkDAO(); //params are not important for this test
+        mockFind.mockResolvedValue([existingNet]);
+
+        await expect(repo.updateNetwork("networkCode1", { networkCode: "networkCode1New" })).rejects.toThrow(ConflictError);
+
+    });
+
+    it("delete network", async () => {
+        //simulate the delete method returns 1 affected rows, meaning the network was found and deleted
+        const mockDeleteResult: DeleteResult = {
+            raw: [], //not important for this test
+            affected: 1
+        };
+
+        mockDelete.mockResolvedValue(mockDeleteResult);
+
+        await expect(repo.deleteNetwork("networkCode1")).resolves.not.toThrow();
+
+
+        //Check that the mockDelete has been called with the correct parameters
+        expect(mockDelete).toHaveBeenCalledWith({
+            networkCode: "networkCode1"
+        });
+
+
+    });
+
+    it("delete network: not found", async () => {
+        //simulate the delete method returns 0 affected rows, meaning the network was not found
+        const mockDeleteResult: DeleteResult = {
+            raw: [], //not important for this test
+            affected: 0
+        };
+
+        mockDelete.mockResolvedValue(mockDeleteResult);
+
+        await expect(repo.deleteNetwork("networkCode1")).rejects.toThrow(NotFoundError);
+
 
     });
 
