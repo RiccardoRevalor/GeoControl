@@ -6,7 +6,7 @@
  */
 import { AppDataSource } from "@database";
 import { Repository, EntityNotFoundError, DeleteResult, UpdateResult } from "typeorm";
-import { GatewayDAO } from "@dao/index";
+import { GatewayDAO, NetworkDAO } from "@dao/index";
 import { findOrThrowNotFound, throwConflictIfFound } from "@utils";
 import { ConflictError } from "@models/errors/ConflictError";
 import { NotFoundError } from "@models/errors/NotFoundError";
@@ -80,3 +80,127 @@ export interface IGatewayRepository {
     deleteGateway(gatewayMac: string): Promise<void>;
 
 }
+
+
+/**
+ * GatewayRepository class
+ * This class implements the IGatewayRepository interface and provides the actual implementation of the methods defined in the interface.
+ * It uses TypeORM to interact with the database.
+ */
+export class GatewayRepository implements IGatewayRepository {
+
+    private repo: Repository<GatewayDAO>;
+
+    constructor() {
+        this.repo = AppDataSource.getRepository(GatewayDAO);
+    }
+
+    /**
+     * @inheritdoc
+     */
+    getAllGateways(): Promise<GatewayDAO[]> {
+        return this.repo.find(); //returns all the gateways in the database (like a SELECT * FROM gateways)
+    }
+
+    /**
+     * @inheritdoc
+     */
+    async getGatewayByGatewayMac(gatewayMac: string): Promise<GatewayDAO> {
+        return findOrThrowNotFound(
+            await this.repo.find({ where: { gatewayMac } }),
+            () => true,
+            `Gateway with gatewayMac '${gatewayMac}' not found`
+        );
+    }
+
+    /**
+     * @inheritdoc
+     */
+    async createGateway(
+        networkCode: string,
+        gatewayMac: string,
+        gatewayName: string,
+        gatewayDescription: string
+    ): Promise<GatewayDAO> {
+
+        //check if gateways with the same gatewayMac already exists
+        //if so, throw a ConflictError since the gateway cannot be created with the same gatewayMac of an already existing other gateway
+        throwConflictIfFound(
+            await this.repo.find({ where: { gatewayMac } }),
+            () => true,
+            `Gateway with gatewayMac '${gatewayMac}' already exists`
+        );
+
+        //check if the network with the given networkCode exists
+        //if not, throw a NotFoundError since the gateway cannot be created without a network
+        let network: NetworkDAO = await AppDataSource.getRepository(NetworkDAO).findOne({ where: { networkCode } });
+
+        if (!network) {
+            throw new NotFoundError(`Network with networkCode '${networkCode}' not found, therefore the gateway cannot be created`);
+        }
+
+        //create the new gateway
+        const newGateway = new GatewayDAO();
+        newGateway.gatewayMac = gatewayMac;
+        newGateway.gatewayName = gatewayName;
+        newGateway.gatewayDescription = gatewayDescription;
+        //set the foreign key networkCode in the new gateway, this is done by setting the network property of the new gateway to the network object we just retrieved from the database
+        newGateway.network = network;
+
+        //save the new gateway in the database
+        return this.repo.save(newGateway);
+
+    }
+
+    /**
+     * @inheritdoc
+     */
+    async updateGateway(
+        oldGatewayMac: string,
+        gatewayUpdate: Partial<GatewayDAO>
+    ): Promise<void> {
+        
+        //the first check, if the gateway with the oldGatewayMac exists, is not needed since at the end the update method will give us the number of affected rows
+        //if the gateway is not found, the update method will return 0 affected rows
+        //this will trigger the NotFoundError at the end
+
+        //check if the new gatewayMac is already in use by another gateway
+        if (gatewayUpdate.gatewayMac) {
+            if (oldGatewayMac !== gatewayUpdate.gatewayMac) {
+                throwConflictIfFound(
+                    await this.repo.find({ where: { gatewayMac: gatewayUpdate.gatewayMac } }),
+                    () => true,
+                    `Gateway with gatewayMac '${gatewayUpdate.gatewayMac}' already exists, it is not possible to update the gateway, you have to change the gatewayMac to a different one` 
+                );
+            }
+        }
+
+        //perform the update
+        const updateResult: UpdateResult = await this.repo.update(oldGatewayMac, gatewayUpdate);
+
+        //check if the update was successful, if not, throw a NotFoundError
+        if (updateResult.affected === 0) {
+            throw new NotFoundError(`Gateway with gatewayMac '${oldGatewayMac}' not found, therefore the update cannot be performed`);
+        }
+    };
+
+    /**
+     * @inheritdoc
+     */
+    async deleteGateway(gatewayMac: string): Promise<void> {
+
+        //delete the gateway from the database
+        const deleteResult: DeleteResult = await this.repo.delete(gatewayMac);
+
+        //check if the delete was successful, if not, throw a NotFoundError
+        //if the delete method returns 0 affected rows, it means that the gateway was not found
+        //otherwise, the gateway was found and deleted
+        if (deleteResult.affected === 0) {
+            throw new NotFoundError(`Gateway with gatewayMac '${gatewayMac}' not found, therefore the delete cannot be performed`);
+        }
+    };
+
+        
+
+    
+};
