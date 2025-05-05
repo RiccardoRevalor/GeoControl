@@ -1,13 +1,12 @@
 /**
- * NetworkDAO.ts
+ * NetworkRepository.ts
  * Creation Date: 2025-05-02
- * Last Revision Date: 2025-05-02
+ * Last Revision Date: 2025-05-05
  * SWE Group 54
  */
 import { AppDataSource } from "@database";
 import { Repository, EntityNotFoundError, DeleteResult, UpdateResult } from "typeorm";
 import { NetworkDAO } from "@dao/index";
-import { NetworkUpdate } from "@dto/index";
 import { findOrThrowNotFound, throwConflictIfFound } from "@utils";
 import { ConflictError } from "@models/errors/ConflictError";
 import { NotFoundError } from "@models/errors/NotFoundError";

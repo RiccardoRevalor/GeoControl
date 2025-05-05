@@ -7,7 +7,6 @@ import {
 import { NetworkDAO } from "@dao/NetworkDAO";
 import { NotFoundError } from "@models/errors/NotFoundError";
 import { ConflictError } from "@models/errors/ConflictError";
-import { NetworkUpdate } from "@dto/NetworkUpdate";
 
 
 beforeAll(async () => {
