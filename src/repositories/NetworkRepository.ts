@@ -95,7 +95,7 @@ export class NetworkRepository implements INetworkRepository {
     /**
      * @inheritdoc
      */
-    async getAllNetworks(): Promise<NetworkDAO[]> {
+    getAllNetworks(): Promise<NetworkDAO[]> {
         //find every network in the database (like SELECT * FROM networks)
         return this.networkRepo.find(
             {
