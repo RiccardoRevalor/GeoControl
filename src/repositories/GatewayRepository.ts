@@ -1,7 +1,7 @@
 /**
  * GatewayRepository.ts
  * Creation Date: 2025-05-02
- * Last Revision Date: 2025-05-05
+ * Last Revision Date: 2025-05-06
  * SWE Group 54
  */
 import { AppDataSource } from "@database";
