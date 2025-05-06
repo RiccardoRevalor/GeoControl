@@ -10,11 +10,13 @@ const mockFind = jest.fn();
 const mockSave = jest.fn();
 const mockUpdate = jest.fn();
 const mockDelete = jest.fn();
+const mockFindOne = jest.fn();
 
 jest.mock("@database", () => ({
   AppDataSource: {
     getRepository: () => ({
       find: mockFind,
+      findOne: mockFindOne,
       save: mockSave,
       update: mockUpdate,
       delete: mockDelete,
@@ -89,7 +91,7 @@ describe("NetworkRepository: mocked database", () => {
         foundNet.networkName = "Network Name";
         foundNet.networkDescription = "Description 1";
 
-        mockFind.mockResolvedValue([foundNet]);
+        mockFindOne.mockResolvedValue(foundNet);
 
         //find the network by networkCode
 
@@ -100,20 +102,29 @@ describe("NetworkRepository: mocked database", () => {
         expect(foundNetReal.networkDescription).toBe("Description 1");
 
 
+        expect(mockFindOne).toHaveBeenCalledWith({
+            where: {
+                networkCode: "networkCode1"
+            },
+            relations: ["gateways", "gateways.sensors"] //always eagerly load the gateways and sensors relation
+        });
+
+
     });
 
 
     it("get network by networkCode: not found", async () => {
         //simulate netowkr not found in the db providing an unextisting networkCode
         //it's expected to throw a NotFoundError
-        mockFind.mockResolvedValue([]);
+        mockFindOne.mockResolvedValue(null);
         await expect(repo.getNetworkByNetworkCode("ghost")).rejects.toThrow(NotFoundError);
 
         //Check that the mockFind has been called with the correct parameters
-        expect(mockFind).toHaveBeenCalledWith({
+        expect(mockFindOne).toHaveBeenCalledWith({
             where: {
                 networkCode: "ghost"
-            }
+            },
+            relations: ["gateways", "gateways.sensors"] //always eagerly load the gateways and sensors relation
         });
 
     });

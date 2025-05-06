@@ -7,7 +7,7 @@
 import { AppDataSource } from "@database";
 import { Repository, EntityNotFoundError, DeleteResult, UpdateResult } from "typeorm";
 import { GatewayDAO, NetworkDAO } from "@dao/index";
-import { findOrThrowNotFound, throwConflictIfFound } from "@utils";
+import { findOrThrowNotFound, throwConflictIfFound, throwIfNotFound } from "@utils";
 import { ConflictError } from "@models/errors/ConflictError";
 import { NotFoundError } from "@models/errors/NotFoundError";
 
@@ -21,17 +21,21 @@ export interface IGatewayRepository {
 
     /**
      * Retrieve all gateways from the database.
+     * Sensors are always eagerly loaded.
+     * @param {boolean} [loadNetwork=false] - Whether to load also the network relation (upper relation) or not. Default is false.
      * @returns {GatewayDAO[]} - An array of GatewayDAO objects.
      */
-    getAllGateways(): Promise<GatewayDAO[]>;
+    getAllGateways(loadNetwork?: boolean): Promise<GatewayDAO[]>;
 
     /**
      * Retrieve a specific gateway by its gatewayMac.
+     * Sensors are always eagerly loaded.
      * @param {string} gatewayMac - The code of the gateway to retrieve.
+     * @param {boolean} [loadNetwork=false] - Whether to load also the network relation (upper relation) or not. Default is false.
      * @returns {GatewayDAO} - The GatewayDAO object corresponding to the provided gatewayCode.
      * @throws {NotFoundError} - If no gateway is found with the provided gatewayCode.
      */
-    getGatewayByGatewayMac(gatewayMac: string): Promise<GatewayDAO>;
+    getGatewayByGatewayMac(gatewayMac: string, loadNetwork?: boolean): Promise<GatewayDAO>;
 
 
     /**
@@ -98,17 +102,26 @@ export class GatewayRepository implements IGatewayRepository {
     /**
      * @inheritdoc
      */
-    getAllGateways(): Promise<GatewayDAO[]> {
-        return this.repo.find(); //returns all the gateways in the database (like a SELECT * FROM gateways)
+    getAllGateways(loadNetwork: boolean = false): Promise<GatewayDAO[]> {
+        //returns all the gateways in the database (like a SELECT * FROM gateways)
+        return this.repo.find(
+            {
+                relations: loadNetwork ? ["network", "sensors"] : ["sensors"], //load the network relation (upper relation) only if requested
+            }
+        )
     }
 
     /**
      * @inheritdoc
      */
-    async getGatewayByGatewayMac(gatewayMac: string): Promise<GatewayDAO> {
-        return findOrThrowNotFound(
-            await this.repo.find({ where: { gatewayMac } }),
-            () => true,
+    async getGatewayByGatewayMac(gatewayMac: string, loadNetwork: boolean = false): Promise<GatewayDAO> {
+        return throwIfNotFound(
+            await this.repo.findOne(
+                {
+                    where: { gatewayMac },
+                    relations: loadNetwork ? ["network", "sensors"] : ["sensors"], //load the network relation (upper relation) only if requested
+                }
+            ),
             `Gateway with gatewayMac '${gatewayMac}' not found`
         );
     }

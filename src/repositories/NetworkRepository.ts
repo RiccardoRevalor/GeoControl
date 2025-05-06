@@ -7,7 +7,7 @@
 import { AppDataSource } from "@database";
 import { Repository, EntityNotFoundError, DeleteResult, UpdateResult } from "typeorm";
 import { NetworkDAO } from "@dao/index";
-import { findOrThrowNotFound, throwConflictIfFound } from "@utils";
+import { findOrThrowNotFound, throwConflictIfFound, throwIfNotFound } from "@utils";
 import { ConflictError } from "@models/errors/ConflictError";
 import { NotFoundError } from "@models/errors/NotFoundError";
 
@@ -20,12 +20,14 @@ export interface INetworkRepository {
 
     /**
      * Retrieve all networks from the database.
+     * Gateways and sensors are always eagerly loaded.
      * @returns {NetworkDAO[]} - An array of NetworkDAO objects.
      */
     getAllNetworks(): Promise<NetworkDAO[]>;
 
     /**
      * Retrieve a specific network by its networkCode.
+     * Gateways and sensors are always eagerly loaded.
      * @param {string} networkCode - The code of the network to retrieve.
      * @returns {NetworkDAO} - The NetworkDAO object corresponding to the provided networkCode.
      * @throws {NotFoundError} - If no network is found with the provided networkCode.
@@ -93,7 +95,12 @@ export class NetworkRepository implements INetworkRepository {
      * @inheritdoc
      */
     async getAllNetworks(): Promise<NetworkDAO[]> {
-        return this.networkRepo.find(); //find every network in the database (like SELECT * FROM networks)
+        //find every network in the database (like SELECT * FROM networks)
+        return this.networkRepo.find(
+            {
+                relations: ["gateways", "gateways.sensors"] //always eagerly load the gateways and sensors relation
+            } 
+        );
     }
 
 
@@ -101,9 +108,13 @@ export class NetworkRepository implements INetworkRepository {
      * @inheritdoc
      */
     async getNetworkByNetworkCode(networkCode: string): Promise<NetworkDAO> {
-        return findOrThrowNotFound(
-            await this.networkRepo.find({ where: { networkCode } }),
-            () => true,
+        return throwIfNotFound(
+            await this.networkRepo.findOne(
+                {
+                    where: { networkCode },
+                    relations: ["gateways", "gateways.sensors"] //always eagerly load the gateways and sensors relation
+                }
+            ),
             `Network with networkCode '${networkCode}' not found`
         );
     }

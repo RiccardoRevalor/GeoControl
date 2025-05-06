@@ -1,12 +1,13 @@
-import { NetworkRepository } from "@repositories/NetworkRepository";
+import { NetworkRepository, GatewayRepository } from "@repositories/index";
 import {
     initializeTestDataSource,
     closeTestDataSource,
     TestDataSource
   } from "@test/setup/test-datasource";
-import { NetworkDAO } from "@dao/NetworkDAO";
+import { NetworkDAO, GatewayDAO } from "@dao/index";
 import { NotFoundError } from "@models/errors/NotFoundError";
 import { ConflictError } from "@models/errors/ConflictError";
+import { load } from "yamljs";
 
 
 beforeAll(async () => {
@@ -244,6 +245,53 @@ describe("NetworkRepository: SQLite in-memory", () => {
         await expect(repo.updateNetwork("networkCode1", networkUpdate)).rejects.toThrow(ConflictError);
     });
 
+    it("update network: update gateways networkCode on cascade", async () => {
+        //just for this test, we need to use the GatewayRepo
+        await TestDataSource.getRepository(GatewayDAO).clear();
+        const gatewayRepo = new GatewayRepository();
+
+        //create a network to update
+        const network = await repo.createNetwork("networkCode1", "Network Name", "Description 1");
+        expect(network).toBeDefined();
+        expect(network).toMatchObject({
+            networkCode: "networkCode1",
+            networkName: "Network Name",
+            networkDescription: "Description 1"
+        });
+
+        //associate a gateway to the network
+        const gateway = await gatewayRepo.createGateway("networkCode1", "gatewayMac1", "Gateway Name", "Description 1");
+        expect(gateway).toBeDefined();
+        expect(gateway).toMatchObject({
+            gatewayMac: "gatewayMac1",
+            gatewayName: "Gateway Name",
+            gatewayDescription: "Description 1"
+        });
+
+        //update the network with a new networkCode
+        const networkUpdate: Partial<NetworkDAO> = {
+            networkCode: "newNetworkCode"
+        };
+
+        await repo.updateNetwork("networkCode1", networkUpdate);
+
+        //now get the updated network from the database
+        let foundUpdatedNetwork = await repo.getNetworkByNetworkCode("newNetworkCode");
+        expect(foundUpdatedNetwork).toBeDefined();
+        expect(foundUpdatedNetwork.networkCode).toBe("newNetworkCode");
+
+
+        //now get the updated gateway from the database
+        //we have to check their networkCode is now listed as "newNetworkCode" and not "networkCode1"
+        let foundUpdatedGateway = await gatewayRepo.getGatewayByGatewayMac("gatewayMac1", true);
+        expect(foundUpdatedGateway).toBeDefined();
+        expect(foundUpdatedGateway.gatewayMac).toBe("gatewayMac1");
+        console.log("GW NET: ", foundUpdatedGateway);
+        expect(foundUpdatedGateway.network.networkCode).toBe("newNetworkCode"); //this field should be updated
+
+
+    });
+
     it("delete network", async () => {
         //create a network to delete
         const network = await repo.createNetwork("networkCode1", "Network Name", "Description 1");
@@ -264,6 +312,46 @@ describe("NetworkRepository: SQLite in-memory", () => {
     it("delete network: not found", async () => {
         //attempt to delete a network that does not exist
         await expect(repo.deleteNetwork("ghost")).rejects.toThrow(NotFoundError);
+    });
+
+    it("delete network: delete gateways on cascade", async () => {
+
+        //just for this test, we need to use the GatewayRepo
+        await TestDataSource.getRepository(GatewayDAO).clear();
+        const gatewayRepo = new GatewayRepository();
+
+        //create a network to delete
+        const network = await repo.createNetwork("networkCode1", "Network Name", "Description 1");
+        expect(network).toBeDefined();
+        expect(network).toMatchObject({
+            networkCode: "networkCode1",
+            networkName: "Network Name",
+            networkDescription: "Description 1"
+        });
+
+
+        //associate a gateway to the network
+        const gateway = await gatewayRepo.createGateway("networkCode1", "gatewayMac1", "Gateway Name", "Description 1");
+        expect(gateway).toBeDefined();
+        expect(gateway).toMatchObject({
+            gatewayMac: "gatewayMac1",
+            gatewayName: "Gateway Name",
+            gatewayDescription: "Description 1"
+        });
+
+        //delete the network from the database
+        await repo.deleteNetwork("networkCode1");
+
+
+        //now, since we enforced the delete on cascade, the gateway should be deleted as well
+        //attempt to retrieve the deleted gateway from the database
+        await expect(gatewayRepo.getGatewayByGatewayMac("gatewayMac1")).rejects.toThrow(NotFoundError);
+
+        //just to be sure, load all the gateways from the database and check that the list is empty
+        const gateways = await gatewayRepo.getAllGateways();
+        expect(gateways).toBeDefined();
+        expect(gateways.length).toBe(0);
+
     });
 
 
