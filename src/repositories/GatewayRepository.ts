@@ -28,6 +28,16 @@ export interface IGatewayRepository {
     getAllGateways(loadNetwork?: boolean): Promise<GatewayDAO[]>;
 
     /**
+     * Get all gateways from the database that belong to a specific network.
+     * Sensors are always eagerly loaded.
+     * @param {string} networkCode - The code of the network to which the gateways belong.
+     * @param {boolean} [loadNetwork=false] - Whether to load also the network relation (upper relation) or not. Default is false.
+     * @returns {GatewayDAO[]} - An array of GatewayDAO objects.
+     * @throws {NotFoundError} - If no network is found with the provided networkCode.
+     */
+    getAllGatewaysByNetworkCode(networkCode: string, loadNetwork?: boolean): Promise<GatewayDAO[]>; 
+
+    /**
      * Retrieve a specific gateway by its gatewayMac.
      * Sensors are always eagerly loaded.
      * @param {string} gatewayMac - The code of the gateway to retrieve.
@@ -109,6 +119,39 @@ export class GatewayRepository implements IGatewayRepository {
                 relations: loadNetwork ? ["network", "sensors"] : ["sensors"], //load the network relation (upper relation) only if requested
             }
         )
+    }
+
+    /**
+     * @inheritdoc
+     */
+    async getAllGatewaysByNetworkCode(networkCode: string, loadNetwork: boolean = false): Promise<GatewayDAO[]> {
+        //get all gateways that belong to the network with the given networkCode
+
+        //In case the db will return an empty array:
+        //we have 2 cases:
+        //1. Given network exists but there are no gateways in it (so the array is empty)
+        //2. Given network does not exist (so the array is empty)
+
+        //So it's better to make two calls to the db, one for first check if the network exists and then get the gateways
+        //this way we can separate errors and give more specific messages to the user
+
+        //check if the network with the given networkCode exists
+        throwIfNotFound(
+            await AppDataSource.getRepository(NetworkDAO).findOne(
+                { where: { networkCode } }
+            ),
+            `Network with networkCode '${networkCode}' not found, therefore the gateways cannot be retrieved.`
+        );
+
+        //if the network exists, get all the gateways that belong to it
+        return this.repo.find(
+            {
+                where: { network: { networkCode } }, //get all the gateways that belong to the network with the given networkCode
+                relations: loadNetwork ? ["network", "sensors"] : ["sensors"], //load the network relation (upper relation) only if requested
+            }
+        );
+
+    
     }
 
     /**
