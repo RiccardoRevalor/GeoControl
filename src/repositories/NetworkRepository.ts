@@ -75,6 +75,7 @@ export interface INetworkRepository {
      */
     deleteNetwork(networkCode: string): Promise<void>;
 
+
 }
 
 

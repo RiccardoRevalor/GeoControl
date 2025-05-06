@@ -283,7 +283,7 @@ describe("NetworkRepository: SQLite in-memory", () => {
 
         //now get the updated gateway from the database
         //we have to check their networkCode is now listed as "newNetworkCode" and not "networkCode1"
-        let foundUpdatedGateway = await gatewayRepo.getGatewayByGatewayMac("gatewayMac1", true);
+        let foundUpdatedGateway = await await gatewayRepo.getGatewayByNetworkCodeGatewayMac("newNetworkCode", "gatewayMac1", true);
         expect(foundUpdatedGateway).toBeDefined();
         expect(foundUpdatedGateway.gatewayMac).toBe("gatewayMac1");
         console.log("GW NET: ", foundUpdatedGateway);
@@ -345,7 +345,7 @@ describe("NetworkRepository: SQLite in-memory", () => {
 
         //now, since we enforced the delete on cascade, the gateway should be deleted as well
         //attempt to retrieve the deleted gateway from the database
-        await expect(gatewayRepo.getGatewayByGatewayMac("gatewayMac1")).rejects.toThrow(NotFoundError);
+        await expect(gatewayRepo.getGatewayByNetworkCodeGatewayMac("networkCode1", "gatewayMac1", true)).rejects.toThrow(NotFoundError);
 
         //just to be sure, load all the gateways from the database and check that the list is empty
         const gateways = await gatewayRepo.getAllGateways();

@@ -38,14 +38,15 @@ export interface IGatewayRepository {
     getAllGatewaysByNetworkCode(networkCode: string, loadNetwork?: boolean): Promise<GatewayDAO[]>; 
 
     /**
-     * Retrieve a specific gateway by its gatewayMac.
+     * Retrieve a specific gateway by its networkCode and gatewayMac.
      * Sensors are always eagerly loaded.
+     * @param {string} networkCode - The code of the network to which the gateway belongs.
      * @param {string} gatewayMac - The code of the gateway to retrieve.
      * @param {boolean} [loadNetwork=false] - Whether to load also the network relation (upper relation) or not. Default is false.
      * @returns {GatewayDAO} - The GatewayDAO object corresponding to the provided gatewayCode.
-     * @throws {NotFoundError} - If no gateway is found with the provided gatewayCode.
+     * @throws {NotFoundError} - If no either the network or the gateway is not found with the provided networkCode and gatewayMac.
      */
-    getGatewayByGatewayMac(gatewayMac: string, loadNetwork?: boolean): Promise<GatewayDAO>;
+    getGatewayByNetworkCodeGatewayMac(networkCode: string, gatewayMac: string, loadNetwork?: boolean): Promise<GatewayDAO>;
 
 
     /**
@@ -70,6 +71,7 @@ export interface IGatewayRepository {
      * Update an existing gateway in the database.
      * Keep in mind: if we update the gatewayMac, all the sensors linked to the gateway will have this field updated too.
      * This is thanks to the cascade option in the GatewayDAO entity.
+     * @param {string} networkCode - The code of the network to which the gateway belongs.
      * @param {string} oldGatewayMac - The old code of the gateway to update.
      * @param {Partial<GatewayDAO>} gatewayUpdate - A Partial<GatewayDAO> object containing the new values for updating the gateway. All the fields are optional, so you can update only the fields you want.
      * The Partial<GatewayDAO> will be built by the gateway controller from the GatewayUpdate DTO. Here we don't manage the DTO but only the Partial<GatewayDAO> object.
@@ -78,6 +80,7 @@ export interface IGatewayRepository {
      * @throws {NotFoundError} - If no gateway is found with the provided oldGatewayMac.
      */
     updateGateway(
+        networkCode: string,
         oldGatewayMac: string,
         gatewayUpdate: Partial<GatewayDAO>
     ): Promise<void>;
@@ -87,11 +90,12 @@ export interface IGatewayRepository {
      * Keep in mind: since sensors are linked to the gateway (gateway -> sensor), deleting a gateway will also delete all the sensors linked to it.
      * If we have measurements linked to the sensors, they will be deleted too.
      * This is thanks to the cascade option in the GatewayDAO entity.
+     * @param {string} networkCode - The code of the network to which the gateway belongs.
      * @param {string} gatewayMac - The code of the gateway to delete.
      * @returns {void} void
-     * @throws {NotFoundError} - If no gateway is found with the provided gatewayMac.
+     * @throws {NotFoundError} - If either no gateway is found with the provided gatewayMac, or the network with the given networkCode does not exist.
      */
-    deleteGateway(gatewayMac: string): Promise<void>;
+    deleteGateway(networkCode: string, gatewayMac: string): Promise<void>;
 
 }
 
@@ -144,6 +148,7 @@ export class GatewayRepository implements IGatewayRepository {
         );
 
         //if the network exists, get all the gateways that belong to it
+        //this can also be an empty array if the network exists but there are no gateways in it
         return this.repo.find(
             {
                 where: { network: { networkCode } }, //get all the gateways that belong to the network with the given networkCode
@@ -157,16 +162,25 @@ export class GatewayRepository implements IGatewayRepository {
     /**
      * @inheritdoc
      */
-    async getGatewayByGatewayMac(gatewayMac: string, loadNetwork: boolean = false): Promise<GatewayDAO> {
+    async getGatewayByNetworkCodeGatewayMac(
+        networkCode: string,
+        gatewayMac: string,
+        loadNetwork: boolean = false
+    ): Promise<GatewayDAO> {
+
+        //check both the network and the gateway exist and also the gateway actually belongs to the network
+        //it's like a JOIN in SQL and the WHERE clause compares the two foreign keys
         return throwIfNotFound(
-            await this.repo.findOne(
-                {
-                    where: { gatewayMac },
-                    relations: loadNetwork ? ["network", "sensors"] : ["sensors"], //load the network relation (upper relation) only if requested
-                }
-            ),
-            `Gateway with gatewayMac '${gatewayMac}' not found`
+            await this.repo.findOne({
+                where: {
+                    gatewayMac,
+                    network: { networkCode } 
+                },
+                relations: loadNetwork ? ["network", "sensors"] : ["sensors"] //load the network relation (upper relation) only if requested
+            }),
+            `Gateway with gatewayMac '${gatewayMac}' not found in network '${networkCode}'`
         );
+        
     }
 
     /**
@@ -212,13 +226,11 @@ export class GatewayRepository implements IGatewayRepository {
      * @inheritdoc
      */
     async updateGateway(
+        networkCode: string,
         oldGatewayMac: string,
         gatewayUpdate: Partial<GatewayDAO>
     ): Promise<void> {
-        
-        //the first check, if the gateway with the oldGatewayMac exists, is not needed since at the end the update method will give us the number of affected rows
-        //if the gateway is not found, the update method will return 0 affected rows
-        //this will trigger the NotFoundError at the end
+
 
         //check if the new gatewayMac is already in use by another gateway
         if (gatewayUpdate.gatewayMac) {
@@ -232,7 +244,15 @@ export class GatewayRepository implements IGatewayRepository {
         }
 
         //perform the update
-        const updateResult: UpdateResult = await this.repo.update(oldGatewayMac, gatewayUpdate);
+        //update the gateway only if it matches both the gatewayMac and the networkCode
+        //this does all the checks needed to check if the gateway exists and if it belongs to the network
+        const updateResult = await this.repo.update(
+            {
+                gatewayMac: oldGatewayMac,
+                network: { networkCode }
+            },
+            gatewayUpdate
+        );
 
         //check if the update was successful, if not, throw a NotFoundError
         if (updateResult.affected === 0) {
@@ -243,10 +263,14 @@ export class GatewayRepository implements IGatewayRepository {
     /**
      * @inheritdoc
      */
-    async deleteGateway(gatewayMac: string): Promise<void> {
+    async deleteGateway(networkCode: string, gatewayMac: string): Promise<void> {
 
-        //delete the gateway from the database
-        const deleteResult: DeleteResult = await this.repo.delete(gatewayMac);
+        //delete the gateway with the given gatewayMac that belongs to the network with the given networkCode
+        //so this makes all the checks needed to check if the gateway exists and if it belongs to the network
+        const deleteResult: DeleteResult = await this.repo.delete({
+            gatewayMac,
+            network: { networkCode }
+        });
 
         //check if the delete was successful, if not, throw a NotFoundError
         //if the delete method returns 0 affected rows, it means that the gateway was not found
