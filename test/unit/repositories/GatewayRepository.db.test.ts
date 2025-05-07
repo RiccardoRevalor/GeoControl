@@ -1,10 +1,10 @@
-import { NetworkRepository, GatewayRepository } from "@repositories/index";
+import { NetworkRepository, GatewayRepository, SensorRepository } from "@repositories/index";
 import {
     initializeTestDataSource,
     closeTestDataSource,
     TestDataSource
   } from "@test/setup/test-datasource";
-import { NetworkDAO, GatewayDAO } from "@dao/index";
+import { NetworkDAO, GatewayDAO, SensorDAO } from "@dao/index";
 import { NotFoundError } from "@models/errors/NotFoundError";
 import { ConflictError } from "@models/errors/ConflictError";
 import e from "express";
@@ -515,6 +515,90 @@ describe("GatewayRepository - SQLite in memory", () => {
 
     });
 
+    it("update gateway - update sensors gatewayMac on cascade", async () => {
+        //just for this, we need Sensor repo as well
+        await TestDataSource.getRepository(SensorDAO).clear();
+        const sensorRepo = new SensorRepository();
+
+        //crete a new gateway belonging to the network created in the beforeEach
+        let newGateway = await repo.createGateway(
+            alreadyCreatedNetwork.networkCode,
+            "gatewayMac",
+            "gatewayName",
+            "gatewayDescription"
+        );
+
+        expect(newGateway).toBeDefined();
+        expect(newGateway.gatewayMac).toBe("gatewayMac");
+
+        //now attach a new sensor to this gateway belonging to the network created in the beforeEach
+        const newSensor = await sensorRepo.createSensor(
+            alreadyCreatedNetwork.networkCode,
+            newGateway.gatewayMac,
+            "sensorMac",
+            "sensorName",
+            "sensorDescription",
+            "temperature",
+            "C"
+        );
+
+        expect(newSensor).toBeDefined();
+        expect(newSensor.sensorMac).toBe("sensorMac");
+        expect(newSensor.gateway).toBeDefined();
+        expect(newSensor.gateway.gatewayMac).toBe(newGateway.gatewayMac);
+
+
+        //now update the gateway with a new gatewayMac, it should update the sensor too since we have set the onUpdate to CASCADE in the relation between gateway and sensor
+        const gatewayUpdate: Partial<GatewayDAO> = {
+            gatewayMac: "newGatewayMac",
+        }
+
+        await repo.updateGateway(
+            alreadyCreatedNetwork.networkCode,
+            newGateway.gatewayMac,
+            gatewayUpdate
+        );
+
+        //now get the updated gateway by the new gatewayMac
+        const foundGateway = await repo.getGatewayByNetworkCodeGatewayMac(
+            alreadyCreatedNetwork.networkCode,
+            gatewayUpdate.gatewayMac,
+        );
+
+        //check if it still has the sensor
+        expect(foundGateway).toBeDefined();
+        expect(foundGateway.gatewayMac).toBe(gatewayUpdate.gatewayMac);
+        expect(foundGateway.sensors).toBeDefined();
+        expect(foundGateway.sensors.length).toBe(1); //we have created one sensor for the gateway
+        expect(foundGateway.sensors[0]).toBeDefined();
+        expect(foundGateway.sensors[0].sensorMac).toBe(newSensor.sensorMac); 
+
+        //now retrieve the sensor by its sensorMac and check if it has the new gatewayMac
+        const foundSensor = await sensorRepo.getSensorByNetworkCodeGatewayMacSensorMac(
+            alreadyCreatedNetwork.networkCode,
+            gatewayUpdate.gatewayMac,
+            newSensor.sensorMac,
+            true
+        );
+
+        expect(foundSensor).toBeDefined();
+        expect(foundSensor.sensorMac).toBe(newSensor.sensorMac);
+        //check if the sensor is linked to the gateway with the new gatewayMac
+        expect(foundSensor.gateway).toBeDefined();
+        expect(foundSensor.gateway.gatewayMac).toBe(gatewayUpdate.gatewayMac); 
+
+        //just to be sure, load the sensors 
+        const foundSensors = await sensorRepo.getAllSensors(true);
+        expect(foundSensors).toBeDefined();
+        expect(foundSensors.length).toBe(1); //we have created one sensor for the gateway
+
+        //check if the sensor is linked to the gateway with the new gatewayMac
+        expect(foundSensors[0]).toBeDefined();
+        expect(foundSensors[0].sensorMac).toBe(newSensor.sensorMac);
+        expect(foundSensors[0].gateway).toBeDefined();
+        expect(foundSensors[0].gateway.gatewayMac).toBe(gatewayUpdate.gatewayMac);
+    });
+
     it("delete gateway", async () => {
         //create a new gateway belonging to the network created in the beforeEach
         let newGateway = await repo.createGateway(
@@ -570,6 +654,56 @@ describe("GatewayRepository - SQLite in memory", () => {
         }).rejects.toThrow(NotFoundError);
     });
 
+    it("delete gateway - delete sensors on cascade", async () => {
+        //just for this, we need Sensor repo as well
+        await TestDataSource.getRepository(SensorDAO).clear();
+        const sensorRepo = new SensorRepository();
+
+        //create a new gateway belonging to the network created in the beforeEach
+        let newGateway = await repo.createGateway(
+            alreadyCreatedNetwork.networkCode,
+            "gatewayMac",
+            "gatewayName",
+            "gatewayDescription"
+        );
+
+        expect(newGateway).toBeDefined();
+        expect(newGateway.gatewayMac).toBe("gatewayMac");
+
+        //now attach a new sensor to this gateway belonging to the network created in the beforeEach
+        const newSensor = await sensorRepo.createSensor(
+            alreadyCreatedNetwork.networkCode,
+            newGateway.gatewayMac,
+            "sensorMac",
+            "sensorName",
+            "sensorDescription",
+            "temperature",
+            "C"
+        );
+
+        expect(newSensor).toBeDefined();
+        expect(newSensor.sensorMac).toBe("sensorMac");
+        expect(newSensor.gateway).toBeDefined();
+        expect(newSensor.gateway.gatewayMac).toBe(newGateway.gatewayMac);
+
+
+        //now delete the gateway, it should delete the sensor too since we have set the onDelete to CASCADE in the relation between gateway and sensor
+        await repo.deleteGateway(alreadyCreatedNetwork.networkCode, newGateway.gatewayMac);
+
+        //try to get the sensor by networkCode and sensorMac, it should throw a NotFoundError
+        await expect(async () => {
+            await sensorRepo.getSensorByNetworkCodeGatewayMacSensorMac(
+                alreadyCreatedNetwork.networkCode,
+                newGateway.gatewayMac,
+                newSensor.sensorMac
+            );
+        }).rejects.toThrow(NotFoundError);
+
+        //just to be sure, load all sensors, we should have an empty list
+        const foundSensors = await sensorRepo.getAllSensors(true);
+        expect(foundSensors).toBeDefined();
+        expect(foundSensors.length).toBe(0); //we have deleted the only sensor we had, so the array should be empty
+    });
    
 
 
