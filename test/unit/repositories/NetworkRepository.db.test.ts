@@ -276,19 +276,32 @@ describe("NetworkRepository: SQLite in-memory", () => {
         await repo.updateNetwork("networkCode1", networkUpdate);
 
         //now get the updated network from the database
-        let foundUpdatedNetwork = await repo.getNetworkByNetworkCode("newNetworkCode");
+        const foundUpdatedNetwork = await repo.getNetworkByNetworkCode("newNetworkCode");
         expect(foundUpdatedNetwork).toBeDefined();
         expect(foundUpdatedNetwork.networkCode).toBe("newNetworkCode");
 
 
         //now get the updated gateway from the database
         //we have to check their networkCode is now listed as "newNetworkCode" and not "networkCode1"
-        let foundUpdatedGateway = await await gatewayRepo.getGatewayByNetworkCodeGatewayMac("newNetworkCode", "gatewayMac1", true);
+        const foundUpdatedGateway = await gatewayRepo.getGatewayByNetworkCodeGatewayMac("newNetworkCode", "gatewayMac1", true);
         expect(foundUpdatedGateway).toBeDefined();
         expect(foundUpdatedGateway.gatewayMac).toBe("gatewayMac1");
         console.log("GW NET: ", foundUpdatedGateway);
         expect(foundUpdatedGateway.network.networkCode).toBe("newNetworkCode"); //this field should be updated
 
+        //attempt to get gateways using the old networkCode
+        //this should throw a NotFoundError since the networkCode has been updated
+        await expect(gatewayRepo.getGatewayByNetworkCodeGatewayMac("networkCode1", "gatewayMac1", true)).rejects.toThrow(NotFoundError);
+
+        //just to be sure, load all the gateways from the database and check that the list has just one element
+        //loadNetwork = true to check the new networkCode
+        const gateways = await gatewayRepo.getAllGateways(true);
+        expect(gateways).toBeDefined();
+        expect(gateways.length).toBe(1);
+        //check the networkCode of the gateway is now "newNetworkCode"
+        expect(gateways[0]).toBeDefined();
+        expect(gateways[0].gatewayMac).toBe("gatewayMac1");
+        expect(gateways[0].network.networkCode).toBe("newNetworkCode");
 
     });
 
