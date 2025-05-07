@@ -7,8 +7,6 @@ import {
 import { NetworkDAO, GatewayDAO, SensorDAO } from "@dao/index";
 import { NotFoundError } from "@models/errors/NotFoundError";
 import { ConflictError } from "@models/errors/ConflictError";
-import e from "express";
-import exp from "constants";
 
 const alreadyCreatedNetwork = {
     networkCode: "networkCode",
@@ -180,6 +178,10 @@ describe("GatewayRepository - SQLite in memory", () => {
         expect(foundGateways).toBeDefined();
         expect(foundGateways.length).toBe(2); //we have created two gateways for the same network
 
+        //sort the gateways by gatewayMac to check if they are the same as the ones created above
+        foundGateways.sort((a, b) => a.gatewayMac.localeCompare(b.gatewayMac));
+        //now foundGateway[0] should be the one with gatewayMac1 and foundGateway[1] should be the one with gatewayMac2
+
         //in this case both gateways belong to the same network, so they should be linked to it
         expect(foundGateways[0]).toBeDefined();
         expect(foundGateways[0].gatewayMac).toBe("gatewayMac1");
@@ -258,6 +260,10 @@ describe("GatewayRepository - SQLite in memory", () => {
 
         expect(foundGateways).toBeDefined();
         expect(foundGateways.length).toBe(2); //we have created two gateways, one for each network
+
+        //sort the gateways by gatewayMac to check if they are the same as the ones created above
+        foundGateways.sort((a, b) => a.gatewayMac.localeCompare(b.gatewayMac));
+        //now foundGateway[0] should be the one with gatewayMac1 and foundGateway[1] should be the one with gatewayMac2
 
         expect(foundGateways[0]).toBeDefined();
         expect(foundGateways[0].gatewayMac).toBe("gatewayMac1");

@@ -277,7 +277,18 @@ export class SensorRepository implements ISensorRepository {
             }
         }
 
-        //perform the update
+
+        //find network exist and the gateway exists and belongs to the network
+        throwIfNotFound(
+            await AppDataSource.getRepository(GatewayDAO).findOne({
+                where: {
+                    gatewayMac,
+                    network: { networkCode: networkCode } //enforce that this gateway is linked to the network
+                }
+            }),
+            'Entity not found'
+        );
+
         //update the sensor only it it matches the sensrMac, belongs to the gateway and its gateway is linked to the network
         const updateResult: UpdateResult = await this.repo.update(
             {
@@ -285,8 +296,7 @@ export class SensorRepository implements ISensorRepository {
                 sensorMac: oldSensorMac,   
                 //match gateway to which the sensor belongs
                 gateway: {
-                    gatewayMac,
-                    network: { networkCode } //enforce that this gateway is linked to the network
+                    gatewayMac: gatewayMac,
                 }
             },
             sensorUpdate        
@@ -299,6 +309,8 @@ export class SensorRepository implements ISensorRepository {
         if (updateResult.affected === 0) {
             throw new NotFoundError('Entity not found');
         }
+        
+       
     }
 
     /**
@@ -310,12 +322,22 @@ export class SensorRepository implements ISensorRepository {
         sensorMac: string
     ): Promise<void> {
 
+        //find network exist and the gateway exists and belongs to the network
+        throwIfNotFound(
+            await AppDataSource.getRepository(GatewayDAO).findOne({
+                where: {
+                    gatewayMac,
+                    network: { networkCode: networkCode } //enforce that this gateway is linked to the network
+                }
+            }),
+            'Entity not found'
+        );
+        
         //delete the sensor with the given sensorMac, that belongs to the gateway with the given gatewayMac and the network with the given networkCode
         const deleteResult: DeleteResult = await this.repo.delete({
             sensorMac: sensorMac,
             gateway: {
-                gatewayMac,
-                network: { networkCode } 
+                gatewayMac
             }
         });
 
