@@ -7,6 +7,7 @@
 import { AppDataSource } from "@database";
 import { Repository, EntityNotFoundError } from "typeorm";
 import { MeasurementDAO, SensorDAO} from "@dao/index"
+import { NotFoundError } from "@models/errors/NotFoundError";
 
 /**
  * rawSemsorStatsResult type:
@@ -160,17 +161,14 @@ export class MeasurementRepository implements IMeasurementRepository {
         const queryBuilder = this.MeasurementRepo.createQueryBuilder("measurement")
         
         queryBuilder
-            .select("measurement")
-
-            .innerJoin("measurement.sensor", "sensor")
-            .innerJoin("sensor.gateway", "gateway")
-            .innerJoin("gateway.network", "network")
-
-            .where("network.networkCode = :networkCode", { networkCode: networkCode })
+        .leftJoinAndSelect("measurement.sensor", "sensor")
+        .leftJoinAndSelect("sensor.gateway", "gateway")
+        .leftJoinAndSelect("gateway.network", "network")
+        .where("network.networkCode = :networkCode", { networkCode })
 
             // Check if sensorMacs is provided and not empty, in this case filter by sensorMacs to just get stats for those sensors
             if (sensorMacs && sensorMacs.length > 0) {
-                queryBuilder.andWhere("measurement.sensorMac IN (:...sensorMacs)", { sensorMacs: sensorMacs });
+                queryBuilder.andWhere("sensor.sensorMac IN (:...sensorMacs)", { sensorMacs: sensorMacs });
             }
 
             //check dates, if they are provided, filter by them to just get stats for createdAt in that range
@@ -269,30 +267,34 @@ export class MeasurementRepository implements IMeasurementRepository {
         value: number
     ): Promise<MeasurementDAO> {
 
-        const sensorFound = await this.sensorRepo.findOne({
-            where: { sensorMac: sensorMac },
-            relations: ["gateway", "gateway.network"] // Load relations needed for checks
+        let sensorFound = await AppDataSource.getRepository(SensorDAO).findOne({
+            where:
+            { sensorMac: sensorMac },
+            relations: ["gateway", "gateway.network"] 
         });
+        
+        
     
         //check if sensor exists and belongs to the correct gateway/network
         if (!sensorFound) {
             throw new EntityNotFoundError(SensorDAO, `Sensor with MAC address '${sensorMac}' not found`);
         }
         if (sensorFound.gateway.gatewayMac !== gatewayMac) {
-             throw new Error(`Gateway with MAC address '${gatewayMac}' not found for sensor '${sensorMac}'`);
+             throw new NotFoundError(`Gateway with MAC address '${gatewayMac}' not found for sensor '${sensorMac}'`);
         }
          if (sensorFound.gateway.network.networkCode !== networkCode) {
-            throw new Error(`Network with code '${networkCode}' not found for sensor '${sensorMac}'`);
+            throw new NotFoundError(`Network with code '${networkCode}' not found for sensor '${sensorMac}'`);
         }
 
 
 
+        const newMeasurement = new MeasurementDAO();
+        newMeasurement.createdAt = createdAt;
+        newMeasurement.value = value;
+        newMeasurement.sensor = sensorFound; // Set the sensor relation
+
         //Create the measurement in the database
-        return this.MeasurementRepo.save({
-           createdAt: createdAt,
-           value: value,
-           sensor: {sensorMac: sensorMac} 
-        });
+        return this.MeasurementRepo.save(newMeasurement);
     }
 
 
@@ -310,15 +312,12 @@ export class MeasurementRepository implements IMeasurementRepository {
         const queryBuilder = this.MeasurementRepo.createQueryBuilder("measurement")
         
         queryBuilder
-            .select("measurement")
-
-            .innerJoin("measurement.sensor", "sensor")
-            .innerJoin("sensor.gateway", "gateway")
-            .innerJoin("gateway.network", "network")
-
-            .where("network.networkCode = :networkCode", { networkCode: networkCode })
-            .andWhere("gateway.gatewayMac = :gatewayMac", { gatewayMac: gatewayMac })
-            .andWhere("measurement.sensorMac = :sensorMac", { sensorMac: sensorMac })
+        .leftJoinAndSelect("measurement.sensor", "sensor")
+        .leftJoinAndSelect("sensor.gateway", "gateway")
+        .leftJoinAndSelect("gateway.network", "network")
+        .where("network.networkCode = :networkCode", { networkCode })
+        .andWhere("gateway.gatewayMac = :gatewayMac", { gatewayMac })
+        .andWhere("sensor.sensorMac = :sensorMac", { sensorMac });
 
             //check dates, if they are provided, filter by them to just get stats for createdAt in that range
             if (startDate) {
