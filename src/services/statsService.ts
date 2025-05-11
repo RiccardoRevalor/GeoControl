@@ -6,7 +6,7 @@
  */
 
 import { MeasurementDAO } from "@dao/MeasurementDAO";
-import { Stats, Measurement, Measurements } from "@dto/index";
+import { Stats as StatsDTO, Measurement as MeasurementDTO, Measurements as MeasurementsDTO} from "@dto/index";
 
 
 function computeMean(numbers: number[]): number {
@@ -50,7 +50,7 @@ export function getStatsDTO(
     measurements: MeasurementDAO[],
     startDate?: Date,
     endDate?: Date
-): Stats {
+): StatsDTO {
 
     //if measurements is undefined or empty, return an empty Stats DTO
     if (!measurements || measurements.length === 0) {
@@ -73,7 +73,7 @@ export function getStatsDTO(
     const thresholds = computeThresholds(mean, variance);
 
     //create and populate the stats object
-    const resStats: Stats = {
+    const resStats: StatsDTO = {
         mean: mean,
         variance: variance,
         upperThreshold: thresholds.upperThreshold,
@@ -97,7 +97,7 @@ export function getMeasurementsDTO(
     startDate?: Date,
     endDate?: Date,
     onlyOutliers: boolean = false
-): Measurements {
+): MeasurementsDTO {
 
     //if measurements is undefined or empty, return an empty Measurements DTO
     if (!measurements || measurements.length === 0) {
@@ -114,7 +114,7 @@ export function getMeasurementsDTO(
     }
 
     //first, compute stats
-    let stats : Stats
+    let stats : StatsDTO
     if (startDate || endDate){
         if (startDate && endDate) {
             stats = getStatsDTO(measurements, startDate, endDate);
@@ -130,7 +130,7 @@ export function getMeasurementsDTO(
     const lowerThreshold = stats.lowerThreshold;
     const upperThreshold = stats.upperThreshold;
 
-    let resMeasurements: Measurement[] = []; //init the array of Measurement DTOs
+    let resMeasurements: MeasurementDTO[] = []; //init the array of Measurement DTOs
 
     for (const measurementDao of measurements) {
         const checkOutlier = measurementDao.value < lowerThreshold || measurementDao.value > upperThreshold;
@@ -140,7 +140,7 @@ export function getMeasurementsDTO(
             continue; 
         }
 
-        const labeledMeasurement: Measurement = {
+        const labeledMeasurement: MeasurementDTO = {
             createdAt: measurementDao.createdAt,
             value: measurementDao.value,
             isOutlier: checkOutlier,
@@ -152,7 +152,7 @@ export function getMeasurementsDTO(
 
 
     //return the Measurements DTO 
-    const res: Measurements = {
+    const res: MeasurementsDTO = {
         sensorMacAddress: sensorMac,
         stats: stats,
         measurements: resMeasurements
