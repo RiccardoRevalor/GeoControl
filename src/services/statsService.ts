@@ -1,7 +1,12 @@
+/**
+ * NetworkDAO.ts
+ * Creation Date: 2025-05-11
+ * Last Revision Date: 2025-05-11
+ * SWE Group 54
+ */
+
 import { MeasurementDAO } from "@dao/MeasurementDAO";
-import { Stats } from "@dto/Stats";
-import { Measurements } from "@dto/Measurements";
-import { Measurement } from "@dto/Measurement";
+import { Stats, Measurement, Measurements } from "@dto/index";
 
 
 function computeMean(numbers: number[]): number {
