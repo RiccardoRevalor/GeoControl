@@ -1,9 +1,9 @@
 import { Token as TokenDTO } from "@dto/Token";
-import { User as UserDTO, Sensor as SensorDTO } from "@dto/index";
+import { User as UserDTO, Sensor as SensorDTO, Gateway as GatewayDTO } from "@dto/index";
 import { UserDAO } from "@models/dao/UserDAO";
 import { ErrorDTO } from "@models/dto/ErrorDTO";
 import { UserType } from "@models/UserType";
-import { SensorDAO } from "@dao/index";
+import { SensorDAO, GatewayDAO } from "@dao/index";
 import { Sensor } from '../models/dto/Sensor';
 
 export function createErrorDTO(
@@ -90,6 +90,70 @@ export function mapSensorDTOToPartialDAO(sensorDTO: SensorDTO): Partial<SensorDA
     sensorDTO.variable,
     sensorDTO.unit
   );
+}
+
+export function createGatewayDTO(
+  gatewayMac: string,
+  gatewayName: string,
+  gatewayDescription: string,
+  sensors: SensorDTO[]
+): GatewayDTO {
+  return removeNullAttributes({
+    macAddress: gatewayMac,
+    name: gatewayName,
+    description: gatewayDescription,
+    sensors
+  }) as GatewayDTO;
+}
+
+export function createGatewayPartialDAO(
+  gatewayMac?: string,
+  gatewayName?: string,
+  gatewayDescription?: string,
+  sensors?: SensorDTO[]
+): Partial<GatewayDAO> {
+  return removeNullAttributes({
+    gatewayMac,
+    gatewayName,
+    gatewayDescription,
+    sensors
+  }) as Partial<GatewayDAO>;
+}
+
+export function mapGatewayDTOToPartialDAO(gatewayDTO: GatewayDTO): Partial<GatewayDAO> {
+  return createGatewayPartialDAO(
+    gatewayDTO.macAddress,
+    gatewayDTO.name,
+    gatewayDTO.description,
+    gatewayDTO.sensors
+  );
+
+}
+
+
+export function mapGatewayDAOToDTO(gatewayDAO: GatewayDAO): GatewayDTO {
+  
+  if (gatewayDAO.sensors && gatewayDAO.sensors.length > 0) {
+    //map first sensors DAOs to DTOs
+    const sensors = gatewayDAO.sensors.map((sensorDAO) =>
+      mapSensorDAOToDTO(sensorDAO)
+    );
+    return createGatewayDTO(
+      gatewayDAO.gatewayMac,
+      gatewayDAO.gatewayName,
+      gatewayDAO.gatewayDescription,
+      sensors
+    );
+  } else {
+    //gateway has no sensors attached to it
+    return createGatewayDTO(
+      gatewayDAO.gatewayMac,
+      gatewayDAO.gatewayName,
+      gatewayDAO.gatewayDescription,
+      null //no sensors, so leave it intentionally null
+    );
+  }
+  
 }
 
 function removeNullAttributes<T>(dto: T): Partial<T> {

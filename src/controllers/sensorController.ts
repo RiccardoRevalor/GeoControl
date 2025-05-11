@@ -1,3 +1,9 @@
+/**
+ * GatewayRepository.ts
+ * Creation Date: 2025-05-11
+ * Last Revision Date: 2025-05-11
+ * SWE Group 54
+ */
 import { Sensor as SensorDTO } from '@dto/Sensor';
 import { SensorDAO } from '@dao/SensorDAO';
 import { SensorRepository } from '@repositories/SensorRepository';
@@ -5,8 +11,8 @@ import { mapSensorDAOToDTO, mapSensorDTOToPartialDAO } from '@services/mapperSer
 
 /**
  * Retrieve all sensors by network code and gateway mac address
- * @param networkCode - The network code to filter sensors
- * @param gatewayMac - The gateway mac address to filter sensors
+ * @param {string} networkCode - The network code to filter sensors
+ * @param {string} gatewayMac - The gateway mac address to filter sensors
  * @returns {Promise<SensorDTO[]>} - An array of SensorDTO objects
  * @throws {NotFoundError} - If either the network or the gateway is not found.
  */
@@ -84,8 +90,7 @@ export async function createSensor(
         sensorDto.description,
         sensorDto.variable,
         sensorDto.unit
-    )
-
+    );
 }
 
 
@@ -115,22 +120,22 @@ async function updateSensor(
         gatewayMac,
         oldSensorMac,
         mapSensorDTOToPartialDAO(sensorUpdateDto)
-    )
+    );
 }
 
 
 /**
  * Delete a sensor by its mac address, network code and gateway mac address
- * @param sensorMac - The mac address of the sensor
  * @param networkCode - The network code to filter sensors
  * @param gatewayMac - The gateway mac address to filter sensors
+ * @param sensorMac - The mac address of the sensor
  * @returns {void} - void
  * @throws {NotFoundError} - If either the network, the gateway or the sensor is not found.
  */
 async function deleteSensor(
-    sensorMac: string,
     networkCode: string,
-    gatewayMac: string
+    gatewayMac: string,
+    sensorMac: string
 ): Promise<void> {
 
     const sensorRepo = new SensorRepository();
@@ -141,5 +146,5 @@ async function deleteSensor(
         networkCode,
         gatewayMac,
         sensorMac
-    )
+    );
 }
