@@ -1,0 +1,157 @@
+import { MeasurementDAO } from "@dao/MeasurementDAO";
+import { Stats } from "@dto/Stats";
+import { Measurements } from "@dto/Measurements";
+import { Measurement } from "@dto/Measurement";
+
+
+function computeMean(numbers: number[]): number {
+    if (numbers.length === 0) {
+        return 0;
+    }
+    //use stream to compute the sum of numbers
+    const sum = numbers.reduce((acc, num) => acc + num, 0);
+    //return the mean
+    return sum / numbers.length;
+}
+
+function computeVariance(numbers: number[], mean: number): number {
+    if (numbers.length < 2) {
+        return 0;
+    }
+    //use stream to compute the variance
+    //I personally think sample variance is more useful than population variance in our case
+    //V(X) = 1/(n-1) * sum_{i=1}^n (xi - mean)^2
+    const variance = numbers.reduce((acc, num) => acc + Math.pow(num - mean, 2), 0);
+    //return the variance
+    return variance / (numbers.length - 1);
+}
+
+function computeThresholds(mean: number, variance:number): { lowerThreshold: number, upperThreshold: number } {
+
+    //compute the upper and lower thresholds
+    //lowerThreshold = mean - 2 * stdDev
+    //upperThreshold = mean + 2 * stdDev
+
+    //1. comput std dev
+    const stdDev = Math.sqrt(variance);
+    //2. compute the thresholds
+    return {
+        lowerThreshold: mean - 2 * stdDev,
+        upperThreshold: mean + 2 * stdDev
+    }
+}
+
+export function getStatsDTO(
+    measurements: MeasurementDAO[],
+    startDate?: Date,
+    endDate?: Date
+): Stats {
+
+    //if measurements is undefined or empty, return an empty Stats DTO
+    if (!measurements || measurements.length === 0) {
+        return {
+            mean: 0,
+            variance: 0,
+            upperThreshold: Infinity,
+            lowerThreshold: -Infinity
+        }
+    }
+
+    //extract the values from the measurements
+    const measurementsValues: number[] = measurements.map((measurement) => measurement.value);
+
+    //1. compute the mean
+    const mean = computeMean(measurementsValues);
+    //2. compute the variance
+    const variance = computeVariance(measurementsValues, mean);
+    //3. compute the thresholds
+    const thresholds = computeThresholds(mean, variance);
+
+    //create and populate the stats object
+    const resStats: Stats = {
+        mean: mean,
+        variance: variance,
+        upperThreshold: thresholds.upperThreshold,
+        lowerThreshold: thresholds.lowerThreshold,
+    }
+
+    if (startDate) {
+        resStats.startDate = startDate;
+    }
+    if (endDate) {
+        resStats.endDate = endDate;
+    }
+    
+    return resStats;
+}
+
+
+export function getMeasurementsDTO(
+    measurements: MeasurementDAO[],
+    sensorMac: string,
+    startDate?: Date,
+    endDate?: Date,
+    onlyOutliers: boolean = false
+): Measurements {
+
+    //if measurements is undefined or empty, return an empty Measurements DTO
+    if (!measurements || measurements.length === 0) {
+        return {
+            sensorMacAddress: sensorMac,
+            stats: {
+                mean: 0,
+                variance: 0,
+                upperThreshold: Infinity,
+                lowerThreshold: -Infinity
+            },
+            measurements: []
+        }
+    }
+
+    //first, compute stats
+    let stats : Stats
+    if (startDate || endDate){
+        if (startDate && endDate) {
+            stats = getStatsDTO(measurements, startDate, endDate);
+        } else if (startDate) {
+            stats = getStatsDTO(measurements, startDate);
+        } else {
+            stats = getStatsDTO(measurements, undefined, endDate);
+        }
+    } else {
+        stats = getStatsDTO(measurements);
+    }
+
+    const lowerThreshold = stats.lowerThreshold;
+    const upperThreshold = stats.upperThreshold;
+
+    let resMeasurements: Measurement[] = []; //init the array of Measurement DTOs
+
+    for (const measurementDao of measurements) {
+        const checkOutlier = measurementDao.value < lowerThreshold || measurementDao.value > upperThreshold;
+
+        //if onlyOutliers is true, we want to skip the measurements that are not outliers
+        if (onlyOutliers && !checkOutlier) {
+            continue; 
+        }
+
+        const labeledMeasurement: Measurement = {
+            createdAt: measurementDao.createdAt,
+            value: measurementDao.value,
+            isOutlier: checkOutlier,
+        };
+
+        //add the labeled measurement to the result array
+        resMeasurements.push(labeledMeasurement);
+    }
+
+
+    //return the Measurements DTO 
+    const res: Measurements = {
+        sensorMacAddress: sensorMac,
+        stats: stats,
+        measurements: resMeasurements
+    }
+
+    return res;
+}
