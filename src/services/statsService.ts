@@ -46,6 +46,13 @@ function computeThresholds(mean: number, variance:number): { lowerThreshold: num
     }
 }
 
+/**
+ * Get the stats DTO: mean, variance, thresholds
+ * @param {MeasurementDAO[]} measurements - The array of MeasurementDAO objects
+ * @param {Date} startDate - The start date for filtering measurements. Optional
+ * @param {Date} endDate - The end date for filtering measurements. Optional
+ * @returns {StatsDTO} - The StatsDTO object containing mean, variance, and thresholds
+ */
 export function getStatsDTO(
     measurements: MeasurementDAO[],
     startDate?: Date,
@@ -90,13 +97,21 @@ export function getStatsDTO(
     return resStats;
 }
 
-
+/**
+ * Get the measurements DTO: stats + measurements
+ * @param {MeasurementDAO[]} measurements - The array of MeasurementDAO objects
+ * @param {string} sensorMac - The mac address of the sensor
+ * @param {boolean} onlyOutliers - If true, only outliers will be included in the result
+ * @param {Date} startDate - The start date for filtering measurements. Optional
+ * @param {Date} endDate - The end date for filtering measurements. Optional
+ * @returns {MeasurementsDTO} - The MeasurementsDTO object containing stats and measurements
+ */
 export function getMeasurementsDTO(
     measurements: MeasurementDAO[],
     sensorMac: string,
+    onlyOutliers: boolean = false,
     startDate?: Date,
     endDate?: Date,
-    onlyOutliers: boolean = false
 ): MeasurementsDTO {
 
     //if measurements is undefined or empty, return an empty Measurements DTO
