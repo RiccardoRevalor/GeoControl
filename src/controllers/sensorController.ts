@@ -104,7 +104,7 @@ export async function createSensor(
  * @throws {ConflictError} - If a sensor with the same new sensorMac already exists in the gateway.
  * @throws {NotFoundError} - If either the network, the gateway or the sensor is not found.
  */
-async function updateSensor(
+export async function updateSensor(
     sensorUpdateDto: SensorDTO,
     networkCode: string,
     gatewayMac: string,
@@ -132,7 +132,7 @@ async function updateSensor(
  * @returns {void} - void
  * @throws {NotFoundError} - If either the network, the gateway or the sensor is not found.
  */
-async function deleteSensor(
+export async function deleteSensor(
     networkCode: string,
     gatewayMac: string,
     sensorMac: string
