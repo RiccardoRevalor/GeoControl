@@ -16,7 +16,7 @@ import {
 const router = Router({ mergeParams: true });
 
 // Get all sensors (Any authenticated user)
-router.get(CONFIG.ROUTES.V1_GATEWAYS + "/:gatewayMac/sensors", authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]), async (req, res, next) => {
+router.get("", authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]), async (req, res, next) => {
     try {
       res.status(200).json(await getAllSensorsByNetworkCodeGatewayMac(req.params.networkCode, req.params.gatewayMac));
     } catch (error) {
@@ -25,7 +25,7 @@ router.get(CONFIG.ROUTES.V1_GATEWAYS + "/:gatewayMac/sensors", authenticateUser(
 });
 
 // Create a new sensor (Admin & Operator)
-router.post(CONFIG.ROUTES.V1_GATEWAYS + "/:gatewayMac/sensors", authenticateUser([UserType.Admin, UserType.Operator]), async (req, res, next) => {
+router.post("", authenticateUser([UserType.Admin, UserType.Operator]), async (req, res, next) => {
     try {
       await createSensor(SensorFromJSON(req.body), req.params.networkCode, req.params.gatewayMac);
       res.status(200).send();
@@ -35,7 +35,7 @@ router.post(CONFIG.ROUTES.V1_GATEWAYS + "/:gatewayMac/sensors", authenticateUser
 });
 
 // Get a specific sensor (Any authenticated user)
-router.get(CONFIG.ROUTES.V1_GATEWAYS + "/:gatewayMac/sensors/:sensorMac", authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]), async (req, res, next) => {
+router.get("/:sensorMac", authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]), async (req, res, next) => {
     try {
       res.status(200).json(await getSensorByNetworkCodeGatewayMacSensorMac(req.params.networkCode, req.params.gatewayMac, req.params.sensorMac));
     } catch (error) {
@@ -44,7 +44,7 @@ router.get(CONFIG.ROUTES.V1_GATEWAYS + "/:gatewayMac/sensors/:sensorMac", authen
 });
 
 // Update a sensor (Admin & Operator)
-router.patch(CONFIG.ROUTES.V1_GATEWAYS + "/:gatewayMac/sensors/:sensorMac", authenticateUser([UserType.Admin, UserType.Operator]), async (req, res, next) => {
+router.patch("/:sensorMac", authenticateUser([UserType.Admin, UserType.Operator]), async (req, res, next) => {
   try {
       await updateSensor(req.body, req.params.networkCode, req.params.gatewayMac, req.params.sensorMac);
       res.status(200).send();
@@ -54,7 +54,7 @@ router.patch(CONFIG.ROUTES.V1_GATEWAYS + "/:gatewayMac/sensors/:sensorMac", auth
 });
 
 // Delete a sensor (Admin & Operator)
-router.delete(CONFIG.ROUTES.V1_GATEWAYS + "/:gatewayMac/sensors/:sensorMac", authenticateUser([UserType.Admin, UserType.Operator]), async (req, res, next) => {
+router.delete("/:sensorMac", authenticateUser([UserType.Admin, UserType.Operator]), async (req, res, next) => {
  try {
       await deleteSensor(req.params.networkCode, req.params.gatewayMac, req.params.sensorMac);
       res.status(200).send();
