@@ -15,7 +15,7 @@ import {
 const router = Router({ mergeParams: true });
 
 // Get all gateways (Any authenticated user)
-router.get("/:networkCode/gateways", authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]), async (req, res, next) => {
+router.get("", authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]), async (req, res, next) => {
   try {
     //all the request params are already validated by the openAPI validator middleware
     res.status(200).json(await getAllGatewaysByNetworkCode(req.params.networkCode));
@@ -26,7 +26,7 @@ router.get("/:networkCode/gateways", authenticateUser([UserType.Admin, UserType.
 });
 
 // Create a new gateway (Admin & Operator)
-router.post("/:networkCode/gateways", authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]), async (req, res, next) => {
+router.post("", authenticateUser([UserType.Admin, UserType.Operator]), async (req, res, next) => {
   try {
     //extract the Gateway DTO from the request body
     await createGateway(GatewayFromJSON(req.body), req.params.networkCode);
@@ -38,7 +38,7 @@ router.post("/:networkCode/gateways", authenticateUser([UserType.Admin, UserType
 });
 
 // Get a specific gateway (Any authenticated user)
-router.get("/:networkCode/gateways/:gatewayMac", async (req, res, next) => {
+router.get("/:gatewayMac", authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]), async (req, res, next) => {
   try {
     res.status(200).json(await getGatewayByNetworkCodeGatewayMac(req.params.gatewayMac, req.params.networkCode));
   } catch (error) {
@@ -47,10 +47,10 @@ router.get("/:networkCode/gateways/:gatewayMac", async (req, res, next) => {
 });
 
 // Update a gateway (Admin & Operator)
-router.patch("/:networkCode/gateways/:gatewayMac", (req, res, next) => {
+router.patch("/:gatewayMac", authenticateUser([UserType.Admin, UserType.Operator]), async (req, res, next) => {
   try {
     //extract the Gateway DTO from the request body
-    updateGateway(GatewayFromJSON(req.body), req.params.networkCode, req.params.gatewayMac);
+    await updateGateway(GatewayFromJSON(req.body), req.params.networkCode, req.params.gatewayMac);
     //updateGateway return Promise<void>, so we can send a 200 response without a body
     res.status(204).send();
   } catch (error) {
@@ -59,9 +59,9 @@ router.patch("/:networkCode/gateways/:gatewayMac", (req, res, next) => {
 });
 
 // Delete a gateway (Admin & Operator)
-router.delete("/:networkCode/gateways/:gatewayMac", (req, res, next) => {
+router.delete("/:gatewayMac", authenticateUser([UserType.Admin, UserType.Operator]), async (req, res, next) => {
   try {
-    deleteGateway(req.params.networkCode, req.params.gatewayMac);
+    await deleteGateway(req.params.networkCode, req.params.gatewayMac);
     //deleteGateway return Promise<void>, so we can send a 200 response without a body
     res.status(204).send();
   } catch (error) {
