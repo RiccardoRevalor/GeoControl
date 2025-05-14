@@ -1,19 +1,16 @@
 import { CONFIG } from "@config";
 import { authenticateUser } from "@middlewares/authMiddleware";
-import AppError from "@models/errors/AppError";
 import { Router } from "express";
 import { UserType } from "@models/UserType";
 import { MeasurementFromJSON } from "@dto/Measurement";
 import { 
   getMeasurementsByNetwork,
   getStatsbyNetwork,
-  //getOutliersByNetwork, NOT IMPLEMENTED YET
   getMeasurementsBySensor,
   getStatsBySensor,
-  //getOutliersBySensor, NOT IMPLEMENTED YET
   storeMeasurement
 } from "@controllers/measurementController";
-import { get } from "http";
+
 
 const router = Router();
 
@@ -35,11 +32,10 @@ router.post(
 router.get(
   CONFIG.ROUTES.V1_SENSORS + "/:sensorMac/measurements", authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]), async (req, res, next) => {
     try {
-      const onlyOutliers = req.query.onlyOutliers === "true"; // convert string to boolean
       const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
       const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
   
-      res.status(200).json(await getMeasurementsBySensor(req.params.sensorMac, req.params.gatewayMac, req.params.networkCode, onlyOutliers, startDate, endDate));
+      res.status(200).json(await getMeasurementsBySensor(req.params.sensorMac, req.params.gatewayMac, req.params.networkCode, false, startDate, endDate));
   
     } catch (error) {
       next(error);
@@ -61,7 +57,15 @@ router.get(CONFIG.ROUTES.V1_SENSORS + "/:sensorMac/stats", authenticateUser([Use
 // Retrieve only outliers for a specific sensor
 router.get(
   CONFIG.ROUTES.V1_SENSORS + "/:sensorMac/outliers", authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]), async (req, res, next) => {
-    throw new AppError("Method not implemented", 500);
+    try {
+      const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
+      const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
+
+      res.status(200).json(await getMeasurementsBySensor(req.params.sensorMac, req.params.gatewayMac, req.params.networkCode, true, startDate, endDate));
+    
+    } catch (error){
+      next(error);
+    }
   }
 );
 
@@ -69,12 +73,40 @@ router.get(
 router.get(
   CONFIG.ROUTES.V1_NETWORKS + "/:networkCode/measurements", authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]), async (req, res, next) => {
     try {
-      const onlyOutliers = req.query.onlyOutliers === "true"; // convert string to boolean
-      const sensorMacs = req.query.sensorMacs ? (req.query.sensorMacs as string).split(",") : undefined; // convert comma-separated string to array
+      const sensorMacs = req.query.sensorMacs;
+      let processedSensorMacs: string[] | undefined = undefined;
+      //we may have a conflict:
+      //swagger says sensorMac must be an array of strings, so openAPI validator could return it
+      //ts just infers the string type
+      //for now treat both cases
+      //tests will tell which is correct
+      if (sensorMacs && Array.isArray(sensorMacs)) {
+          const macArray = sensorMacs
+            .map(mac => {
+                if (typeof mac === 'string') {
+                    return mac.trim();
+                }
+                return ''; 
+            })
+            .filter(mac => mac.length > 0); 
+
+          if (macArray.length > 0) {
+              processedSensorMacs = macArray;
+          }
+      } else if (sensorMacs && typeof sensorMacs === 'string') {
+          const macArray = sensorMacs
+              .split(',')
+              .map(mac => mac.trim())
+              .filter(mac => mac.length > 0);
+
+          if (macArray.length > 0) {
+              processedSensorMacs = macArray;
+          }
+      }
       const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
       const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
   
-      res.status(200).json(await getMeasurementsByNetwork(req.params.networkCode, onlyOutliers, sensorMacs, startDate, endDate));
+      res.status(200).json(await getMeasurementsByNetwork(req.params.networkCode, false, processedSensorMacs, startDate, endDate));
   
     } catch (error) {
       next(error);
@@ -87,11 +119,36 @@ router.get(
   CONFIG.ROUTES.V1_NETWORKS + "/:networkCode/stats", authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]), async (req, res, next) => {
     try {
       
-      const sensorMacs = req.query.sensorMacs ? (req.query.sensorMacs as string).split(",") : undefined; // convert comma-separated string to array
+      const sensorMacs = req.query.sensorMacs;
+      let processedSensorMacs: string[] | undefined = undefined;
+      
+      if (sensorMacs && Array.isArray(sensorMacs)) {
+          const macArray = sensorMacs
+            .map(mac => {
+                if (typeof mac === 'string') {
+                    return mac.trim();
+                }
+                return ''; 
+            })
+            .filter(mac => mac.length > 0); 
+
+          if (macArray.length > 0) {
+              processedSensorMacs = macArray;
+          }
+      } else if (sensorMacs && typeof sensorMacs === 'string') {
+          const macArray = sensorMacs
+              .split(',')
+              .map(mac => mac.trim())
+              .filter(mac => mac.length > 0);
+
+          if (macArray.length > 0) {
+              processedSensorMacs = macArray;
+          }
+      }
       const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
       const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
   
-      res.status(200).json(await getStatsbyNetwork(req.params.networkCode, sensorMacs, startDate, endDate));
+      res.status(200).json(await getStatsbyNetwork(req.params.networkCode, processedSensorMacs, startDate, endDate));
   
     } catch (error) {
       next(error);
@@ -102,7 +159,40 @@ router.get(
 // Retrieve only outliers for a set of sensors of a specific network
 router.get(
   CONFIG.ROUTES.V1_NETWORKS + "/:networkCode/outliers", authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]), async (req, res, next) => {
-    throw new AppError("Method not implemented", 500);
+    try {
+      const sensorMacs = req.query.sensorMacs;
+      let processedSensorMacs: string[] | undefined = undefined;
+
+      if (sensorMacs && Array.isArray(sensorMacs)) {
+          const macArray = sensorMacs
+            .map(mac => {
+                if (typeof mac === 'string') {
+                    return mac.trim();
+                }
+                return ''; 
+            })
+            .filter(mac => mac.length > 0); 
+
+          if (macArray.length > 0) {
+              processedSensorMacs = macArray;
+          }
+      } else if (sensorMacs && typeof sensorMacs === 'string') {
+          const macArray = sensorMacs
+              .split(',')
+              .map(mac => mac.trim())
+              .filter(mac => mac.length > 0);
+
+          if (macArray.length > 0) {
+              processedSensorMacs = macArray;
+          }
+      }
+      const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
+      const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
+  
+      res.status(200).json(await getMeasurementsByNetwork(req.params.networkCode, true, processedSensorMacs, startDate, endDate));
+    } catch (error){
+      next(error);
+    }
   }
 );
 
