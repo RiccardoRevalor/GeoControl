@@ -8,9 +8,7 @@ import { SensorDAO } from "@dao/SensorDAO";
 import { MeasurementDAO } from "@dao/MeasurementDAO";
 import { NotFoundError } from "@models/errors/NotFoundError";
 import { ConflictError } from "@models/errors/ConflictError";
-import { mock } from "node:test";
-import { UpdateResult, DeleteResult, Entity, EntityNotFoundError } from "typeorm";
-import e from "express";
+
 
 
 const mockFind = jest.fn();
@@ -93,14 +91,14 @@ describe("MeasurementRepository: mocked database", () => {
 
     });
 
-    it("create measurement: sensor not found - EntityNotFoundError thrown", async () => {
+    it("create measurement: sensor not found - NotFoundError thrown", async () => {
 
         //Simulate a sensor not present in the database
         mockFindOne.mockResolvedValue(undefined);
 
         //Now try to create a new measurement inserting a sensorMac not present in the database
-        //A EntityNotFoundError should be thrown
-        await expect(repo.createMeasurement("networkCode1", "11:11:11:11:11:11", "33:33:33:33:33:33", new Date("2025-05-01T10:00:00Z"), 25.5)).rejects.toThrow(EntityNotFoundError);
+        //A NotFoundError should be thrown
+        await expect(repo.createMeasurement("networkCode1", "11:11:11:11:11:11", "33:33:33:33:33:33", new Date("2025-05-01T10:00:00Z"), 25.5)).rejects.toThrow(NotFoundError);
 
 
         expect(mockFindOne).toHaveBeenCalledWith({
@@ -369,7 +367,7 @@ describe("MeasurementRepository: mocked database", () => {
         };
 
         // Expect the call to throw EntityNotFoundError
-        await expect(repo.getMeasurementsBySensor("networkCode1", "11:11:11:11:11:11", "33:33:33:33:33:33", startDate, endDate)).rejects.toThrow(EntityNotFoundError);
+        await expect(repo.getMeasurementsBySensor("networkCode1", "11:11:11:11:11:11", "33:33:33:33:33:33", startDate, endDate)).rejects.toThrow(NotFoundError);
 
         // Verify query builder behavior
         expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith("measurement.sensor", "sensor");
@@ -399,7 +397,7 @@ describe("MeasurementRepository: mocked database", () => {
             createQueryBuilder: jest.fn().mockReturnValue(mockQueryBuilder),
         };
     
-        await expect(repo.getMeasurementsBySensor("invalidNetworkCode", "invalidGatewayMac", "invalidSensorMac")).rejects.toThrow(EntityNotFoundError);
+        await expect(repo.getMeasurementsBySensor("invalidNetworkCode", "invalidGatewayMac", "invalidSensorMac")).rejects.toThrow(NotFoundError);
     
         expect(mockQueryBuilder.getMany).toHaveBeenCalled();
     });
@@ -419,7 +417,7 @@ describe("MeasurementRepository: mocked database", () => {
         const startDate = new Date("2025-05-10T00:00:00Z");
         const endDate = new Date("2025-05-01T00:00:00Z");
     
-        await expect(repo.getMeasurementsBySensor("networkCode1", "11:11:11:11:11:11", "33:33:33:33:33:33", startDate, endDate)).rejects.toThrow(EntityNotFoundError);
+        await expect(repo.getMeasurementsBySensor("networkCode1", "11:11:11:11:11:11", "33:33:33:33:33:33", startDate, endDate)).rejects.toThrow(NotFoundError);
     
         expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith("measurement.createdAt >= :startDate",{ startDate: startDate });
         expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith("measurement.createdAt <= :endDate",{ endDate: endDate });
@@ -574,7 +572,7 @@ describe("MeasurementRepository: mocked database", () => {
         const sensorMacs = ["33:33:33:33:33:33"];
         const networkCode = "networkCode1";
     
-        await expect(repo.getMeasurementsByNetworkAndSensors(networkCode, sensorMacs)).rejects.toThrow(EntityNotFoundError);
+        await expect(repo.getMeasurementsByNetworkAndSensors(networkCode, sensorMacs)).rejects.toThrow(NotFoundError);
     
         // Ensure proper query was built
         expect(mockQueryBuilder.where).toHaveBeenCalledWith("network.networkCode = :networkCode", { networkCode });
@@ -597,7 +595,7 @@ describe("MeasurementRepository: mocked database", () => {
     
         const networkCode = "networkCode1";
     
-        await expect(repo.getMeasurementsByNetworkAndSensors(networkCode)).rejects.toThrow(EntityNotFoundError);
+        await expect(repo.getMeasurementsByNetworkAndSensors(networkCode)).rejects.toThrow(NotFoundError);
     
         // Ensure proper query was built
         expect(mockQueryBuilder.where).toHaveBeenCalledWith("network.networkCode = :networkCode", { networkCode });

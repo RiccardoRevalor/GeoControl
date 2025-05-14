@@ -1,5 +1,4 @@
 import { GatewayRepository, MeasurementRepository, NetworkRepository, SensorRepository } from "@repositories/index";
-import { Repository, EntityNotFoundError } from "typeorm";
 import {
     initializeTestDataSource,
     closeTestDataSource,
@@ -127,7 +126,7 @@ describe.only("MeasurementRepository: SQLite in-memory", () => {
 
     it("create measurement: not found", async () => {
         // Test with a non-existent sensor
-        await expect(repo.createMeasurement(alreadyCreatedNetwork.networkCode, alreadyCreatedGateway.gatewayMac, "ghostSensor", new Date("2025-05-01T12:00:00Z"), 1)).rejects.toThrow(EntityNotFoundError);
+        await expect(repo.createMeasurement(alreadyCreatedNetwork.networkCode, alreadyCreatedGateway.gatewayMac, "ghostSensor", new Date("2025-05-01T12:00:00Z"), 1)).rejects.toThrow(NotFoundError);
     });
 
     it("create measurement: not found", async () => {
@@ -197,12 +196,12 @@ describe.only("MeasurementRepository: SQLite in-memory", () => {
                 new Date("2025-05-02T00:00:00Z"),
                 new Date("2025-05-03T00:00:00Z")
             )
-        ).rejects.toThrow(EntityNotFoundError);
+        ).rejects.toThrow(NotFoundError);
     });
 
     it("get measurements by network and sensors - not found", async () => {
         // Test with a non-existent network
-        await expect(repo.getMeasurementsByNetworkAndSensors("ghostNetwork", [alreadyCreatedSensor.sensorMac], undefined, undefined)).rejects.toThrow(EntityNotFoundError);
+        await expect(repo.getMeasurementsByNetworkAndSensors("ghostNetwork", [alreadyCreatedSensor.sensorMac], undefined, undefined)).rejects.toThrow(NotFoundError);
     });
 
     it("getMeasurementsByNetworkAndSensors: no sensorMacs parameter returns all sensors' measurements", async () => {
@@ -230,11 +229,11 @@ describe.only("MeasurementRepository: SQLite in-memory", () => {
 
     it("get measurements by sensor - not found", async () => {
         // Test with a non-existent sensor
-        await expect(repo.getMeasurementsBySensor(alreadyCreatedNetwork.networkCode, alreadyCreatedGateway.gatewayMac, "ghostSensor", undefined, undefined)).rejects.toThrow(EntityNotFoundError);
+        await expect(repo.getMeasurementsBySensor(alreadyCreatedNetwork.networkCode, alreadyCreatedGateway.gatewayMac, "ghostSensor", undefined, undefined)).rejects.toThrow(NotFoundError);
         // Test with a non-existent gateway
-        await expect(repo.getMeasurementsBySensor(alreadyCreatedNetwork.networkCode, "ghostGateway", alreadyCreatedSensor.sensorMac, undefined, undefined)).rejects.toThrow(EntityNotFoundError);
+        await expect(repo.getMeasurementsBySensor(alreadyCreatedNetwork.networkCode, "ghostGateway", alreadyCreatedSensor.sensorMac, undefined, undefined)).rejects.toThrow(NotFoundError);
         // Test with a non-existent network
-        await expect(repo.getMeasurementsBySensor("ghostNetwork", alreadyCreatedGateway.gatewayMac, alreadyCreatedSensor.sensorMac, undefined, undefined)).rejects.toThrow(EntityNotFoundError);
+        await expect(repo.getMeasurementsBySensor("ghostNetwork", alreadyCreatedGateway.gatewayMac, alreadyCreatedSensor.sensorMac, undefined, undefined)).rejects.toThrow(NotFoundError);
     }
     );
 
@@ -263,7 +262,7 @@ describe.only("MeasurementRepository: SQLite in-memory", () => {
             alreadyCreatedSensor.sensorMac,
             new Date("2030-01-01T00:00:00Z"),
             new Date("2030-01-02T00:00:00Z")
-        )).rejects.toThrow(EntityNotFoundError);
+        )).rejects.toThrow(NotFoundError);
     });
 
 });

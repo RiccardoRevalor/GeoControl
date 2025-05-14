@@ -183,9 +183,9 @@ export class MeasurementRepository implements IMeasurementRepository {
 
             if (!result || result.length === 0) {
                 if (sensorMacs && sensorMacs.length > 0) {
-                    throw new EntityNotFoundError(MeasurementDAO, `No measurements found for network code '${networkCode}' and sensor MACs '${sensorMacs.join(", ")}'`);
+                    throw new NotFoundError(`No measurements found for network code '${networkCode}' and sensor MACs '${sensorMacs.join(", ")}'`);
                 } else {
-                    throw new EntityNotFoundError(MeasurementDAO, `No measurements found for network code '${networkCode}'`);
+                    throw new NotFoundError(`No measurements found for network code '${networkCode}'`);
                 }
             }
             return result;
@@ -242,9 +242,9 @@ export class MeasurementRepository implements IMeasurementRepository {
 
             if (!result || result.length === 0) {
                 if (sensorMacs && sensorMacs.length > 0) {
-                    throw new EntityNotFoundError(MeasurementDAO, `No stats found for network code '${networkCode}' and sensor MACs '${sensorMacs.join(", ")}'`);
+                    throw new NotFoundError(`No stats found for network code '${networkCode}' and sensor MACs '${sensorMacs.join(", ")}'`);
                 } else {
-                    throw new EntityNotFoundError(MeasurementDAO, `No stats found for network code '${networkCode}'`);
+                    throw new NotFoundError(`No stats found for network code '${networkCode}'`);
                 }
             }
 
@@ -277,7 +277,7 @@ export class MeasurementRepository implements IMeasurementRepository {
     
         //check if sensor exists and belongs to the correct gateway/network
         if (!sensorFound) {
-            throw new EntityNotFoundError(SensorDAO, `Sensor with MAC address '${sensorMac}' not found`);
+            throw new NotFoundError(`Sensor with MAC address '${sensorMac}' not found`);
         }
         if (sensorFound.gateway.gatewayMac !== gatewayMac) {
              throw new NotFoundError(`Gateway with MAC address '${gatewayMac}' not found for sensor '${sensorMac}'`);
@@ -330,7 +330,7 @@ export class MeasurementRepository implements IMeasurementRepository {
             const result: MeasurementDAO[] = await queryBuilder.getMany();
 
             if (!result || result.length === 0) {
-                throw new EntityNotFoundError(MeasurementDAO, `No measurements found for network code '${networkCode}', gateway MAC '${gatewayMac}' sensor MAC '${sensorMac}'`);
+                throw new NotFoundError(`No measurements found for network code '${networkCode}', gateway MAC '${gatewayMac}' sensor MAC '${sensorMac}'`);
             }
 
             return result;
