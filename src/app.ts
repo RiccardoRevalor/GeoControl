@@ -12,7 +12,6 @@ import networkRouter from "@routes/networkRoutes";
 import cors from "cors";
 //set up the Open API validator
 import * as OpenApiValidator from 'express-openapi-validator';
-import path from 'path';
 
 export const app = express();
 
@@ -24,7 +23,7 @@ app.use(cors());
 //the error will be caught by the error handler middleware
 app.use(
   OpenApiValidator.middleware({
-    apiSpec: path.join(__dirname, CONFIG.SWAGGER_V1_FILE_PATH), //take the swagger 
+    apiSpec: CONFIG.SWAGGER_V1_FILE_PATH, //take the swagger 
     //as of now the policy is: validate all requests from the client, do not validate responses from the server
     validateRequests: true,
     validateResponses: false, 

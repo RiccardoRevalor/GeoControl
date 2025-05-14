@@ -1,6 +1,4 @@
-import AppError from "@models/errors/AppError";
 import { Router } from "express";
-import { CONFIG } from "@config";
 import { authenticateUser } from "@middlewares/authMiddleware";
 import { UserType } from "@models/UserType";
 import { SensorFromJSON } from "@dto/Sensor";
