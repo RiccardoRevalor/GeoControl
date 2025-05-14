@@ -39,7 +39,7 @@ app.use(
 app.use(CONFIG.ROUTES.V1_AUTH, authenticationRouter);
 app.use(CONFIG.ROUTES.V1_USERS, userRouter);
 app.use(CONFIG.ROUTES.V1_NETWORKS, networkRouter);
-app.use(CONFIG.ROUTES.V1_GATEWAYS, gatewayRouter);
+app.use(CONFIG.ROUTES.V1_NETWORKS + "/:prova", gatewayRouter); //first it was CONFIG.ROUTES.V1_GATEWAYS but apprently mergeParams doens't work at least for gateway routes....networkCode was not being passed to the router
 app.use(CONFIG.ROUTES.V1_SENSORS, sensorRouter);
 app.use(measurementRouter);
 

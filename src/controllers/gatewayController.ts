@@ -82,7 +82,7 @@ export async function createGateway(gatewayDto: GatewayDTO, networkCode: string)
  * @throws {ConflictError} - If a gateway with the same gatewayMac already exists.
  * @throws {NotFoundError} - If no gateway is found with the provided oldGatewayMac.
  */
-async function updateGateway(
+export async function updateGateway(
     gatewayUpdateDto: GatewayDTO,
     networkCode: string,
     oldGatewayMac: string
