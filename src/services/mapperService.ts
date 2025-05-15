@@ -183,6 +183,26 @@ export function createNetworkDTO(
   }) as Network;
 }
 
+export function createNetworkPartialDAO(
+  newNetworkCode?: string,
+  newNetworkName?: string,
+  newNetworkDescription?: string,
+): Partial<NetworkDAO> {
+  return removeNullAttributes({
+    newNetworkCode,
+    newNetworkName,
+    newNetworkDescription
+  }) as Partial<NetworkDAO>;
+}
+
+export function mapNetworkDTOToPartialDAO(networkDTO: Network): Partial<NetworkDAO> {
+  return createNetworkPartialDAO(
+    networkDTO.code,
+    networkDTO.name,
+    networkDTO.description
+  );
+}
+
 export function mapNetworkDAOToDTO(networkDAO: NetworkDAO): Network{
   return createNetworkDTO(
     networkDAO.networkCode,
@@ -205,4 +225,5 @@ export function mapNetworkDAOToDTO(networkDAO: NetworkDAO): Network{
       )
     )
   );
+
 }
