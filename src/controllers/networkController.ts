@@ -1,3 +1,10 @@
+/**
+ * networkController.ts
+ * Creation Date: 2025-05-13
+ * Last Revision Date: 2025-05-15
+ * SWE Group 54
+ */
+
 import { NetworkDAO } from "@models/dao";
 import { Network } from "@models/dto";
 import { NetworkRepository } from "@repositories/NetworkRepository";
