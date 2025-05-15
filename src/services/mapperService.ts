@@ -1,9 +1,9 @@
 import { Token as TokenDTO } from "@dto/Token";
-import { User as UserDTO, Sensor as SensorDTO, Gateway as GatewayDTO } from "@dto/index";
+import { User as UserDTO, Sensor as SensorDTO, Gateway as GatewayDTO, Network } from "@dto/index";
 import { UserDAO } from "@models/dao/UserDAO";
 import { ErrorDTO } from "@models/dto/ErrorDTO";
 import { UserType } from "@models/UserType";
-import { SensorDAO, GatewayDAO } from "@dao/index";
+import { SensorDAO, GatewayDAO, NetworkDAO } from "@dao/index";
 import { Sensor } from '../models/dto/Sensor';
 
 export function createErrorDTO(
@@ -165,4 +165,44 @@ function removeNullAttributes<T>(dto: T): Partial<T> {
         (!Array.isArray(value) || value.length > 0)
     )
   ) as Partial<T>;
+}
+
+
+
+export function createNetworkDTO(
+  code: string,
+  name: string,
+  description: string,
+  gateways: GatewayDTO[]
+): Network {
+  return removeNullAttributes({
+    code,
+    name,
+    description,
+    gateways
+  }) as Network;
+}
+
+export function mapNetworkDAOToDTO(networkDAO: NetworkDAO): Network{
+  return createNetworkDTO(
+    networkDAO.networkCode,
+    networkDAO.networkName,
+    networkDAO.networkDescription,
+    networkDAO.gateways.map((gatewayDAO) =>
+      createGatewayDTO(
+        gatewayDAO.gatewayMac,
+        gatewayDAO.gatewayName,
+        gatewayDAO.gatewayDescription,
+        gatewayDAO.sensors.map((sensorDAO) =>
+          createSensorDTO(
+            sensorDAO.sensorMac,
+            sensorDAO.sensorName,
+            sensorDAO.sensorDescription,
+            sensorDAO.sensorVariable,
+            sensorDAO.sensorUnit
+          )
+        )
+      )
+    )
+  );
 }
