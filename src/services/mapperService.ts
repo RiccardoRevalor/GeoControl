@@ -184,14 +184,14 @@ export function createNetworkDTO(
 }
 
 export function createNetworkPartialDAO(
-  newNetworkCode?: string,
-  newNetworkName?: string,
-  newNetworkDescription?: string,
+  networkCode?: string,
+  networkName?: string,
+  networkDescription?: string,
 ): Partial<NetworkDAO> {
   return removeNullAttributes({
-    newNetworkCode,
-    newNetworkName,
-    newNetworkDescription
+    networkCode: networkCode,
+    networkName: networkName,
+    networkDescription: networkDescription
   }) as Partial<NetworkDAO>;
 }
 
