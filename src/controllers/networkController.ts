@@ -25,7 +25,6 @@ export async function createNetwork(networkDto: Network): Promise<void> {
 //need to figure this out
 export async function updateNetwork(oldnetworkCode: string, networkUpdate: Network): Promise<void> {
     const networkRepo = new NetworkRepository();
-    const x = map
     await networkRepo.updateNetwork(oldnetworkCode, networkUpdate);
 }
 
