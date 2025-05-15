@@ -6,36 +6,70 @@
  */
 
 import { NetworkDAO } from "@models/dao";
-import { Network } from "@models/dto";
+import { Network as NetworkDTO } from "@models/dto";
 import { NetworkRepository } from "@repositories/NetworkRepository";
-import { mapNetworkDAOToDTO } from "@services/mapperService";
+import { mapNetworkDAOToDTO, mapNetworkDTOToPartialDAO } from "@services/mapperService";
 
-export async function getAllNetworks(): Promise<Network[]>{
+/**
+ * Get all networks
+ * @returns {Promise<NetworkDTO[]>} - An array of NetworkDTO objects
+ */
+export async function getAllNetworks(): Promise<NetworkDTO[]>{
     const networkRepo = new NetworkRepository();
     return (await networkRepo.getAllNetworks()).map((network: NetworkDAO) => {
         return mapNetworkDAOToDTO(network); 
     })
 }
 
-export async function getNetworkByNetworkCode(networkCode: string): Promise<Network> {
+/**
+ * Retrieve a network by its code
+ * @param {string} networkCode - The network code to filter networks
+ * @returns {Promise<NetworkDTO>} - The NetworkDTO object
+ * @throws {NotFoundError} - If no network is found with the provided networkCode.
+ */
+export async function getNetworkByNetworkCode(networkCode: string): Promise<NetworkDTO> {
     const networkRepo = new NetworkRepository();
 
     return mapNetworkDAOToDTO(await networkRepo.getNetworkByNetworkCode(networkCode));
 }
 
-export async function createNetwork(networkDto: Network): Promise<void> {
+/**
+ * Create a new network
+ * @param {NetworkDTO} networkDto - The NetworkDTO object to create
+ * @returns {Promise<void>} - A promise that resolves when the network is created
+ * @throws {ConflictError} if a network with the same code already exists.
+ */
+export async function createNetwork(networkDto: NetworkDTO): Promise<void> {
     const networkRepo = new NetworkRepository();
     await networkRepo.createNetwork(networkDto.code, networkDto.name, networkDto.description);
 }
 
-
-//need to figure this out
-export async function updateNetwork(oldnetworkCode: string, networkUpdate: Network): Promise<void> {
+/**
+ * Update a network
+ * @param {string} oldnetworkCode - The old network code to filter networks
+ * @param {NetworkDTO} networkUpdate - The NetworkDTO object to update
+ * @returns {Promise<void>} - A promise that resolves when the network is updated
+ * @throws {NotFoundError} - If no network is found with the provided networkCode.
+ * @throws {ConflictError} - If a network with the same code already exists.
+ */
+export async function updateNetwork(oldnetworkCode: string, networkUpdate: NetworkDTO): Promise<void> {
     const networkRepo = new NetworkRepository();
-    await networkRepo.updateNetwork(oldnetworkCode, networkUpdate);
+
+    //since the user could insert nested entities in the request, take just the network
+    const filteredNetwork: NetworkDTO = {
+        code: networkUpdate.code,
+        name: networkUpdate.name,
+        description: networkUpdate.description
+    };
+    await networkRepo.updateNetwork(oldnetworkCode, mapNetworkDTOToPartialDAO(filteredNetwork));
 }
 
-
+/**
+ * Delete a network
+ * @param {string} networkCode - The network code to filter networks
+ * @returns {Promise<void>} - A promise that resolves when the network is deleted
+ * @throws {NotFoundError} - If no network is found with the provided networkCode.
+ */
 export async function deleteNetwork(networkCode: string): Promise<void> {
     const networkRepo = new NetworkRepository();
     await networkRepo.deleteNetwork(networkCode);
