@@ -4,6 +4,7 @@ import {
 } from "@test/setup/test-datasource";
 import { UserRepository, NetworkRepository } from "@repositories/index";
 import { UserType } from "@models/UserType";
+import { NetworkDAO } from '../../src/models/dao/NetworkDAO';
 
 export const TEST_USERS = {
   admin: { username: "admin", password: "adminpass", type: UserType.Admin },
@@ -49,7 +50,7 @@ export async function beforeAllE2e() {
     TEST_USERS.viewer.type
   );
   const networkRepo = new NetworkRepository();
-  await networkRepo.createNetwork(
+  const net1: NetworkDAO = await networkRepo.createNetwork(
     TEST_NETWORKS.network1.networkCode,
     TEST_NETWORKS.network1.networkName,
     TEST_NETWORKS.network1.networkDescription
