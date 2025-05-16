@@ -1,11 +1,15 @@
+/**
+ * networkController.integration.test.ts
+ * Creation date: 2025-05-16
+ * Last revision date: 2025-05-16
+ * SWE Group 54
+ */
+
 import * as networkController from "@controllers/networkController";
 import { NetworkDAO } from "@dao/NetworkDAO";
 import { Network as NetworkDTO, Gateway as GatewayDTO } from "@dto/index";
 import { GatewayDAO } from "@models/dao";
 import { NetworkRepository } from "@repositories/NetworkRepository";
-import * as networkMapper from "@services/mapperService";
-import { create } from "domain";
-import { createNetwork } from '@controllers/networkController';
 
 //mock the NetworkRepository
 jest.mock("@repositories/NetworkRepository");
