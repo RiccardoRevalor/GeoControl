@@ -8,7 +8,7 @@
 import request from "supertest";
 import { app } from "@app"; //this is the REAL express server
 import { generateToken } from "@services/authService";
-import { beforeAllE2e, afterAllE2e, TEST_USERS } from "@test/e2e/lifecycle";
+import { beforeAllE2e, afterAllE2e, TEST_USERS, TEST_NETWORKS } from "@test/e2e/lifecycle";
 import { CONFIG } from "@config";
 
 
@@ -286,19 +286,20 @@ describe(`GET  (e2e)`, () => {
         //res body should be a JSON constructed from the NetworkDTO
         //check on all fields + overall structure (i.e. no other fields, just the ones in the DTO)
         expect(resGet.body).toBeDefined();
-        expect(resGet.body.length).toBe(2); //THIS WILL NEED TO BE CHANGED WHEN DOING BASE E2E TEST WITH PRELOADED ENTITIIES IN THE CONFIG
-        expect(resGet.body[0].code).toBeDefined();
-        expect(resGet.body[0].code).toBe("testNetworkCode2_fulle2e");
-        expect(resGet.body[0].name).toBeDefined();
-        expect(resGet.body[0].name).toBe("Test Network2_fulle2e");
-        expect(resGet.body[0].description).toBeDefined();
-        expect(resGet.body[0].description).toBe("Test Description2_fulle2e");
-        expect(resGet.body[1].code).toBeDefined();
-        expect(resGet.body[1].code).toBe("testNetworkCode3_fulle2e");
-        expect(resGet.body[1].name).toBeDefined();
-        expect(resGet.body[1].name).toBe("Test Network3_fulle2e");
-        expect(resGet.body[1].description).toBeDefined();
-        expect(resGet.body[1].description).toBe("Test Description3_fulle2e");
+        expect(resGet.body.length).toBe(TEST_NETWORKS.length + 2); //THIS WILL NEED TO BE CHANGED WHEN DOING BASE E2E TEST WITH PRELOADED ENTITIIES IN THE CONFIG
+        expect(resGet.body[TEST_NETWORKS.length].code).toBeDefined();
+        expect(resGet.body[TEST_NETWORKS.length].code).toBe("testNetworkCode2_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length].name).toBeDefined();
+        expect(resGet.body[TEST_NETWORKS.length].name).toBe("Test Network2_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length].description).toBeDefined();
+        expect(resGet.body[TEST_NETWORKS.length].description).toBe("Test Description2_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length + 1].code).toBeDefined();
+        expect(resGet.body[TEST_NETWORKS.length + 1].code).toBe("testNetworkCode3_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length + 1].name).toBeDefined();
+        expect(resGet.body[TEST_NETWORKS.length + 1].name).toBe("Test Network3_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length + 1].description).toBeDefined();
+        expect(resGet.body[TEST_NETWORKS.length + 1].description).toBe("Test Description3_fulle2e");
+
     });
 
     it("get all networks (Operator)", async () => {
@@ -316,19 +317,20 @@ describe(`GET  (e2e)`, () => {
         //res body should be a JSON constructed from the NetworkDTO
         //check on all fields + overall structure (i.e. no other fields, just the ones in the DTO)
         expect(resGet.body).toBeDefined();
-        expect(resGet.body.length).toBe(2);
-        expect(resGet.body[0].code).toBeDefined();
-        expect(resGet.body[0].code).toBe("testNetworkCode2_fulle2e");
-        expect(resGet.body[0].name).toBeDefined();
-        expect(resGet.body[0].name).toBe("Test Network2_fulle2e");
-        expect(resGet.body[0].description).toBeDefined();
-        expect(resGet.body[0].description).toBe("Test Description2_fulle2e");
-        expect(resGet.body[1].code).toBeDefined();
-        expect(resGet.body[1].code).toBe("testNetworkCode3_fulle2e");
-        expect(resGet.body[1].name).toBeDefined();
-        expect(resGet.body[1].name).toBe("Test Network3_fulle2e");
-        expect(resGet.body[1].description).toBeDefined();
-        expect(resGet.body[1].description).toBe("Test Description3_fulle2e");
+        expect(resGet.body.length).toBe(TEST_NETWORKS.length + 2);
+        expect(resGet.body[TEST_NETWORKS.length].code).toBeDefined();
+        expect(resGet.body[TEST_NETWORKS.length].code).toBe("testNetworkCode2_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length].name).toBeDefined();
+        expect(resGet.body[TEST_NETWORKS.length].name).toBe("Test Network2_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length].description).toBeDefined();
+        expect(resGet.body[TEST_NETWORKS.length].description).toBe("Test Description2_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length + 1].code).toBeDefined();
+        expect(resGet.body[TEST_NETWORKS.length + 1].code).toBe("testNetworkCode3_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length + 1].name).toBeDefined();
+        expect(resGet.body[TEST_NETWORKS.length + 1].name).toBe("Test Network3_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length + 1].description).toBeDefined();
+        expect(resGet.body[TEST_NETWORKS.length + 1].description).toBe("Test Description3_fulle2e");
+
     });
 
 
@@ -347,19 +349,19 @@ describe(`GET  (e2e)`, () => {
         //res body should be a JSON constructed from the NetworkDTO
         //check on all fields + overall structure (i.e. no other fields, just the ones in the DTO)
         expect(resGet.body).toBeDefined();
-        expect(resGet.body.length).toBe(2);
-        expect(resGet.body[0].code).toBeDefined();
-        expect(resGet.body[0].code).toBe("testNetworkCode2_fulle2e");
-        expect(resGet.body[0].name).toBeDefined();
-        expect(resGet.body[0].name).toBe("Test Network2_fulle2e");
-        expect(resGet.body[0].description).toBeDefined();
-        expect(resGet.body[0].description).toBe("Test Description2_fulle2e");
-        expect(resGet.body[1].code).toBeDefined();
-        expect(resGet.body[1].code).toBe("testNetworkCode3_fulle2e");
-        expect(resGet.body[1].name).toBeDefined();
-        expect(resGet.body[1].name).toBe("Test Network3_fulle2e");
-        expect(resGet.body[1].description).toBeDefined();
-        expect(resGet.body[1].description).toBe("Test Description3_fulle2e");
+        expect(resGet.body.length).toBe(TEST_NETWORKS.length + 2);
+        expect(resGet.body[TEST_NETWORKS.length].code).toBeDefined();
+        expect(resGet.body[TEST_NETWORKS.length].code).toBe("testNetworkCode2_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length].name).toBeDefined();
+        expect(resGet.body[TEST_NETWORKS.length].name).toBe("Test Network2_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length].description).toBeDefined();
+        expect(resGet.body[TEST_NETWORKS.length].description).toBe("Test Description2_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length+1].code).toBeDefined();
+        expect(resGet.body[TEST_NETWORKS.length+1].code).toBe("testNetworkCode3_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length+1].name).toBeDefined();
+        expect(resGet.body[TEST_NETWORKS.length+1].name).toBe("Test Network3_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length+1].description).toBeDefined();
+        expect(resGet.body[TEST_NETWORKS.length+1].description).toBe("Test Description3_fulle2e");
     });
 
 });
