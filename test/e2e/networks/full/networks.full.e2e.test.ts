@@ -94,12 +94,82 @@ describe(`POST - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
             .set("Authorization", `Bearer ${tokenViewer}`)
             .send(testReqBody);
 
-        //res should return status 403 and no body
+        //res should return status 403
         expect(res.status).toBe(403);
         expect(res.body).toBeDefined();
         expect(res.body.message).toMatch(/Forbidden: Insufficient rights/);
         expect(res.body.name).toBe("InsufficientRightsError");
         expect(res.body.code).toBe(403);
+
+    });
+
+    it("create a network - 400 Bad Request (Admin)", async () => {
+
+        const testReqBody = {
+            code: 11, //invalid type
+            name: "Test Network_fulle2e_test400",
+            description: "Test Description_fulle2e"
+        };
+
+        const res = await request(app)
+            .post(CONFIG.ROUTES.V1_NETWORKS)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(testReqBody);
+
+        //res should return status 400
+        expect(res.status).toBe(400);
+
+
+        const testReqBody2 = {
+            code: "testNetworkCode_fulle2e_test400",
+            name: "Test Network_fulle2e",
+            description: [1, 2, 3] //invalid type
+        };
+
+        const res2 = await request(app)
+            .post(CONFIG.ROUTES.V1_NETWORKS)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(testReqBody2);
+
+        //res should return status 400
+        expect(res2.status).toBe(400);
+
+
+    });
+
+    it("create a network - 401 Unauthorized (Admin)", async () => {
+        const testReqBody = {
+            code: "testNetworkCode_fulle2e_test401",
+            name: "Test Network_fulle2e",
+            description: "Test Description_fulle2e"
+        };
+
+        const res = await request(app)
+            .post(CONFIG.ROUTES.V1_NETWORKS)
+            .set("Authorization", `Bearer ${tokenAdmin}invalid_or_expired`)
+            .send(testReqBody);
+
+        //res should return status 401
+        expect(res.status).toBe(401);
+        expect(res.body.message).toMatch(/Unauthorized/);
+
+    });
+
+    it("creaate a network - 409 Conflict (Admin)", async () => {
+        const testReqBody = {
+            code: "NET01", //this code already exists in the DB
+            name: "Test Network_fulle2e",
+            description: "Test Description_fulle2e"
+        };
+
+        const res = await request(app)
+            .post(CONFIG.ROUTES.V1_NETWORKS)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(testReqBody);
+
+        //res should return status 409
+        expect(res.status).toBe(409);
+        expect(res.body.message).toMatch(/Entity with code .* already exists/);
 
     });
 
@@ -219,6 +289,42 @@ describe(`GET - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
         expect(resGet.body.name).toBe(testReqBody.name);
         expect(resGet.body.description).toBeDefined();
         expect(resGet.body.description).toBe(testReqBody.description);
+    });
+
+    it("get network - 401 Unauthorized (Admin)", async () => {
+        const testReqBody = {
+            code: "testNetworkCode2_fulle2e",
+            name: "Test Network2_fulle2e",
+            description: "Test Description2_fulle2e"
+        };
+
+        //now try to get the network
+        const resGet = await request(app)
+            .get(`${CONFIG.ROUTES.V1_NETWORKS}/${testReqBody.code}`)
+            .set("Authorization", `Bearer ${tokenAdmin}invalid_or_expired`);
+
+        //res should return status 401
+        expect(resGet.status).toBe(401);
+        expect(resGet.body.message).toMatch(/Unauthorized/);
+    });
+
+
+    it("get network - 404 Not Found (Admin)", async () => {
+
+        const testReqBody = {
+            code: "testNetworkCode2_fulle2e_notFound",
+            name: "Test Network2_fulle2e",
+            description: "Test Description2_fulle2e"
+        };
+
+        //now try to get the network
+        const resGet = await request(app)
+            .get(`${CONFIG.ROUTES.V1_NETWORKS}/${testReqBody.code}`)
+            .set("Authorization", `Bearer ${tokenAdmin}`);
+
+        //res should return status 404
+        expect(resGet.status).toBe(404);
+        expect(resGet.body.message).toMatch(/Entity not found/);
     });
 
 });
@@ -362,6 +468,22 @@ describe(`GET  (e2e)`, () => {
         expect(resGet.body[TEST_NETWORKS.length+1].name).toBe("Test Network3_fulle2e");
         expect(resGet.body[TEST_NETWORKS.length+1].description).toBeDefined();
         expect(resGet.body[TEST_NETWORKS.length+1].description).toBe("Test Description3_fulle2e");
+    });
+
+    it("get all networks - 401 Unauthorized (Admin)", async () => {
+        //url is /api/v1/networks
+        //request params are empty
+        //request body is empty
+        //since admin can get all networks, the request should be successful
+
+        const resGet = await request(app)
+            .get(CONFIG.ROUTES.V1_NETWORKS)
+            .set("Authorization", `Bearer ${tokenAdmin}invalid_or_expired`);
+
+        //res should return status 401
+        expect(resGet.status).toBe(401);
+        expect(resGet.body.message).toMatch(/Unauthorized/);
+
     });
 
 });
@@ -550,6 +672,111 @@ describe(`PATCH - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
         expect(resGetOld.status).toBe(404);
         expect(resGetOld.body).toBeDefined();
     });
+
+    it("update a network - 400 Bad Request (Admin)", async () => {
+        //url is /api/v1/networks/testNetworkCode2_fulle2e
+        //request params are empty
+        //request body is {code: 11} //invalid type
+        //since admin can update a network, the request should fail with 400
+
+        const testReqBody = {
+            code: 11, //invalid type
+            name: "Test Network2 Updated_fulle2e",
+            description: "Test Description2 Updated_fulle2e"
+        };
+
+        const res = await request(app)
+            .patch(`${CONFIG.ROUTES.V1_NETWORKS}/testNetworkCode2_fulle2e`)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(testReqBody);
+
+        //res should return status 400
+        expect(res.status).toBe(400);
+        expect(res.body).toBeDefined();
+
+
+        const testReqBody2 = {
+            code: "testNetworkCode2 Updated_fulle2e",
+            name: "Test Network2 Updated_fulle2e",
+            description: [1, 2, 3] //invalid type
+        };
+
+        const res2 = await request(app)
+            .patch(`${CONFIG.ROUTES.V1_NETWORKS}/testNetworkCode2_fulle2e`)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(testReqBody2);
+        //res should return status 400
+        expect(res2.status).toBe(400);
+        expect(res2.body).toBeDefined();
+    });
+
+
+    it("update a network - 401 Unauthorized (Admin)", async () => {
+        //url is /api/v1/networks/testNetworkCode2_fulle2e
+        //request params are empty
+        //request body is {code: "testNetworkCode2 Updated"}
+        //since admin can update a network, the request should be successful
+
+        const testReqBody = {
+            code: "testNetworkCode2 Updated_fulle2e",
+            name: "Test Network2_fulle2e",
+            description: "Test Description2_fulle2e"
+        };
+
+        const res = await request(app)
+            .patch(`${CONFIG.ROUTES.V1_NETWORKS}/testNetworkCode2_fulle2e`)
+            .set("Authorization", `Bearer ${tokenAdmin}invalid_or_expired`)
+            .send(testReqBody);
+
+        //res should return status 401
+        expect(res.status).toBe(401);
+        expect(res.body.message).toMatch(/Unauthorized/);
+
+    });
+
+    it("update a network - 404 Not Found (Admin)", async () => {
+        //url is /api/v1/networks/testNetworkCode2_fulle2e
+        //request params are empty
+        //request body is {code: "testNetworkCode2 Updated"}
+        //since admin can update a network, the request should be successful
+
+        const testReqBody = {
+            description: "Test Description2 Updated_fulle2e"
+        };
+
+        const res = await request(app)
+            .patch(`${CONFIG.ROUTES.V1_NETWORKS}/testNetworkCode2_fulle2e_notFound`)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(testReqBody);
+
+        //res should return status 404
+        expect(res.status).toBe(404);
+        expect(res.body.message).toMatch(/Entity not found/);
+
+    });
+
+    it("update a network - 409 Conflict (Admin)", async () => {
+        //url is /api/v1/networks/testNetworkCode2_fulle2e
+        //request params are empty
+        //request body is {code: "NET01"} //this code already exists in the DB
+        //since admin can update a network, the request should fail with 409
+
+        const testReqBody = {
+            code: "NET01", //this code already exists in the DB
+            name: "Test Network2 Updated_fulle2e",
+            description: "Test Description2 Updated_fulle2e"
+        };
+
+        const res = await request(app)
+            .patch(`${CONFIG.ROUTES.V1_NETWORKS}/testNetworkCode2_fulle2e`)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(testReqBody);
+
+        //res should return status 409
+        expect(res.status).toBe(409);
+        expect(res.body.message).toMatch(/Entity with code .* already exists/);
+
+    });
         
 });
 
@@ -606,6 +833,14 @@ describe(`DELETE - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
         //res should return status 404 and no body
         expect(resGet.status).toBe(404);
         expect(resGet.body).toBeDefined();
+
+        //now try to get the network, use the same code as above
+        const resGetOld = await request(app)
+            .get(`${CONFIG.ROUTES.V1_NETWORKS}/testNetworkCode2_fulle2e`)
+            .set("Authorization", `Bearer ${tokenAdmin}`);
+        //res should return status 404
+        expect(resGetOld.status).toBe(404);
+        expect(resGetOld.body.message).toMatch(/Entity not found/);
     });
 
     it("delete a network (Operator)", async () => {
@@ -620,7 +855,27 @@ describe(`DELETE - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
 
         //since the network was already deleted by the admin, the request should fail with 404
         expect(res.status).toBe(404);
-        expect(res.body).toBeDefined();
+        expect(res.body.message).toMatch(/Entity not found/);
+
+        //now to delete NET01
+        const res2 = await request(app)
+            .delete(`${CONFIG.ROUTES.V1_NETWORKS}/NET01`)
+            .set("Authorization", `Bearer ${tokenOperator}`);
+
+        //res should return status 204 and no body
+        expect(res2.status).toBe(204);
+        expect(res2.body).toEqual({});
+
+        //now try to get the network, use the same code as above
+        const resGet = await request(app)
+            .get(`${CONFIG.ROUTES.V1_NETWORKS}/NET01`)
+            .set("Authorization", `Bearer ${tokenOperator}`);
+
+        //res should return status 404
+        expect(resGet.status).toBe(404);
+        expect(resGet.body.message).toMatch(/Entity not found/);
+
+        
     });
 
     it("delete a network (Viewer)", async () => {
@@ -642,7 +897,23 @@ describe(`DELETE - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
 
     });
 
-    it("delete a network (Admin) - not found", async () => {
+    it("delete a network - 401 Unauthorized (Admin)", async () => {
+        //url is /api/v1/networks/testNetworkCode2_fulle2e
+        //request params are empty
+        //request body is empty
+        //since admin can delete a network, the request should be successful
+
+        const res = await request(app)
+            .delete(`${CONFIG.ROUTES.V1_NETWORKS}/testNetworkCode2_fulle2e`)
+            .set("Authorization", `Bearer ${tokenAdmin}invalid_or_expired`);
+
+        //res should return status 401
+        expect(res.status).toBe(401);
+        expect(res.body.message).toMatch(/Unauthorized/);
+
+    });
+
+    it("delete a network - 404 Not Found (Admin)", async () => {
         //url is /api/v1/networks/testNetworkCode2_fulle2e
         //request params are empty
         //request body is empty
