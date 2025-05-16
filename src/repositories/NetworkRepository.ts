@@ -116,7 +116,7 @@ export class NetworkRepository implements INetworkRepository {
                     relations: ["gateways", "gateways.sensors"] //always eagerly load the gateways and sensors relation
                 }
             ),
-            `Network with networkCode '${networkCode}' not found`
+            `Entity not found`
         );
     }
 
@@ -135,7 +135,7 @@ export class NetworkRepository implements INetworkRepository {
         throwConflictIfFound(
             await this.networkRepo.find({ where: { networkCode } }),
             () => true,
-            `Network with networkCode '${networkCode}' already exists`
+            `Entity with code '${networkCode}' already exists`
         );
 
         //then we're clear to create the new network
@@ -167,7 +167,7 @@ export class NetworkRepository implements INetworkRepository {
                 throwConflictIfFound(
                     await this.networkRepo.find({ where: { networkCode: networkUpdate.networkCode } }),
                     () => true,
-                    `Network with networkCode '${networkUpdate.networkCode}' already exists, it is not possible to update the network, you have to change the networkCode to a different one`
+                    `Entity with code '${networkUpdate.networkCode}' already exists`
                 );
             }
         }
@@ -185,7 +185,7 @@ export class NetworkRepository implements INetworkRepository {
         //check if the network was found and updated
         if (updateResult.affected === 0) {
             throw new NotFoundError(
-                `Network with networkCode '${oldnetworkCode}' not found, it is not possible to update the network`
+                `Entity not found`
             );
         }
 
@@ -206,7 +206,7 @@ export class NetworkRepository implements INetworkRepository {
         //if network was not found, rowsAffected will be 0
         if (deleteResult.affected === 0) {
             throw new NotFoundError(
-                `Network with networkCode '${networkCode}' not found, it is not possible to delete the network`
+                `Entity not found`
             );
         }
     }
