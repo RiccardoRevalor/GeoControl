@@ -18,6 +18,7 @@ const router = Router({ mergeParams: true });
 router.get("", authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]), async (req, res, next) => {
   try {
     //all the request params are already validated by the openAPI validator middleware
+    console.log("networkCode", req.params.networkCode);
     res.status(200).json(await getAllGatewaysByNetworkCode(req.params.networkCode));
   } catch (error) {
     //let the handler error middleware handle the error

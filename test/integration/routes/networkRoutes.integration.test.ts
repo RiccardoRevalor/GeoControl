@@ -8,7 +8,6 @@ import { InsufficientRightsError } from "@models/errors/InsufficientRightsError"
 import { UserType } from "@models/UserType";
 import { NotFoundError } from "@models/errors/NotFoundError";
 import { ConflictError } from "@models/errors/ConflictError";
-import { mock } from 'node:test';
 
 jest.mock("@services/authService");
 jest.mock("@controllers/networkController");

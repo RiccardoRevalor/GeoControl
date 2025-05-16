@@ -144,7 +144,7 @@ export class GatewayRepository implements IGatewayRepository {
             await AppDataSource.getRepository(NetworkDAO).findOne(
                 { where: { networkCode } }
             ),
-            `Network with networkCode '${networkCode}' not found, therefore the gateways cannot be retrieved.`
+            `Entity not found`
         );
 
         //if the network exists, get all the gateways that belong to it
@@ -178,7 +178,7 @@ export class GatewayRepository implements IGatewayRepository {
                 },
                 relations: loadNetwork ? ["network", "sensors"] : ["sensors"] //load the network relation (upper relation) only if requested
             }),
-            `Gateway with gatewayMac '${gatewayMac}' not found in network '${networkCode}'`
+            `Entity not found`
         );
         
     }
@@ -198,7 +198,7 @@ export class GatewayRepository implements IGatewayRepository {
         throwConflictIfFound(
             await this.repo.find({ where: { gatewayMac } }),
             () => true,
-            `Gateway with gatewayMac '${gatewayMac}' already exists`
+            `Entity with code '${gatewayMac}' already exists`
         );
 
         //check if the network with the given networkCode exists
@@ -206,7 +206,7 @@ export class GatewayRepository implements IGatewayRepository {
         let network: NetworkDAO = await AppDataSource.getRepository(NetworkDAO).findOne({ where: { networkCode } });
 
         if (!network) {
-            throw new NotFoundError(`Network with networkCode '${networkCode}' not found, therefore the gateway cannot be created`);
+            throw new NotFoundError(`Entity not found`);
         }
 
         //create the new gateway
