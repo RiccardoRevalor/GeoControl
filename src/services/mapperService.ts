@@ -150,7 +150,7 @@ export function mapGatewayDAOToDTO(gatewayDAO: GatewayDAO): GatewayDTO {
       gatewayDAO.gatewayMac,
       gatewayDAO.gatewayName,
       gatewayDAO.gatewayDescription,
-      null //no sensors, so leave it intentionally null
+      [] //no sensors, so leave it intentionally null
     );
   }
   
@@ -176,10 +176,10 @@ export function createNetworkDTO(
   gateways: GatewayDTO[]
 ): Network {
   return removeNullAttributes({
-    code,
-    name,
-    description,
-    gateways
+    code: code,
+    name: name,
+    description: description,
+    gateways: gateways
   }) as Network;
 }
 
@@ -204,26 +204,25 @@ export function mapNetworkDTOToPartialDAO(networkDTO: Network): Partial<NetworkD
 }
 
 export function mapNetworkDAOToDTO(networkDAO: NetworkDAO): Network{
-  return createNetworkDTO(
-    networkDAO.networkCode,
-    networkDAO.networkName,
-    networkDAO.networkDescription,
-    networkDAO.gateways.map((gatewayDAO) =>
-      createGatewayDTO(
-        gatewayDAO.gatewayMac,
-        gatewayDAO.gatewayName,
-        gatewayDAO.gatewayDescription,
-        gatewayDAO.sensors.map((sensorDAO) =>
-          createSensorDTO(
-            sensorDAO.sensorMac,
-            sensorDAO.sensorName,
-            sensorDAO.sensorDescription,
-            sensorDAO.sensorVariable,
-            sensorDAO.sensorUnit
-          )
-        )
-      )
-    )
-  );
+  if (networkDAO.gateways && networkDAO.gateways.length > 0) {
+    //map first gateways DAOs to DTOs
+    const gateways = networkDAO.gateways.map((gatewayDAO) =>
+      mapGatewayDAOToDTO(gatewayDAO)
+    );
+    return createNetworkDTO(
+      networkDAO.networkCode,
+      networkDAO.networkName,
+      networkDAO.networkDescription,
+      gateways
+    );
+  } else {
+    //network has no gateways attached to it
+    return createNetworkDTO(
+      networkDAO.networkCode,
+      networkDAO.networkName,
+      networkDAO.networkDescription,
+      [] //no gateways, so leave it intentionally null
+    );
+  }
 
 }

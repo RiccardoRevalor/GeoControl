@@ -1,0 +1,331 @@
+import * as networkController from "@controllers/networkController";
+import { NetworkDAO } from "@dao/NetworkDAO";
+import { Network as NetworkDTO, Gateway as GatewayDTO } from "@dto/index";
+import { GatewayDAO } from "@models/dao";
+import { NetworkRepository } from "@repositories/NetworkRepository";
+import { mapNetworkDTOToPartialDAO } from "@services/mapperService";
+import exp from "constants";
+import e from "express";
+
+//mock the NetworkRepository
+jest.mock("@repositories/NetworkRepository");
+
+describe("NetworkController integration", () => {
+
+    it("getAllNetworks - no gateways - mapperService integration", async () => {
+        //mock the NetworkDAO
+        const fakeNetworkDAO0: NetworkDAO = {
+            networkCode: "testNetwork",
+            networkName: "Test Network",
+            networkDescription: "This is a test network",
+            gateways: [] //for this first test, don't add gateways  
+        };
+
+        const fakeNetworkDAO1: NetworkDAO = {
+            networkCode: "testNetwork2",
+            networkName: "Test Network 2",
+            networkDescription: "This is a test network 2",
+            gateways: [] //for this first test, don't add gateways  
+        };
+
+        const fakeNetworkDAO2: NetworkDAO = {
+            networkCode: "testNetwork3",
+            networkName: "Test Network 3",
+            networkDescription: "This is a test network 3",
+            gateways: [] //for this first test, don't add gateways  
+        };
+
+        const expectedNetworkDTO0: NetworkDTO = {
+            code: fakeNetworkDAO0.networkCode,
+            name: fakeNetworkDAO0.networkName,
+            description: fakeNetworkDAO0.networkDescription,
+            //gateways: [] 
+            //YOU HAVE TO REFLECT IF ADD AGTEWAYS EVEN IF THEY ARE EMPTY,
+            //OPENAPI PUTS EVERY FIELD AS OPTIONAL IN THE NETWORK DTO
+            //SO BOTH OPTIONS ARE VALID
+            //HOWEVER, YOU HAVE TO DECIDE AND MAKE A TRADEOFF BETWEEN:
+            //1. PUTTING GATEWAYS AS OPTIONAL IN THE DTO -> SMALLER PAYLOAD SENT
+            //2. PUTTING GATEWAYS AS REQUIRED IN THE DTO -> BIGGER PAYLOAD SENT, BUT MORE CONSISTENT
+        };
+
+        const expectedNetworkDTO1: NetworkDTO = {
+            code: fakeNetworkDAO1.networkCode,
+            name: fakeNetworkDAO1.networkName,
+            description: fakeNetworkDAO1.networkDescription,
+        };
+
+        const expectedNetworkDTO2: NetworkDTO = {
+            code: fakeNetworkDAO2.networkCode,
+            name: fakeNetworkDAO2.networkName,
+            description: fakeNetworkDAO2.networkDescription,
+        };
+
+
+        //mock te resolved value of the getAllNetworks method
+        //it will return the three network DAOs
+        (NetworkRepository as jest.Mock).mockImplementation(() => ({
+            getAllNetworks: jest.fn().mockResolvedValue([fakeNetworkDAO0, fakeNetworkDAO1, fakeNetworkDAO2])
+        }));
+
+        //now, it's the mapper service duty to map the DAOs to DTOs
+        //this is called by the controller function
+        const result = await networkController.getAllNetworks();
+        console.log(result);
+        expect(result).toBeDefined();
+        expect(result).toHaveLength(3);
+        expect(result[0]).toEqual(expectedNetworkDTO0);
+        expect(result[1]).toEqual(expectedNetworkDTO1);
+        expect(result[2]).toEqual(expectedNetworkDTO2);
+    
+    });
+
+    it("getAllNetworks - with gateways - mapperService integration", async () => {
+        //mock the NetworkDAO
+        const fakeNetworkDAO0: NetworkDAO = {
+            networkCode: "testNetwork",
+            networkName: "Test Network",
+            networkDescription: "This is a test network",
+            gateways: [] //for this first test, don't add gateways
+        };
+        const fakeGatewayDAO0: GatewayDAO = {
+            gatewayMac: "00:00:00:00:00:01",
+            gatewayName: "Test Gateway 1",
+            gatewayDescription: "This is a test gateway 1",
+            network: fakeNetworkDAO0,
+            sensors: [] //for this first test, don't add sensors
+        };
+
+        fakeNetworkDAO0.gateways.push(fakeGatewayDAO0);
+
+
+        const fakeNetworkDAO1: NetworkDAO = {
+            networkCode: "testNetwork2",
+            networkName: "Test Network 2",
+            networkDescription: "This is a test network 2",
+            gateways: [] //for this first test, don't add gateways  
+        };
+        const fakeGatewayDAO1: GatewayDAO = {
+            gatewayMac: "00:00:00:00:00:02",
+            gatewayName: "Test Gateway 2",
+            gatewayDescription: "This is a test gateway 2",
+            network: fakeNetworkDAO1,
+            sensors: [] //for this first test, don't add sensors
+        };
+        fakeNetworkDAO1.gateways.push(fakeGatewayDAO1);
+
+        const fakeNetworkDAO2: NetworkDAO = {
+            networkCode: "testNetwork3",
+            networkName: "Test Network 3",
+            networkDescription: "This is a test network 3",
+            gateways: [] //for this first test, don't add gateways  
+        };
+        const fakeGatewayDAO2: GatewayDAO = {
+            gatewayMac: "00:00:00:00:00:03",
+            gatewayName: "Test Gateway 3",
+            gatewayDescription: "This is a test gateway 3",
+            network: fakeNetworkDAO2,
+            sensors: [] //for this first test, don't add sensors
+        };
+        fakeNetworkDAO2.gateways.push(fakeGatewayDAO2);
+
+        const expectedNetworkDTO0: NetworkDTO = {
+            code: fakeNetworkDAO0.networkCode,
+            name: fakeNetworkDAO0.networkName,
+            description: fakeNetworkDAO0.networkDescription,
+            gateways: [
+                {
+                    macAddress: fakeGatewayDAO0.gatewayMac,
+                    name: fakeGatewayDAO0.gatewayName,
+                    description: fakeGatewayDAO0.gatewayDescription
+                }
+            ]
+        };
+
+        const expectedNetworkDTO1: NetworkDTO = {
+            code: fakeNetworkDAO1.networkCode,
+            name: fakeNetworkDAO1.networkName,
+            description: fakeNetworkDAO1.networkDescription,
+            gateways: [
+                {
+                    macAddress: fakeGatewayDAO1.gatewayMac,
+                    name: fakeGatewayDAO1.gatewayName,
+                    description: fakeGatewayDAO1.gatewayDescription
+                }
+            ]
+        };
+
+        const expectedNetworkDTO2: NetworkDTO = {
+            code: fakeNetworkDAO2.networkCode,
+            name: fakeNetworkDAO2.networkName,
+            description: fakeNetworkDAO2.networkDescription,
+            gateways: [
+                {
+                    macAddress: fakeGatewayDAO2.gatewayMac,
+                    name: fakeGatewayDAO2.gatewayName,
+                    description: fakeGatewayDAO2.gatewayDescription
+                }
+            ]
+        };
+
+        //mock te resolved value of the getAllNetworks method
+        //it will return the three network DAOs
+        (NetworkRepository as jest.Mock).mockImplementation(() => ({
+            getAllNetworks: jest.fn().mockResolvedValue([fakeNetworkDAO0, fakeNetworkDAO1, fakeNetworkDAO2])
+        }));
+
+        //now, it's the mapper service duty to map the DAOs to DTOs
+        //this is called by the controller function
+        const result = await networkController.getAllNetworks();
+        console.log(result);
+        expect(result).toBeDefined();
+        expect(result).toHaveLength(3);
+        expect(result[0]).toEqual(expectedNetworkDTO0);
+        expect(result[1]).toEqual(expectedNetworkDTO1);
+        expect(result[2]).toEqual(expectedNetworkDTO2);
+        //check nested gateways
+        expect(result[0].gateways).toBeDefined();
+        expect(result[0].gateways).toHaveLength(1);
+        expect(result[0].gateways[0]).toEqual(expectedNetworkDTO0.gateways[0]);
+        expect(result[0].gateways[0].macAddress).toEqual(fakeGatewayDAO0.gatewayMac);
+        expect(result[0].gateways[0].name).toEqual(fakeGatewayDAO0.gatewayName);
+        expect(result[0].gateways[0].description).toEqual(fakeGatewayDAO0.gatewayDescription);
+        expect(result[1].gateways).toBeDefined();
+        expect(result[1].gateways).toHaveLength(1);
+        expect(result[1].gateways[0]).toEqual(expectedNetworkDTO1.gateways[0]);
+        expect(result[1].gateways[0].macAddress).toEqual(fakeGatewayDAO1.gatewayMac);
+        expect(result[1].gateways[0].name).toEqual(fakeGatewayDAO1.gatewayName);
+        expect(result[1].gateways[0].description).toEqual(fakeGatewayDAO1.gatewayDescription);
+        expect(result[2].gateways).toBeDefined();
+        expect(result[2].gateways).toHaveLength(1);
+        expect(result[2].gateways[0]).toEqual(expectedNetworkDTO2.gateways[0]);
+        expect(result[2].gateways[0].macAddress).toEqual(fakeGatewayDAO2.gatewayMac);
+        expect(result[2].gateways[0].name).toEqual(fakeGatewayDAO2.gatewayName);
+        expect(result[2].gateways[0].description).toEqual(fakeGatewayDAO2.gatewayDescription);
+
+    });
+
+    it("getNetworkByNetworkCode - no gateways - mapperService integration", async () => {
+        //mock the NetworkDAO
+        const fakeNetworkDAO: NetworkDAO = {
+            networkCode: "testNetwork",
+            networkName: "Test Network",
+            networkDescription: "This is a test network",
+            gateways: [] //for this first test, don't add gateways  
+        };
+
+        const expectedNetworkDTO: NetworkDTO = {
+            code: fakeNetworkDAO.networkCode,
+            name: fakeNetworkDAO.networkName,
+            description: fakeNetworkDAO.networkDescription,
+        };
+
+        //mock te resolved value of the getAllNetworks method
+        //it will return the three network DAOs
+        (NetworkRepository as jest.Mock).mockImplementation(() => ({
+            getNetworkByNetworkCode: jest.fn().mockResolvedValue(fakeNetworkDAO)
+        }));
+
+        //now, it's the mapper service duty to map the DAOs to DTOs
+        //this is called by the controller function
+        const result = await networkController.getNetworkByNetworkCode(fakeNetworkDAO.networkCode);
+        console.log(result);
+        expect(result).toBeDefined();
+        expect(result).toEqual(expectedNetworkDTO);
+    });
+
+    it("getNetworkByNetworkCode - with gateways - mapperService integration", async () => {
+        //mock the NetworkDAO
+        const fakeNetworkDAO: NetworkDAO = {
+            networkCode: "testNetwork",
+            networkName: "Test Network",
+            networkDescription: "This is a test network",
+            gateways: [] //for this first test, don't add gateways  
+        };
+        const fakeGatewayDAO: GatewayDAO = {
+            gatewayMac: "00:00:00:00:00:01",
+            gatewayName: "Test Gateway 1",
+            gatewayDescription: "This is a test gateway 1",
+            network: fakeNetworkDAO,
+            sensors: [] //for this first test, don't add sensors
+        };
+
+        fakeNetworkDAO.gateways.push(fakeGatewayDAO);
+
+        const expectedNetworkDTO: NetworkDTO = {
+            code: fakeNetworkDAO.networkCode,
+            name: fakeNetworkDAO.networkName,
+            description: fakeNetworkDAO.networkDescription,
+            gateways: [
+                {
+                    macAddress: fakeGatewayDAO.gatewayMac,
+                    name: fakeGatewayDAO.gatewayName,
+                    description: fakeGatewayDAO.gatewayDescription
+                }
+            ]
+        };
+
+        //mock te resolved value of the getAllNetworks method
+        //it will return the three network DAOs
+        (NetworkRepository as jest.Mock).mockImplementation(() => ({
+            getNetworkByNetworkCode: jest.fn().mockResolvedValue(fakeNetworkDAO)
+        }));
+
+        //now, it's the mapper service duty to map the DAOs to DTOs
+        //this is called by the controller function
+        const result = await networkController.getNetworkByNetworkCode(fakeNetworkDAO.networkCode);
+        console.log(result);
+        expect(result).toBeDefined();
+        expect(result).toEqual(expectedNetworkDTO);
+        //check nested gateways
+        expect(result.gateways).toBeDefined();
+        expect(result.gateways).toHaveLength(1);
+        expect(result.gateways[0]).toEqual(expectedNetworkDTO.gateways[0]);
+        expect(result.gateways[0].macAddress).toEqual(fakeGatewayDAO.gatewayMac);
+        expect(result.gateways[0].name).toEqual(fakeGatewayDAO.gatewayName);
+        expect(result.gateways[0].description).toEqual(fakeGatewayDAO.gatewayDescription);
+
+    });
+
+    it("updateNetwork - no nested gateways - mapperService integration", async () => {
+        //mock the NetworkDAO
+        const fakeNetworkDAO: NetworkDAO = {
+            networkCode: "testNetwork",
+            networkName: "Test Network",
+            networkDescription: "This is a test network",
+            gateways: [] //for this first test, don't add gateways  
+        };
+
+        const fakeNetworkUpdate: NetworkDTO = {
+            code: "testNetworkUpdated",
+            name: "Test Network Updated",
+            description: "This is a test network updated"
+        };
+
+
+        //mock getNetworkByNetworkCode to return the fakeNetworkDAO
+        //mock updateNetwork to return Promise<void>
+        //I declare mockUpdateNetworkMethod outside the scope sicne I'll check wether it has been caled correctly after
+        const mockUpdateNetworkMethod = jest.fn().mockResolvedValue(undefined);
+        (NetworkRepository as jest.Mock).mockImplementation(() => ({
+            getNetworkByNetworkCode: jest.fn().mockResolvedValue(fakeNetworkDAO),
+            updateNetwork: mockUpdateNetworkMethod
+        }));
+
+        await networkController.updateNetwork(fakeNetworkDAO.networkCode, fakeNetworkUpdate);
+        //check mapNetworkDTOToPartialDAO called correctly
+        const updateAfterMapper: Partial<NetworkDAO> = {
+            networkCode: fakeNetworkUpdate.code,
+            networkName: fakeNetworkUpdate.name,
+            networkDescription: fakeNetworkUpdate.description
+        }
+
+        //check updateNetwork called correctly
+        //check the mapper function mapNetworkDTOToPartialDAO has returned the correct value, so updateAfterMapper
+        //since in the real implementation inside the controller we have:
+        //await networkRepo.updateNetwork(oldnetworkCode, mapNetworkDTOToPartialDAO(filteredNetwork));
+        expect(mockUpdateNetworkMethod).toHaveBeenCalledWith(fakeNetworkDAO.networkCode, updateAfterMapper);
+
+        //TODO: UPDATE JUST SOME FIELDS AND CHECK THE MAPPER FUNCTION
+    });
+
+});
