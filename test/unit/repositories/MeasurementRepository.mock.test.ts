@@ -8,7 +8,7 @@ import { SensorDAO } from "@dao/SensorDAO";
 import { MeasurementDAO } from "@dao/MeasurementDAO";
 import { NotFoundError } from "@models/errors/NotFoundError";
 import { ConflictError } from "@models/errors/ConflictError";
-
+import { Between, In } from "typeorm";
 
 
 const mockFind = jest.fn();
@@ -184,6 +184,10 @@ describe("MeasurementRepository: mocked database", () => {
     });
 
     it("getMeasurementsBySensor without starDate or endDate", async () => {
+        const sensorMac = "33:33:33:33:33:33";
+        const gatewayMac = "11:11:11:11:11:11";
+        const networkCode = "networkCode1";
+       
         // Set up the measurement sensor & network hierarchy
         const sensor = new SensorDAO();
         sensor.sensorMac = "33:33:33:33:33:33";
@@ -215,18 +219,7 @@ describe("MeasurementRepository: mocked database", () => {
     
         const mockMeasurements = [measurement1, measurement2];
     
-        // Fully mocked QueryBuilder with method chaining
-        const mockQueryBuilder = {
-            leftJoinAndSelect: jest.fn().mockReturnThis(),
-            where: jest.fn().mockReturnThis(),
-            andWhere: jest.fn().mockReturnThis(),
-            getMany: jest.fn().mockResolvedValue(mockMeasurements),
-          };
-          
-          // Inject mock repo directly into private field
-          (repo as any).MeasurementRepo = {
-            createQueryBuilder: jest.fn().mockReturnValue(mockQueryBuilder),
-          };
+        mockFind.mockResolvedValue(mockMeasurements);
           
         const result = await repo.getMeasurementsBySensor("networkCode1", "11:11:11:11:11:11", "33:33:33:33:33:33");
     
@@ -237,13 +230,20 @@ describe("MeasurementRepository: mocked database", () => {
         expect(result[0].sensor.sensorMac).toBe("33:33:33:33:33:33");
     
         // Verify chaining was called properly
-        expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith("measurement.sensor", "sensor");
-        expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith("sensor.gateway", "gateway");
-        expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith("gateway.network", "network");
-        expect(mockQueryBuilder.where).toHaveBeenCalledWith("network.networkCode = :networkCode", { networkCode: "networkCode1" });
-        expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith("gateway.gatewayMac = :gatewayMac", { gatewayMac: "11:11:11:11:11:11" });
-        expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith("sensor.sensorMac = :sensorMac", { sensorMac: "33:33:33:33:33:33" });
-        expect(mockQueryBuilder.getMany).toHaveBeenCalled();
+        expect(mockFind).toHaveBeenCalledWith({
+        where: {
+        sensor: {
+            sensorMac: sensorMac,
+            gateway: {
+            gatewayMac: gatewayMac,
+            network: {
+                networkCode: networkCode
+            }
+            }
+        }
+        },
+        relations: ["sensor", "sensor.gateway", "sensor.gateway.network"],
+  });
 
     });
     
@@ -282,18 +282,12 @@ describe("MeasurementRepository: mocked database", () => {
         measurement2.sensor = sensor;
     
         const mockMeasurements = [measurement1, measurement2];
-    
-        // Fully mocked QueryBuilder with method chaining
-        const mockQueryBuilder = {
-            leftJoinAndSelect: jest.fn().mockReturnThis(),
-            where: jest.fn().mockReturnThis(),
-            andWhere: jest.fn().mockReturnThis(),
-            getMany: jest.fn().mockResolvedValue(mockMeasurements),
-        };
+ 
+        mockFind.mockResolvedValue(mockMeasurements);
     
         // Inject mock repo directly into private field
         (repo as any).MeasurementRepo = {
-            createQueryBuilder: jest.fn().mockReturnValue(mockQueryBuilder),
+           find: mockFind,
         };
     
         // Call the method with date filters
@@ -301,22 +295,26 @@ describe("MeasurementRepository: mocked database", () => {
     
         expect(result).toBeDefined();
         expect(result.length).toBe(2);
+        expect(result[0].value).toBe(25.5);
+        expect(result[1].value).toBe(26.0);
     
         // Validate that all expected chaining happened
-        expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith("measurement.sensor", "sensor");
-        expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith("sensor.gateway", "gateway");
-        expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith("gateway.network", "network");
-    
-        expect(mockQueryBuilder.where).toHaveBeenCalledWith("network.networkCode = :networkCode", { networkCode: "networkCode1" });
-        expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith("gateway.gatewayMac = :gatewayMac", { gatewayMac: "11:11:11:11:11:11" });
-        expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith("sensor.sensorMac = :sensorMac", { sensorMac: "33:33:33:33:33:33" });
-    
-        // Check that the date filters were applied
-        expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith("measurement.createdAt >= :startDate", { startDate: startDate });
-        expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith("measurement.createdAt <= :endDate", { endDate: endDate });
-    
-        expect(mockQueryBuilder.getMany).toHaveBeenCalled();
+        expect(mockFind).toHaveBeenCalledWith({
+        where: {
+            sensor: {
+                sensorMac: "33:33:33:33:33:33",
+                gateway: {
+                    gatewayMac: "11:11:11:11:11:11",
+                    network: {
+                        networkCode: "networkCode1",
+                    },
+                },
+            },
+            createdAt: Between(startDate, endDate),
+        },
+        relations: ["sensor", "sensor.gateway", "sensor.gateway.network"],
     });
+});
 
     it("getMeasurementsBySensor with startDate and endDate that return no data", async () => {
         // Set up the sensor and its hierarchy
@@ -353,65 +351,63 @@ describe("MeasurementRepository: mocked database", () => {
         const startDate = new Date("2024-01-01T00:00:00Z");
         const endDate = new Date("2024-01-01T00:00:00Z");
 
-        // Mock QueryBuilder that returns no results
-        const mockQueryBuilder = {
-            leftJoinAndSelect: jest.fn().mockReturnThis(),
-            where: jest.fn().mockReturnThis(),
-            andWhere: jest.fn().mockReturnThis(),
-            getMany: jest.fn().mockResolvedValue([]), // Simulate no results found
-        };
-
-        // Inject mock into private repo field
+        mockFind.mockResolvedValue([]);
         (repo as any).MeasurementRepo = {
-            createQueryBuilder: jest.fn().mockReturnValue(mockQueryBuilder),
+            find: mockFind,
         };
-
+        
         // Expect the call to throw EntityNotFoundError
         await expect(repo.getMeasurementsBySensor("networkCode1", "11:11:11:11:11:11", "33:33:33:33:33:33", startDate, endDate)).rejects.toThrow(NotFoundError);
 
         // Verify query builder behavior
-        expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith("measurement.sensor", "sensor");
-        expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith("sensor.gateway", "gateway");
-        expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith("gateway.network", "network");
-
-        expect(mockQueryBuilder.where).toHaveBeenCalledWith("network.networkCode = :networkCode", { networkCode: "networkCode1" });
-        expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith("gateway.gatewayMac = :gatewayMac", { gatewayMac: "11:11:11:11:11:11" });
-        expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith("sensor.sensorMac = :sensorMac", { sensorMac: "33:33:33:33:33:33" });
-
-        expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith("measurement.createdAt >= :startDate", { startDate: startDate });
-        expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith("measurement.createdAt <= :endDate", { endDate: endDate });
-
-        expect(mockQueryBuilder.getMany).toHaveBeenCalled();
+        expect(mockFind).toHaveBeenCalledWith({
+        where: {
+            sensor: {
+                sensorMac: "33:33:33:33:33:33",
+                gateway: {
+                    gatewayMac: "11:11:11:11:11:11",
+                    network: {
+                        networkCode: "networkCode1",
+                    },
+                },
+            },
+            createdAt: Between(startDate, endDate),
+        },
+        relations: ["sensor", "sensor.gateway", "sensor.gateway.network"],
+    });
     });
 
     it("getMeasurementsBySensor: throws EntityNotFoundError when no sensor matches network/gateway/sensor", async () => {
         
-        const mockQueryBuilder = {
-            leftJoinAndSelect: jest.fn().mockReturnThis(),
-            where: jest.fn().mockReturnThis(),
-            andWhere: jest.fn().mockReturnThis(),
-            getMany: jest.fn().mockResolvedValue([]), // Simulate no match
-        };
+        mockFind.mockResolvedValue([]);
     
         (repo as any).MeasurementRepo = {
-            createQueryBuilder: jest.fn().mockReturnValue(mockQueryBuilder),
+            find: mockFind,
         };
     
         await expect(repo.getMeasurementsBySensor("invalidNetworkCode", "invalidGatewayMac", "invalidSensorMac")).rejects.toThrow(NotFoundError);
     
-        expect(mockQueryBuilder.getMany).toHaveBeenCalled();
+        expect(mockFind).toHaveBeenCalledWith({
+        where: {
+            sensor: {
+                sensorMac: "invalidSensorMac",
+                gateway: {
+                    gatewayMac: "invalidGatewayMac",
+                    network: {
+                        networkCode: "invalidNetworkCode",
+                    },
+                },
+            },
+        },
+        relations: ["sensor", "sensor.gateway", "sensor.gateway.network"],
+    });
     });
 
     it("getMeasurementsBySensor: throws EntityNotFoundError for invalid date range (startDate > endDate)", async () => {
-        const mockQueryBuilder = {
-            leftJoinAndSelect: jest.fn().mockReturnThis(),
-            where: jest.fn().mockReturnThis(),
-            andWhere: jest.fn().mockReturnThis(),
-            getMany: jest.fn().mockResolvedValue([]), // Simulate empty result
-        };
-    
+        mockFind.mockResolvedValue([]); // Simula nessun risultato
+
         (repo as any).MeasurementRepo = {
-            createQueryBuilder: jest.fn().mockReturnValue(mockQueryBuilder),
+            find: mockFind,
         };
     
         const startDate = new Date("2025-05-10T00:00:00Z");
@@ -419,9 +415,21 @@ describe("MeasurementRepository: mocked database", () => {
     
         await expect(repo.getMeasurementsBySensor("networkCode1", "11:11:11:11:11:11", "33:33:33:33:33:33", startDate, endDate)).rejects.toThrow(NotFoundError);
     
-        expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith("measurement.createdAt >= :startDate",{ startDate: startDate });
-        expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith("measurement.createdAt <= :endDate",{ endDate: endDate });
-        expect(mockQueryBuilder.getMany).toHaveBeenCalled();
+         expect(mockFind).toHaveBeenCalledWith({
+            where: {
+                createdAt: Between(startDate, endDate),
+                sensor: {
+                    sensorMac: "33:33:33:33:33:33",
+                    gateway: {
+                        gatewayMac: "11:11:11:11:11:11",
+                        network: {
+                            networkCode: "networkCode1",
+                        },
+                    },
+                },
+            },
+            relations: ["sensor", "sensor.gateway", "sensor.gateway.network"],
+        });
     });
 
     it("getMeasurementsByNetworkAndSensors without optional fields", async () => {
@@ -455,16 +463,10 @@ describe("MeasurementRepository: mocked database", () => {
     
         const mockMeasurements = [measurement1, measurement2];
     
-        // Mock QueryBuilder
-        const mockQueryBuilder = {
-            leftJoinAndSelect: jest.fn().mockReturnThis(),
-            where: jest.fn().mockReturnThis(),
-            andWhere: jest.fn().mockReturnThis(),
-            getMany: jest.fn().mockResolvedValue(mockMeasurements),
-        };
-    
+        mockFind.mockResolvedValue(mockMeasurements);
+
         (repo as any).MeasurementRepo = {
-            createQueryBuilder: jest.fn().mockReturnValue(mockQueryBuilder),
+            find: mockFind,
         };
 
     
@@ -477,17 +479,18 @@ describe("MeasurementRepository: mocked database", () => {
         expect(result[0].sensor.sensorMac).toBe("33:33:33:33:33:33");
     
         // Verify correct query construction
-        expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith("measurement.sensor", "sensor");
-        expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith("sensor.gateway", "gateway");
-        expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith("gateway.network", "network");
-        expect(mockQueryBuilder.where).toHaveBeenCalledWith("network.networkCode = :networkCode", { networkCode: "networkCode1" });
-        
-        expect(mockQueryBuilder.andWhere).not.toHaveBeenCalledWith(
-            "sensor.sensorMac IN (:...sensorMacs)",
-            expect.anything()
-        );
-        
-        expect(mockQueryBuilder.getMany).toHaveBeenCalled();
+        expect(mockFind).toHaveBeenCalledWith({
+            where: {
+                sensor: {
+                    gateway: {
+                        network: {
+                            networkCode: "networkCode1",
+                        },
+                    },
+                },
+            },
+            relations: ["sensor", "sensor.gateway", "sensor.gateway.network"],
+        });
     });
      
     it("getMeasurementsByNetworkAndSensors with all optional fields", async () => {
@@ -521,16 +524,10 @@ describe("MeasurementRepository: mocked database", () => {
     
         const mockMeasurements = [measurement1, measurement2];
     
-        // Mock QueryBuilder
-        const mockQueryBuilder = {
-            leftJoinAndSelect: jest.fn().mockReturnThis(),
-            where: jest.fn().mockReturnThis(),
-            andWhere: jest.fn().mockReturnThis(),
-            getMany: jest.fn().mockResolvedValue(mockMeasurements),
-        };
-    
+       mockFind.mockResolvedValue(mockMeasurements);
+
         (repo as any).MeasurementRepo = {
-            createQueryBuilder: jest.fn().mockReturnValue(mockQueryBuilder),
+            find: mockFind,
         };
     
         const startDate = new Date("2025-05-01T00:00:00Z");
@@ -545,28 +542,27 @@ describe("MeasurementRepository: mocked database", () => {
         expect(result[0].sensor.sensorMac).toBe("33:33:33:33:33:33");
     
         // Verify correct query construction
-        expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith("measurement.sensor", "sensor");
-        expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith("sensor.gateway", "gateway");
-        expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith("gateway.network", "network");
-        expect(mockQueryBuilder.where).toHaveBeenCalledWith("network.networkCode = :networkCode", { networkCode: "networkCode1" });
-        expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith("sensor.sensorMac IN (:...sensorMacs)", { sensorMacs: ["33:33:33:33:33:33"] });
-        
-        expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith("measurement.createdAt >= :startDate", { startDate: startDate });
-        expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith("measurement.createdAt <= :endDate", { endDate: endDate });
-        
-        expect(mockQueryBuilder.getMany).toHaveBeenCalled();
+        expect(mockFind).toHaveBeenCalledWith({
+        where: {
+            sensor: {
+                sensorMac: In(["33:33:33:33:33:33"]),
+                gateway: {
+                    network: {
+                        networkCode: "networkCode1",
+                    },
+                },
+            },
+            createdAt: Between(startDate, endDate),
+        },
+        relations: ["sensor", "sensor.gateway", "sensor.gateway.network"],
+    });
     });
 
     it("getMeasurementsByNetworkAndSensors: wrong networkCode and sensorMacs - throws EntityNotFoundError", async () => {
-        const mockQueryBuilder = {
-            leftJoinAndSelect: jest.fn().mockReturnThis(),
-            where: jest.fn().mockReturnThis(),
-            andWhere: jest.fn().mockReturnThis(),
-            getMany: jest.fn().mockResolvedValue([]), // Simulate no results
-        };
-    
+        mockFind.mockResolvedValue([]); // Simula nessun risultato
+
         (repo as any).MeasurementRepo = {
-            createQueryBuilder: jest.fn().mockReturnValue(mockQueryBuilder),
+            find: mockFind,
         };
     
         const sensorMacs = ["33:33:33:33:33:33"];
@@ -575,22 +571,26 @@ describe("MeasurementRepository: mocked database", () => {
         await expect(repo.getMeasurementsByNetworkAndSensors(networkCode, sensorMacs)).rejects.toThrow(NotFoundError);
     
         // Ensure proper query was built
-        expect(mockQueryBuilder.where).toHaveBeenCalledWith("network.networkCode = :networkCode", { networkCode });
-        expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith("sensor.sensorMac IN (:...sensorMacs)", { sensorMacs });
-
-        expect(mockQueryBuilder.getMany).toHaveBeenCalled();
+        expect(mockFind).toHaveBeenCalledWith({
+        where: {
+            sensor: {
+                sensorMac: In(sensorMacs),
+                gateway: {
+                    network: {
+                        networkCode,
+                    },
+                },
+            },
+        },
+        relations: ["sensor", "sensor.gateway", "sensor.gateway.network"],
+    });
     });
     
     it("getMeasurementsByNetworkAndSensors: wrong networkCode - throws EntityNotFoundError", async () => {
-        const mockQueryBuilder = {
-            leftJoinAndSelect: jest.fn().mockReturnThis(),
-            where: jest.fn().mockReturnThis(),
-            andWhere: jest.fn().mockReturnThis(),
-            getMany: jest.fn().mockResolvedValue([]), // Simulate no results
-        };
-    
+        mockFind.mockResolvedValue([]); // Simula nessun risultato
+
         (repo as any).MeasurementRepo = {
-            createQueryBuilder: jest.fn().mockReturnValue(mockQueryBuilder),
+            find: mockFind,
         };
     
         const networkCode = "networkCode1";
@@ -598,14 +598,18 @@ describe("MeasurementRepository: mocked database", () => {
         await expect(repo.getMeasurementsByNetworkAndSensors(networkCode)).rejects.toThrow(NotFoundError);
     
         // Ensure proper query was built
-        expect(mockQueryBuilder.where).toHaveBeenCalledWith("network.networkCode = :networkCode", { networkCode });
-        expect(mockQueryBuilder.andWhere).not.toHaveBeenCalledWith(
-            "sensor.sensorMac IN (:...sensorMacs)",
-            expect.anything()
-        );
-
-        expect(mockQueryBuilder.getMany).toHaveBeenCalled();
+       expect(mockFind).toHaveBeenCalledWith({
+        where: {
+            sensor: {
+                gateway: {
+                    network: {
+                        networkCode,
+                    },
+                },
+            },
+        },
+        relations: ["sensor", "sensor.gateway", "sensor.gateway.network"],
     });
-    
+    });
 
 });

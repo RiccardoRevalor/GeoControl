@@ -5,7 +5,7 @@
  * SWE Group 54
  */
 import { AppDataSource } from "@database";
-import { Repository, EntityNotFoundError } from "typeorm";
+import { Repository, EntityNotFoundError, DeleteResult, UpdateResult, Not, Between, MoreThanOrEqual, LessThanOrEqual, In  } from "typeorm";
 import { MeasurementDAO, SensorDAO} from "@dao/index"
 import { NotFoundError } from "@models/errors/NotFoundError";
 
@@ -59,12 +59,12 @@ export interface IMeasurementRepository {
      * @returns A promise resolving to an array of rawSensorStatsResult entities.
      * @throws Any database-related errors.
      */
-    getStatsByNetworkAndSensors(
+    /*getStatsByNetworkAndSensors(
         networkCode: string,
         sensorMacs?: string[],
         startDate?: Date,
         endDate?: Date
-    ): Promise<rawSensorStatsResult[]>;
+    ): Promise<rawSensorStatsResult[]>;*/
 
 
     /**
@@ -115,13 +115,13 @@ export interface IMeasurementRepository {
      * @returns A promise resolving to an array of rawSensorStatsResult entities.
      * @throws Any database-related errors.
      */
-    getStatsBySensor(
+    /*getStatsBySensor(
         networkCode: string,
         gatewayMac: string,
         sensorMac: string,
         startDate?: Date,
         endDate?: Date
-    ): Promise<rawSensorStatsResult[]>;
+    ): Promise<rawSensorStatsResult[]>;*/
 
 }
 
@@ -136,16 +136,12 @@ export class MeasurementRepository implements IMeasurementRepository {
     //INCOMPLETE!
 
     private MeasurementRepo : Repository<MeasurementDAO>;
-    private sensorRepo: Repository<SensorDAO>;
+
 
     constructor() {
         //Initialize the repository for MeasurementDAO
         this.MeasurementRepo = AppDataSource.getRepository(MeasurementDAO);
-
-
-
-        //Get the repository for SensorDAO as well
-        this.sensorRepo = AppDataSource.getRepository(SensorDAO);
+      
     }
 
     /**
@@ -158,7 +154,7 @@ export class MeasurementRepository implements IMeasurementRepository {
         endDate?: Date
     ): Promise<MeasurementDAO[]> {
             
-        const queryBuilder = this.MeasurementRepo.createQueryBuilder("measurement")
+        /*const queryBuilder = this.MeasurementRepo.createQueryBuilder("measurement")
         
         queryBuilder
         .leftJoinAndSelect("measurement.sensor", "sensor")
@@ -188,9 +184,42 @@ export class MeasurementRepository implements IMeasurementRepository {
                     throw new NotFoundError(`No measurements found for network code '${networkCode}'`);
                 }
             }
-            return result;
+            return result;*/
 
+        const where: any = {
+        sensor: {
+            gateway: {
+                network: {
+                    networkCode
+                }
+            }
         }
+    };
+
+    if (sensorMacs && sensorMacs.length > 0) {
+        where.sensor.sensorMac = In(sensorMacs);
+    }
+
+    if (startDate && endDate) {
+        where.createdAt = Between(startDate, endDate);
+    } else if (startDate) {
+        where.createdAt = MoreThanOrEqual(startDate);
+    } else if (endDate) {
+        where.createdAt = LessThanOrEqual(endDate);
+    }
+
+    const results = await this.MeasurementRepo.find({
+        where,
+        relations: ["sensor", "sensor.gateway", "sensor.gateway.network"],
+    });
+
+    if (!results || results.length === 0) {
+        throw new NotFoundError('Entity not found');
+    }
+
+    return results;
+
+    }
 
 
 
@@ -198,7 +227,7 @@ export class MeasurementRepository implements IMeasurementRepository {
     /**
      * @inheritdoc
      */
-    async getStatsByNetworkAndSensors(
+   /* async getStatsByNetworkAndSensors(
         networkCode: string,
         sensorMacs?: string[],
         startDate?: Date,
@@ -253,7 +282,7 @@ export class MeasurementRepository implements IMeasurementRepository {
 
     }
 
-
+    */
 
 
     /**
@@ -309,7 +338,7 @@ export class MeasurementRepository implements IMeasurementRepository {
         endDate?: Date
     ): Promise<MeasurementDAO[]> {
 
-        const queryBuilder = this.MeasurementRepo.createQueryBuilder("measurement")
+        /*const queryBuilder = this.MeasurementRepo.createQueryBuilder("measurement")
         
         queryBuilder
         .leftJoinAndSelect("measurement.sensor", "sensor")
@@ -317,30 +346,57 @@ export class MeasurementRepository implements IMeasurementRepository {
         .leftJoinAndSelect("gateway.network", "network")
         .where("network.networkCode = :networkCode", { networkCode })
         .andWhere("gateway.gatewayMac = :gatewayMac", { gatewayMac })
-        .andWhere("sensor.sensorMac = :sensorMac", { sensorMac });
-
-            //check dates, if they are provided, filter by them to just get stats for createdAt in that range
-            if (startDate) {
-                queryBuilder.andWhere("measurement.createdAt >= :startDate", { startDate: startDate });
+        .andWhere("sensor.sensorMac = :sensorMac", { sensorMac });*/
+        /*if (startDate) {
+            queryBuilder.andWhere("measurement.createdAt >= :startDate", { startDate: startDate });
+        }
+        if (endDate) {
+            queryBuilder.andWhere("measurement.createdAt <= :endDate", { endDate: endDate });
+        }*/
+        const where: any = {
+        sensor: {
+            sensorMac,
+            gateway: {
+                gatewayMac,
+                network: {
+                    networkCode
+                    }
+                }
             }
-            if (endDate) {
-                queryBuilder.andWhere("measurement.createdAt <= :endDate", { endDate: endDate });
-            }
+        };
+        //check dates, if they are provided, filter by them to just get stats for createdAt in that range
+        if (startDate && endDate) {
+            where.createdAt = Between(startDate, endDate);
+        } else if (startDate) {
+            where.createdAt = MoreThanOrEqual(startDate);
+        } else if (endDate) {
+            where.createdAt = LessThanOrEqual(endDate);
+        }
 
-            const result: MeasurementDAO[] = await queryBuilder.getMany();
+        /*const result: MeasurementDAO[] = await queryBuilder.getMany();
 
-            if (!result || result.length === 0) {
-                throw new NotFoundError(`No measurements found for network code '${networkCode}', gateway MAC '${gatewayMac}' sensor MAC '${sensorMac}'`);
-            }
+        if (!result || result.length === 0) {
+            throw new NotFoundError(`No measurements found for network code '${networkCode}', gateway MAC '${gatewayMac}' sensor MAC '${sensorMac}'`);
+        }
 
-            return result;
+        return result;*/
+        const results = await this.MeasurementRepo.find({
+        where,
+        relations: ["sensor", "sensor.gateway", "sensor.gateway.network"]
+        });
+
+        if (!results || results.length === 0) {
+            throw new NotFoundError( 'Entity not found');
+        }
+
+        return results;
     }
 
 
     /**
      * @inheritdoc
      */
-    async getStatsBySensor(
+    /*async getStatsBySensor(
         networkCode: string,
         gatewayMac: string,
         sensorMac: string,
@@ -385,5 +441,6 @@ export class MeasurementRepository implements IMeasurementRepository {
             return result;
     }
 
-
+*/
 }
+
