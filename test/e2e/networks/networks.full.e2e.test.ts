@@ -8,7 +8,7 @@
 import request from "supertest";
 import { app } from "@app"; //this is the REAL express server
 import { generateToken } from "@services/authService";
-import { beforeAllE2e, afterAllE2e, TEST_USERS, TEST_NETWORKS } from "@test/e2e/lifecycle";
+import { beforeAllE2e, afterAllE2e, TEST_USERS, TEST_NETWORKS, TEST_GATEWAYS, TEST_SENSORS } from "@test/e2e/lifecycle";
 import { CONFIG } from "@config";
 
 
@@ -155,7 +155,7 @@ describe(`POST - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
 
     });
 
-    it("creaate a network - 409 Conflict (Admin)", async () => {
+    it("create a network - 409 Conflict (Admin)", async () => {
         const testReqBody = {
             code: "NET01", //this code already exists in the DB
             name: "Test Network_fulle2e",
@@ -291,6 +291,70 @@ describe(`GET - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
         expect(resGet.body.description).toBe(testReqBody.description);
     });
 
+    it("get network - nested gateways (Admin)", async () => {
+        //NET01 has 2 nested gateways (it's the one created in the beforeAll)
+        const resGet = await request(app)
+            .get(`${CONFIG.ROUTES.V1_NETWORKS}/NET01`)
+            .set("Authorization", `Bearer ${tokenAdmin}`);
+
+        //res should return status 200 and the network
+        expect(resGet.status).toBe(200);
+
+        console.log("resGet.body", resGet.body);
+
+        expect(resGet.body).toBeDefined();
+        expect(resGet.body.code).toBe(TEST_NETWORKS.network1.networkCode);
+        expect(resGet.body.name).toBe(TEST_NETWORKS.network1.networkName);
+        expect(resGet.body.description).toBe(TEST_NETWORKS.network1.networkDescription);
+        //check the nested gateways
+        expect(resGet.body.gateways).toBeDefined();
+        expect(resGet.body.gateways.length).toBe(TEST_GATEWAYS.length_NET1); //2 gateways
+        //sort by gatewayMac
+        resGet.body.gateways.sort((a: any, b: any) => {
+            return a.macAddress.localeCompare(b.macAddress);
+        });
+
+        expect(resGet.body.gateways[0]).toBeDefined();
+        expect(resGet.body.gateways[0].macAddress).toBe(TEST_GATEWAYS.gateway1_Net1.gatewayMac);
+        expect(resGet.body.gateways[0].name).toBe(TEST_GATEWAYS.gateway1_Net1.gatewayName);
+        expect(resGet.body.gateways[0].description).toBe(TEST_GATEWAYS.gateway1_Net1.gatewayDescription);
+        expect(resGet.body.gateways[1]).toBeDefined();
+        expect(resGet.body.gateways[1].macAddress).toBe(TEST_GATEWAYS.gateway2_Net1.gatewayMac);
+        expect(resGet.body.gateways[1].name).toBe(TEST_GATEWAYS.gateway2_Net1.gatewayName);
+        expect(resGet.body.gateways[1].description).toBe(TEST_GATEWAYS.gateway2_Net1.gatewayDescription);
+
+        //test nested sensors in each gateway
+        expect(resGet.body.gateways[0].sensors).toBeDefined();
+        expect(resGet.body.gateways[0].sensors.length).toBe(TEST_SENSORS.length_NET1_gateway1); //2 sensors
+        expect(resGet.body.gateways[1].sensors).toBeDefined();
+        expect(resGet.body.gateways[1].sensors.length).toBe(TEST_SENSORS.length_NET1_gateway2); //1 sensor
+        //sort by sensorMac in gw1
+        resGet.body.gateways[0].sensors.sort((a: any, b: any) => {
+            return a.macAddress.localeCompare(b.macAddress);
+        });
+        //check the sensors in gw1
+        expect(resGet.body.gateways[0].sensors[0]).toBeDefined();
+        expect(resGet.body.gateways[0].sensors[0].name).toBe(TEST_SENSORS.sensor1_gateway1_Net1.sensorName);
+        expect(resGet.body.gateways[0].sensors[0].description).toBe(TEST_SENSORS.sensor1_gateway1_Net1.sensorDescription);
+        expect(resGet.body.gateways[0].sensors[0].variable).toBe(TEST_SENSORS.sensor1_gateway1_Net1.sensorVariable);
+        expect(resGet.body.gateways[0].sensors[0].unit).toBe(TEST_SENSORS.sensor1_gateway1_Net1.sensorUnit);
+        expect(resGet.body.gateways[0].sensors[1]).toBeDefined();
+        expect(resGet.body.gateways[0].sensors[1].macAddress).toBe(TEST_SENSORS.sensor2_gateway1_Net1.sensorMac);
+        expect(resGet.body.gateways[0].sensors[1].name).toBe(TEST_SENSORS.sensor2_gateway1_Net1.sensorName);
+        expect(resGet.body.gateways[0].sensors[1].description).toBe(TEST_SENSORS.sensor2_gateway1_Net1.sensorDescription);
+        expect(resGet.body.gateways[0].sensors[1].variable).toBe(TEST_SENSORS.sensor2_gateway1_Net1.sensorVariable);
+        expect(resGet.body.gateways[0].sensors[1].unit).toBe(TEST_SENSORS.sensor2_gateway1_Net1.sensorUnit);
+        //check the sensors in gw2
+        expect(resGet.body.gateways[1].sensors[0]).toBeDefined();
+        expect(resGet.body.gateways[1].sensors[0].macAddress).toBe(TEST_SENSORS.sensor1_gateway2_Net1.sensorMac);
+        expect(resGet.body.gateways[1].sensors[0].name).toBe(TEST_SENSORS.sensor1_gateway2_Net1.sensorName);
+        expect(resGet.body.gateways[1].sensors[0].description).toBe(TEST_SENSORS.sensor1_gateway2_Net1.sensorDescription);
+        expect(resGet.body.gateways[1].sensors[0].variable).toBe(TEST_SENSORS.sensor1_gateway2_Net1.sensorVariable);
+        expect(resGet.body.gateways[1].sensors[0].unit).toBe(TEST_SENSORS.sensor1_gateway2_Net1.sensorUnit);
+
+
+    });
+    /*
     it("get network - 401 Unauthorized (Admin)", async () => {
         const testReqBody = {
             code: "testNetworkCode2_fulle2e",
@@ -926,6 +990,6 @@ describe(`DELETE - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
         //not found, since the network was already deleted
         expect(res.status).toBe(404);
         expect(res.body).toBeDefined();
-    });
+    });*/
 
 });

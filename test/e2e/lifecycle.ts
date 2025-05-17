@@ -2,9 +2,8 @@ import {
   initializeTestDataSource,
   closeTestDataSource
 } from "@test/setup/test-datasource";
-import { UserRepository, NetworkRepository } from "@repositories/index";
+import { UserRepository, NetworkRepository, GatewayRepository, SensorRepository } from "@repositories/index";
 import { UserType } from "@models/UserType";
-import { NetworkDAO } from '../../src/models/dao/NetworkDAO';
 
 export const TEST_USERS = {
   admin: { username: "admin", password: "adminpass", type: UserType.Admin },
@@ -31,6 +30,116 @@ export const TEST_NETWORKS = {
   length: 2,
 };
 
+//gateways for e2e tests
+export const TEST_GATEWAYS = {
+  gateway1_Net1: {
+    networkCode: TEST_NETWORKS.network1.networkCode,
+    gatewayMac: "AA:BB:CC:DD:CC:00",
+    gatewayName: "Gateway1_NET01",
+    gatewayDescription: "LoRaWAN gateway1",
+  },
+
+  gateway2_Net1: {
+    networkCode: TEST_NETWORKS.network1.networkCode,
+    gatewayMac: "AA:BB:CC:DD:EE:10",
+    gatewayName: "Gateway2_NET01",
+    gatewayDescription: "LoRaWAN gateway2",
+  },
+
+  gateway1_Net2: {
+    networkCode: TEST_NETWORKS.network2.networkCode,
+    gatewayMac: "AA:BB:CC:DD:DD:11",
+    gatewayName: "Gateway1_NET02",
+    gatewayDescription: "Zigbee gateway1",
+  },
+
+  gateway2_Net2: {
+    networkCode: TEST_NETWORKS.network2.networkCode,
+    gatewayMac: "AA:BB:CC:DD:FF:22",
+    gatewayName: "Gateway4_NET02",
+    gatewayDescription: "Zigbee gateway2",
+  },
+
+  length: 4,
+  length_NET1: 2,
+  length_NET2: 2
+
+}
+
+//sensors for e2e tests
+export const TEST_SENSORS = {
+  sensor1_gateway1_Net1: {
+    networkCode: TEST_NETWORKS.network1.networkCode,
+    gatewayMac: TEST_GATEWAYS.gateway1_Net1.gatewayMac,
+    sensorMac: "AA:BB:CC:DD:CC:01",
+    sensorName: "Sensor1_Gateway1_NET01",
+    sensorDescription: "LoRaWAN sensor1",
+    sensorVariable: "temperature",
+    sensorUnit: "C",
+  },
+
+  sensor2_gateway1_Net1: {
+    networkCode: TEST_NETWORKS.network1.networkCode,
+    gatewayMac: TEST_GATEWAYS.gateway1_Net1.gatewayMac,
+    sensorMac: "AA:BB:CC:DD:CC:02",
+    sensorName: "Sensor2_Gateway1_NET01",
+    sensorDescription: "LoRaWAN sensor2",
+    sensorVariable: "humidity",
+    sensorUnit: "%",
+  },
+
+
+  sensor1_gateway2_Net1: {
+    networkCode: TEST_NETWORKS.network1.networkCode,
+    gatewayMac: TEST_GATEWAYS.gateway2_Net1.gatewayMac,
+    sensorMac: "AA:BB:CC:DD:EE:11",
+    sensorName: "Sensor1_Gateway2_NET01",
+    sensorDescription: "LoRaWAN sensor3",
+    sensorVariable: "temperature",
+    sensorUnit: "C",
+  },
+
+
+  sensor1_gateway1_Net2: {
+    networkCode: TEST_NETWORKS.network2.networkCode,
+    gatewayMac: TEST_GATEWAYS.gateway1_Net2.gatewayMac,
+    sensorMac: "AA:BB:CC:DD:DD:12",
+    sensorName: "Sensor1_Gateway1_NET02",
+    sensorDescription: "Zigbee sensor1",
+    sensorVariable: "temperature",
+    sensorUnit: "C",
+  },
+
+  sensor2_gateway1_Net2: {
+    networkCode: TEST_NETWORKS.network2.networkCode,
+    gatewayMac: TEST_GATEWAYS.gateway1_Net2.gatewayMac,
+    sensorMac: "AA:BB:CC:DD:DD:13",
+    sensorName: "Sensor2_Gateway1_NET02",
+    sensorDescription: "Zigbee sensor2",
+    sensorVariable: "humidity",
+    sensorUnit: "%",
+  },
+
+  sensor3_gateway1_Net2: {
+    networkCode: TEST_NETWORKS.network2.networkCode,
+    gatewayMac: TEST_GATEWAYS.gateway1_Net2.gatewayMac,
+    sensorMac: "AA:BB:CC:DD:DD:14",
+    sensorName: "Sensor3_Gateway1_NET02",
+    sensorDescription: "Zigbee sensor3",
+    sensorVariable: "windSpeed",
+    sensorUnit: "m/s",
+  },
+
+  length: 5,
+  length_NET1: 3,
+  length_NET2: 3,
+  length_NET1_gateway1: 2,
+  length_NET1_gateway2: 1,
+  length_NET2_gateway1: 3,
+  length_NET2_gateway2: 0
+
+}
+
 export async function beforeAllE2e() {
   await initializeTestDataSource();
   const repo = new UserRepository();
@@ -49,17 +158,245 @@ export async function beforeAllE2e() {
     TEST_USERS.viewer.password,
     TEST_USERS.viewer.type
   );
+
+  //Create the 2 networks
   const networkRepo = new NetworkRepository();
-  const net1: NetworkDAO = await networkRepo.createNetwork(
+  const net1_created = await networkRepo.createNetwork(
     TEST_NETWORKS.network1.networkCode,
     TEST_NETWORKS.network1.networkName,
     TEST_NETWORKS.network1.networkDescription
   );
-  await networkRepo.createNetwork(
+  expect(net1_created).toBeDefined();
+  expect(net1_created.networkCode).toBe(TEST_NETWORKS.network1.networkCode);
+  expect(net1_created.networkName).toBe(TEST_NETWORKS.network1.networkName);
+  expect(net1_created.networkDescription).toBe(
+    TEST_NETWORKS.network1.networkDescription
+  );
+  const net2_created = await networkRepo.createNetwork(
     TEST_NETWORKS.network2.networkCode,
     TEST_NETWORKS.network2.networkName,
     TEST_NETWORKS.network2.networkDescription
   );
+  expect(net2_created).toBeDefined();
+  expect(net2_created.networkCode).toBe(TEST_NETWORKS.network2.networkCode);
+  expect(net2_created.networkName).toBe(TEST_NETWORKS.network2.networkName);
+  expect(net2_created.networkDescription).toBe(
+    TEST_NETWORKS.network2.networkDescription
+  );
+  
+
+  //Create the 4 gateways
+  const gatewayRepo = new GatewayRepository();
+  const gw1net1_created = await gatewayRepo.createGateway(
+    TEST_GATEWAYS.gateway1_Net1.networkCode,
+    TEST_GATEWAYS.gateway1_Net1.gatewayMac,
+    TEST_GATEWAYS.gateway1_Net1.gatewayName,
+    TEST_GATEWAYS.gateway1_Net1.gatewayDescription
+  );
+  expect(gw1net1_created).toBeDefined();
+  expect(gw1net1_created.gatewayMac).toBe(TEST_GATEWAYS.gateway1_Net1.gatewayMac);
+  expect(gw1net1_created.gatewayName).toBe(TEST_GATEWAYS.gateway1_Net1.gatewayName);
+  expect(gw1net1_created.gatewayDescription).toBe(
+    TEST_GATEWAYS.gateway1_Net1.gatewayDescription
+  );
+
+  const gw2net1_created = await gatewayRepo.createGateway(
+    TEST_GATEWAYS.gateway2_Net1.networkCode,
+    TEST_GATEWAYS.gateway2_Net1.gatewayMac,
+    TEST_GATEWAYS.gateway2_Net1.gatewayName,
+    TEST_GATEWAYS.gateway2_Net1.gatewayDescription
+  );
+  expect(gw2net1_created).toBeDefined();
+  expect(gw2net1_created.gatewayMac).toBe(TEST_GATEWAYS.gateway2_Net1.gatewayMac);
+  expect(gw2net1_created.gatewayName).toBe(TEST_GATEWAYS.gateway2_Net1.gatewayName);
+  expect(gw2net1_created.gatewayDescription).toBe(
+    TEST_GATEWAYS.gateway2_Net1.gatewayDescription
+  );
+
+  const gw1net2_created = await gatewayRepo.createGateway(
+    TEST_GATEWAYS.gateway1_Net2.networkCode,
+    TEST_GATEWAYS.gateway1_Net2.gatewayMac,
+    TEST_GATEWAYS.gateway1_Net2.gatewayName,
+    TEST_GATEWAYS.gateway1_Net2.gatewayDescription
+  );
+  expect(gw1net2_created).toBeDefined();
+  expect(gw1net2_created.gatewayMac).toBe(TEST_GATEWAYS.gateway1_Net2.gatewayMac);
+  expect(gw1net2_created.gatewayName).toBe(TEST_GATEWAYS.gateway1_Net2.gatewayName);
+  expect(gw1net2_created.gatewayDescription).toBe(
+    TEST_GATEWAYS.gateway1_Net2.gatewayDescription
+  );
+
+  const gw2net2_created = await gatewayRepo.createGateway(
+    TEST_GATEWAYS.gateway2_Net2.networkCode,
+    TEST_GATEWAYS.gateway2_Net2.gatewayMac,
+    TEST_GATEWAYS.gateway2_Net2.gatewayName,
+    TEST_GATEWAYS.gateway2_Net2.gatewayDescription
+  );
+  expect(gw2net2_created).toBeDefined();
+  expect(gw2net2_created.gatewayMac).toBe(TEST_GATEWAYS.gateway2_Net2.gatewayMac);
+  expect(gw2net2_created.gatewayName).toBe(TEST_GATEWAYS.gateway2_Net2.gatewayName);
+  expect(gw2net2_created.gatewayDescription).toBe(
+    TEST_GATEWAYS.gateway2_Net2.gatewayDescription
+  );
+
+  //Create the sensors
+  const sensorRepo = new SensorRepository();
+  const s1gw1net1_created = await sensorRepo.createSensor(
+    TEST_SENSORS.sensor1_gateway1_Net1.networkCode,
+    TEST_SENSORS.sensor1_gateway1_Net1.gatewayMac,
+    TEST_SENSORS.sensor1_gateway1_Net1.sensorMac,
+    TEST_SENSORS.sensor1_gateway1_Net1.sensorName,
+    TEST_SENSORS.sensor1_gateway1_Net1.sensorDescription,
+    TEST_SENSORS.sensor1_gateway1_Net1.sensorVariable,
+    TEST_SENSORS.sensor1_gateway1_Net1.sensorUnit
+  );
+  expect(s1gw1net1_created).toBeDefined();
+  expect(s1gw1net1_created.sensorMac).toBe(
+    TEST_SENSORS.sensor1_gateway1_Net1.sensorMac
+  );
+  expect(s1gw1net1_created.sensorName).toBe(
+    TEST_SENSORS.sensor1_gateway1_Net1.sensorName
+  );
+  expect(s1gw1net1_created.sensorDescription).toBe(
+    TEST_SENSORS.sensor1_gateway1_Net1.sensorDescription
+  );
+  expect(s1gw1net1_created.sensorVariable).toBe(
+    TEST_SENSORS.sensor1_gateway1_Net1.sensorVariable
+  );
+  expect(s1gw1net1_created.sensorUnit).toBe(
+    TEST_SENSORS.sensor1_gateway1_Net1.sensorUnit
+  );
+  
+  const s2gw1net1_created = await sensorRepo.createSensor(
+    TEST_SENSORS.sensor2_gateway1_Net1.networkCode,
+    TEST_SENSORS.sensor2_gateway1_Net1.gatewayMac,
+    TEST_SENSORS.sensor2_gateway1_Net1.sensorMac,
+    TEST_SENSORS.sensor2_gateway1_Net1.sensorName,
+    TEST_SENSORS.sensor2_gateway1_Net1.sensorDescription,
+    TEST_SENSORS.sensor2_gateway1_Net1.sensorVariable,
+    TEST_SENSORS.sensor2_gateway1_Net1.sensorUnit
+  );
+  expect(s2gw1net1_created).toBeDefined();
+  expect(s2gw1net1_created.sensorMac).toBe(
+    TEST_SENSORS.sensor2_gateway1_Net1.sensorMac
+  );
+  expect(s2gw1net1_created.sensorName).toBe(
+    TEST_SENSORS.sensor2_gateway1_Net1.sensorName
+  );
+  expect(s2gw1net1_created.sensorDescription).toBe(
+    TEST_SENSORS.sensor2_gateway1_Net1.sensorDescription
+  );
+  expect(s2gw1net1_created.sensorVariable).toBe(
+    TEST_SENSORS.sensor2_gateway1_Net1.sensorVariable
+  );
+  expect(s2gw1net1_created.sensorUnit).toBe(
+    TEST_SENSORS.sensor2_gateway1_Net1.sensorUnit
+  );
+
+  const s1gw2net1_created = await sensorRepo.createSensor(
+    TEST_SENSORS.sensor1_gateway2_Net1.networkCode,
+    TEST_SENSORS.sensor1_gateway2_Net1.gatewayMac,
+    TEST_SENSORS.sensor1_gateway2_Net1.sensorMac,
+    TEST_SENSORS.sensor1_gateway2_Net1.sensorName,
+    TEST_SENSORS.sensor1_gateway2_Net1.sensorDescription,
+    TEST_SENSORS.sensor1_gateway2_Net1.sensorVariable,
+    TEST_SENSORS.sensor1_gateway2_Net1.sensorUnit
+  );
+  expect(s1gw2net1_created).toBeDefined();
+  expect(s1gw2net1_created.sensorMac).toBe(
+    TEST_SENSORS.sensor1_gateway2_Net1.sensorMac
+  );
+  expect(s1gw2net1_created.sensorName).toBe(
+    TEST_SENSORS.sensor1_gateway2_Net1.sensorName
+  );
+  expect(s1gw2net1_created.sensorDescription).toBe(
+    TEST_SENSORS.sensor1_gateway2_Net1.sensorDescription
+  );
+  expect(s1gw2net1_created.sensorVariable).toBe(
+    TEST_SENSORS.sensor1_gateway2_Net1.sensorVariable
+  );
+  expect(s1gw2net1_created.sensorUnit).toBe(
+    TEST_SENSORS.sensor1_gateway2_Net1.sensorUnit
+  );
+
+  const s1gw1net2_created = await sensorRepo.createSensor(
+    TEST_SENSORS.sensor1_gateway1_Net2.networkCode,
+    TEST_SENSORS.sensor1_gateway1_Net2.gatewayMac,
+    TEST_SENSORS.sensor1_gateway1_Net2.sensorMac,
+    TEST_SENSORS.sensor1_gateway1_Net2.sensorName,
+    TEST_SENSORS.sensor1_gateway1_Net2.sensorDescription,
+    TEST_SENSORS.sensor1_gateway1_Net2.sensorVariable,
+    TEST_SENSORS.sensor1_gateway1_Net2.sensorUnit
+  );
+  expect(s1gw1net2_created).toBeDefined();
+  expect(s1gw1net2_created.sensorMac).toBe(
+    TEST_SENSORS.sensor1_gateway1_Net2.sensorMac
+  );
+  expect(s1gw1net2_created.sensorName).toBe(
+    TEST_SENSORS.sensor1_gateway1_Net2.sensorName
+  );
+  expect(s1gw1net2_created.sensorDescription).toBe(
+    TEST_SENSORS.sensor1_gateway1_Net2.sensorDescription
+  );
+  expect(s1gw1net2_created.sensorVariable).toBe(
+    TEST_SENSORS.sensor1_gateway1_Net2.sensorVariable
+  );
+  expect(s1gw1net2_created.sensorUnit).toBe(
+    TEST_SENSORS.sensor1_gateway1_Net2.sensorUnit
+  );
+
+  const s2gw1net2_created = await sensorRepo.createSensor(
+    TEST_SENSORS.sensor2_gateway1_Net2.networkCode,
+    TEST_SENSORS.sensor2_gateway1_Net2.gatewayMac,
+    TEST_SENSORS.sensor2_gateway1_Net2.sensorMac,
+    TEST_SENSORS.sensor2_gateway1_Net2.sensorName,
+    TEST_SENSORS.sensor2_gateway1_Net2.sensorDescription,
+    TEST_SENSORS.sensor2_gateway1_Net2.sensorVariable,
+    TEST_SENSORS.sensor2_gateway1_Net2.sensorUnit
+  );
+  expect(s2gw1net2_created).toBeDefined();
+  expect(s2gw1net2_created.sensorMac).toBe(
+    TEST_SENSORS.sensor2_gateway1_Net2.sensorMac
+  );
+  expect(s2gw1net2_created.sensorName).toBe(
+    TEST_SENSORS.sensor2_gateway1_Net2.sensorName
+  );
+  expect(s2gw1net2_created.sensorDescription).toBe(
+    TEST_SENSORS.sensor2_gateway1_Net2.sensorDescription
+  );
+  expect(s2gw1net2_created.sensorVariable).toBe(
+    TEST_SENSORS.sensor2_gateway1_Net2.sensorVariable
+  );
+  expect(s2gw1net2_created.sensorUnit).toBe(
+    TEST_SENSORS.sensor2_gateway1_Net2.sensorUnit
+  );
+
+  const s3_gw1net2_created = await sensorRepo.createSensor(
+    TEST_SENSORS.sensor3_gateway1_Net2.networkCode,
+    TEST_SENSORS.sensor3_gateway1_Net2.gatewayMac,
+    TEST_SENSORS.sensor3_gateway1_Net2.sensorMac,
+    TEST_SENSORS.sensor3_gateway1_Net2.sensorName,
+    TEST_SENSORS.sensor3_gateway1_Net2.sensorDescription,
+    TEST_SENSORS.sensor3_gateway1_Net2.sensorVariable,
+    TEST_SENSORS.sensor3_gateway1_Net2.sensorUnit
+  );
+  expect(s3_gw1net2_created).toBeDefined();
+  expect(s3_gw1net2_created.sensorMac).toBe(
+    TEST_SENSORS.sensor3_gateway1_Net2.sensorMac
+  );
+  expect(s3_gw1net2_created.sensorName).toBe(
+    TEST_SENSORS.sensor3_gateway1_Net2.sensorName
+  );
+  expect(s3_gw1net2_created.sensorDescription).toBe(
+    TEST_SENSORS.sensor3_gateway1_Net2.sensorDescription
+  );
+  expect(s3_gw1net2_created.sensorVariable).toBe(
+    TEST_SENSORS.sensor3_gateway1_Net2.sensorVariable
+  );
+  expect(s3_gw1net2_created.sensorUnit).toBe(
+    TEST_SENSORS.sensor3_gateway1_Net2.sensorUnit
+  );
+
 }
 export async function afterAllE2e() {
   await closeTestDataSource();
