@@ -35,9 +35,8 @@ describe("Gateway Routes Integration Tests", () => {
     it("get all gateways of a network - no nested entities", async () => {
 
         const mockedGatewayDTO0: GatewayDTO = {
-            macAddress: "00:00:00:00:00:01",
-            name: "Gateway 1",
-            description: "Test Gateway",
+            macAddress: "00:00:00:00:00:01"
+            //just macAddress is required
         };
 
         const mockedGatewayDTO1: GatewayDTO = {

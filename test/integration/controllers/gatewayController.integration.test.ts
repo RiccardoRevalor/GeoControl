@@ -26,10 +26,11 @@ describe("GatewayController integration", () => {
             sensors: [] //no sensors attached to the gateway
         };
 
+        //test nullable name and description
         const fakeGatewayDAO1: GatewayDAO = {
             gatewayMac: "00:00:00:00:00:02",
-            gatewayName: "Test Gateway 2",
-            gatewayDescription: "This is a test gateway 2",
+            gatewayName: null,
+            gatewayDescription: null,
             network: null, //network (uppper relatrionship) is not eagerly loaed by the gateway repository
             sensors: [] //no sensors attached to the gateway
         };
@@ -51,8 +52,8 @@ describe("GatewayController integration", () => {
         };
         const expectedDTO1: GatewayDTO = {
             macAddress: fakeGatewayDAO1.gatewayMac,
-            name: fakeGatewayDAO1.gatewayName,
-            description: fakeGatewayDAO1.gatewayDescription,
+            //name is null, so removed
+            //description is null, so removed
             //sensors is null, so removed
         };
 
@@ -93,11 +94,11 @@ describe("GatewayController integration", () => {
 
         fakeGatewayDAO0.sensors.push(fakeSensorDAO0);
 
-
+        //test nullable name and description
         const fakeGatewayDAO1: GatewayDAO = {
             gatewayMac: "00:00:00:00:00:02",
-            gatewayName: "Test Gateway 2",
-            gatewayDescription: "This is a test gateway 2",
+            gatewayName: null,
+            gatewayDescription: null,
             network: null, //network (uppper relatrionship) is not eagerly loaed by the gateway repository
             sensors: [] //no sensors attached to the gateway
         };
@@ -147,8 +148,8 @@ describe("GatewayController integration", () => {
 
         const expectedDTO1: GatewayDTO = {
             macAddress: fakeGatewayDAO1.gatewayMac,
-            name: fakeGatewayDAO1.gatewayName,
-            description: fakeGatewayDAO1.gatewayDescription,
+            //name is null, so removed
+            //description is null, so removed
             sensors: [
                 {
                     macAddress: fakeSensorDAO1.sensorMac,

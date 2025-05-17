@@ -27,7 +27,13 @@ export const TEST_NETWORKS = {
     networkName: "Network 2",
     networkDescription: "zigbee network",
   },
-  length: 2,
+  //empty network for testing purposes
+  network3: {
+    networkCode: "NET03",
+    networkName: "Network 3",
+    networkDescription: "Empty network",
+  },
+  length: 3,
 };
 
 //gateways for e2e tests
@@ -62,7 +68,8 @@ export const TEST_GATEWAYS = {
 
   length: 4,
   length_NET1: 2,
-  length_NET2: 2
+  length_NET2: 2,
+  length_NET3: 0
 
 }
 
@@ -133,6 +140,7 @@ export const TEST_SENSORS = {
   length: 5,
   length_NET1: 3,
   length_NET2: 3,
+  length_NET3: 0,
   length_NET1_gateway1: 2,
   length_NET1_gateway2: 1,
   length_NET2_gateway1: 3,
@@ -159,7 +167,7 @@ export async function beforeAllE2e() {
     TEST_USERS.viewer.type
   );
 
-  //Create the 2 networks
+  //Create the 3 networks
   const networkRepo = new NetworkRepository();
   const net1_created = await networkRepo.createNetwork(
     TEST_NETWORKS.network1.networkCode,
@@ -183,22 +191,26 @@ export async function beforeAllE2e() {
   expect(net2_created.networkDescription).toBe(
     TEST_NETWORKS.network2.networkDescription
   );
+
+  const net3_created = await networkRepo.createNetwork(
+    TEST_NETWORKS.network3.networkCode,
+    TEST_NETWORKS.network3.networkName,
+    TEST_NETWORKS.network3.networkDescription
+  );
+  expect(net3_created).toBeDefined();
+  expect(net3_created.networkCode).toBe(TEST_NETWORKS.network3.networkCode);
+  expect(net3_created.networkName).toBe(TEST_NETWORKS.network3.networkName);
   
 
   //Create the 4 gateways
   const gatewayRepo = new GatewayRepository();
   const gw1net1_created = await gatewayRepo.createGateway(
     TEST_GATEWAYS.gateway1_Net1.networkCode,
-    TEST_GATEWAYS.gateway1_Net1.gatewayMac,
-    TEST_GATEWAYS.gateway1_Net1.gatewayName,
-    TEST_GATEWAYS.gateway1_Net1.gatewayDescription
+    TEST_GATEWAYS.gateway1_Net1.gatewayMac
   );
   expect(gw1net1_created).toBeDefined();
   expect(gw1net1_created.gatewayMac).toBe(TEST_GATEWAYS.gateway1_Net1.gatewayMac);
-  expect(gw1net1_created.gatewayName).toBe(TEST_GATEWAYS.gateway1_Net1.gatewayName);
-  expect(gw1net1_created.gatewayDescription).toBe(
-    TEST_GATEWAYS.gateway1_Net1.gatewayDescription
-  );
+ 
 
   const gw2net1_created = await gatewayRepo.createGateway(
     TEST_GATEWAYS.gateway2_Net1.networkCode,

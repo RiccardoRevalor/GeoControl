@@ -1,7 +1,7 @@
 /**
  * GatewayDAO.ts
  * Creation date: 2025-05-01
- * Last revision date: 2025-05-01
+ * Last revision date: 2025-05-17 -> set nullable: true for name, description
  * SWE Group 54
  */
 import { Entity, PrimaryColumn, Column, ManyToOne, JoinColumn, OneToMany } from "typeorm";
@@ -16,11 +16,11 @@ export class GatewayDAO {
     gatewayMac: string;
 
     //Gateway name
-    @Column({ nullable: false, length: 255 })
+    @Column({ nullable: true, length: 255 })
     gatewayName: string;
 
     //Gateway description
-    @Column({ nullable: false, length: 255 })
+    @Column({ nullable: true, length: 255 })
     gatewayDescription: string;
 
     /**

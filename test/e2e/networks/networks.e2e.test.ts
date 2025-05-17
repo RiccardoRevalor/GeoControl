@@ -5,6 +5,7 @@
  * SWE Group 54
  */
 
+//NOT FULL, JUST TO TEST THE STACK ONCE 
 
 import request from "supertest";
 import { app } from "@app"; //this is the REAL express server

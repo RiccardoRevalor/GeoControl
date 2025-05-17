@@ -62,8 +62,8 @@ export interface IGatewayRepository {
     createGateway(
         networkCode: string,
         gatewayMac: string,
-        gatewayName: string,
-        gatewayDescription: string
+        gatewayName?: string,
+        gatewayDescription?: string
     ): Promise<GatewayDAO>;
 
 
@@ -189,17 +189,9 @@ export class GatewayRepository implements IGatewayRepository {
     async createGateway(
         networkCode: string,
         gatewayMac: string,
-        gatewayName: string,
-        gatewayDescription: string
+        gatewayName?: string,
+        gatewayDescription?: string
     ): Promise<GatewayDAO> {
-
-        //check if gateways with the same gatewayMac already exists
-        //if so, throw a ConflictError since the gateway cannot be created with the same gatewayMac of an already existing other gateway
-        throwConflictIfFound(
-            await this.repo.find({ where: { gatewayMac } }),
-            () => true,
-            `Entity with code '${gatewayMac}' already exists`
-        );
 
         //check if the network with the given networkCode exists
         //if not, throw a NotFoundError since the gateway cannot be created without a network
@@ -209,11 +201,19 @@ export class GatewayRepository implements IGatewayRepository {
             throw new NotFoundError(`Entity not found`);
         }
 
+        //check if gateways with the same gatewayMac already exists
+        //if so, throw a ConflictError since the gateway cannot be created with the same gatewayMac of an already existing other gateway
+        throwConflictIfFound(
+            await this.repo.find({ where: { gatewayMac } }),
+            () => true,
+            `Entity with code '${gatewayMac}' already exists`
+        );
+
         //create the new gateway
         const newGateway = new GatewayDAO();
         newGateway.gatewayMac = gatewayMac;
-        newGateway.gatewayName = gatewayName;
-        newGateway.gatewayDescription = gatewayDescription;
+        if (gatewayName) newGateway.gatewayName = gatewayName;
+        if (gatewayDescription) newGateway.gatewayDescription = gatewayDescription;
         //set the foreign key networkCode in the new gateway, this is done by setting the network property of the new gateway to the network object we just retrieved from the database
         newGateway.network = network;
 

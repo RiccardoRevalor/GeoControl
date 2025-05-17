@@ -26,7 +26,7 @@ app.use(
     apiSpec: CONFIG.SWAGGER_V1_FILE_PATH, //take the swagger 
     //as of now the policy is: validate all requests from the client, do not validate responses from the server
     validateRequests: true,
-    validateResponses: false, 
+    validateResponses: true, //set to to true in development, false in production
   }),
 );
 

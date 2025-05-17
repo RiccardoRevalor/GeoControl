@@ -316,8 +316,8 @@ describe(`GET - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
 
         expect(resGet.body.gateways[0]).toBeDefined();
         expect(resGet.body.gateways[0].macAddress).toBe(TEST_GATEWAYS.gateway1_Net1.gatewayMac);
-        expect(resGet.body.gateways[0].name).toBe(TEST_GATEWAYS.gateway1_Net1.gatewayName);
-        expect(resGet.body.gateways[0].description).toBe(TEST_GATEWAYS.gateway1_Net1.gatewayDescription);
+        expect(resGet.body.gateways[0].name).toBeUndefined();
+        expect(resGet.body.gateways[0].description).toBeUndefined();
         expect(resGet.body.gateways[1]).toBeDefined();
         expect(resGet.body.gateways[1].macAddress).toBe(TEST_GATEWAYS.gateway2_Net1.gatewayMac);
         expect(resGet.body.gateways[1].name).toBe(TEST_GATEWAYS.gateway2_Net1.gatewayName);
