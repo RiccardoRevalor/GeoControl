@@ -290,6 +290,38 @@ describe("NetworkController integration", () => {
 
     });
 
+    it("getNetworkByNetworkCode - test nullable fields - mapperService integration", async () => {
+        //test nullable fields: name, description
+        //repo will assign them to null
+        //mock the NetworkDAO
+        const fakeNetworkDAO: NetworkDAO = {
+            networkCode: "testNetwork",
+            networkName: null, //NULL in DB
+            networkDescription: null, //NULL in DB
+            gateways: [] 
+        };
+
+        const expectedNetworkDTO: NetworkDTO = {
+            code: fakeNetworkDAO.networkCode,
+        };
+
+        //mock te resolved value of the getAllNetworks method
+        //it will return the network DAO
+        (NetworkRepository as jest.Mock).mockImplementation(() => ({
+            getNetworkByNetworkCode: jest.fn().mockResolvedValue(fakeNetworkDAO)
+        }));
+
+        //now, it's the mapper service duty to map the DAOs to DTOs
+        //this is called by the controller function
+        const result = await networkController.getNetworkByNetworkCode(fakeNetworkDAO.networkCode);
+
+        expect(result).toBeDefined();
+        expect(result).toEqual(expectedNetworkDTO);
+        expect(result).not.toHaveProperty("name");
+        expect(result).not.toHaveProperty("description");
+
+    });
+
         
     it("updateNetwork - no nested gateways - mapperService integration", async () => {
         //mock the NetworkDAO

@@ -289,6 +289,42 @@ describe("GatewayController integration", () => {
         expect(result.sensors[0]).toEqual(expectedDTO.sensors[0]);
     });
 
+    it("getGatewayByNetworkCodeGatewayMac - test nullable fields", async () => {
+        //gateway with null name and description
+        //the repo will assign null to the name and description
+        const fakeGatewayDAO: GatewayDAO = {
+            gatewayMac: "00:00:00:00:00:01",
+            gatewayName: null, //NULL in DB
+            gatewayDescription: null, //NULL in DB
+            network: null, 
+            sensors: [] 
+        };
+
+        //mock the GatewayRepository
+        //getAllGatewaysByNetworkCode return Promise<GatewayDAO[]>
+        (GatewayRepository as jest.Mock).mockImplementation(() => ({
+            getGatewayByNetworkCodeGatewayMac: jest.fn().mockResolvedValue(fakeGatewayDAO)
+        }));
+
+        //the controller received this from the repository
+        //the it callls the mapperService to map the GatewayDAO to GatewayDTO
+        const expectedDTO: GatewayDTO = {
+            macAddress: fakeGatewayDAO.gatewayMac,
+            //name is null, so removed
+            //description is null, so removed
+            //sensors is null, so removed
+        };
+
+        //call the controller
+        const result = await gatewayController.getGatewayByNetworkCodeGatewayMac("networkCode", "gatewayMac");
+
+        //check the result
+        expect(result).toEqual(expectedDTO);
+        expect(result).not.toHaveProperty("name");
+        expect(result).not.toHaveProperty("description");
+
+    });
+
     it("create gateway: no sensors - mapperService integration", async () => {
         //the controller receives the gatewayDTO from the request
         const fakeGatewayDTO: GatewayDTO = {
