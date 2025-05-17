@@ -354,7 +354,25 @@ describe(`GET - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
 
 
     });
-    /*
+
+    it("get network - test nullable fields (Admin)", async () => {
+        //NET03 has just the networkCode, all the other fields are null in db
+        //so they should not be propagated at all in the response
+
+        const resGet = await request(app)
+            .get(`${CONFIG.ROUTES.V1_NETWORKS}/NET03`)
+            .set("Authorization", `Bearer ${tokenAdmin}`);
+
+        //res should return status 200 and the network
+        expect(resGet.status).toBe(200);
+        expect(resGet.body).toBeDefined();
+        expect(resGet.body.code).toBe(TEST_NETWORKS.network3.networkCode);
+        expect(resGet.body).not.toHaveProperty("name");
+        expect(resGet.body).not.toHaveProperty("description");
+
+
+    });
+    
     it("get network - 401 Unauthorized (Admin)", async () => {
         const testReqBody = {
             code: "testNetworkCode2_fulle2e",
@@ -990,6 +1008,6 @@ describe(`DELETE - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
         //not found, since the network was already deleted
         expect(res.status).toBe(404);
         expect(res.body).toBeDefined();
-    });*/
+    });
 
 });

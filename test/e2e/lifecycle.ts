@@ -28,10 +28,9 @@ export const TEST_NETWORKS = {
     networkDescription: "zigbee network",
   },
   //empty network for testing purposes
+  //test nullable fields
   network3: {
-    networkCode: "NET03",
-    networkName: "Network 3",
-    networkDescription: "Empty network",
+    networkCode: "NET03"
   },
   length: 3,
 };
@@ -193,13 +192,10 @@ export async function beforeAllE2e() {
   );
 
   const net3_created = await networkRepo.createNetwork(
-    TEST_NETWORKS.network3.networkCode,
-    TEST_NETWORKS.network3.networkName,
-    TEST_NETWORKS.network3.networkDescription
+    TEST_NETWORKS.network3.networkCode
   );
   expect(net3_created).toBeDefined();
   expect(net3_created.networkCode).toBe(TEST_NETWORKS.network3.networkCode);
-  expect(net3_created.networkName).toBe(TEST_NETWORKS.network3.networkName);
   
 
   //Create the 4 gateways
