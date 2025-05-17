@@ -61,6 +61,23 @@ describe("NetworkRepository: SQLite in-memory", () => {
 
     });
 
+    it("create a network - test nullable fields", async () => {
+        //create a network with null name and description
+        const network = await repo.createNetwork("networkCode1", undefined, undefined);
+        expect(network).toBeDefined();
+        expect(network.networkCode).toBe("networkCode1");
+        expect(network.networkName).toBe(null);
+        expect(network.networkDescription).toBe(null);
+
+        //retrieve the newly created network from the database
+        const found = await repo.getNetworkByNetworkCode("networkCode1");
+        expect(found).toBeDefined();
+        expect(found.networkCode).toBe("networkCode1");
+        expect(found.networkName).toBe(null);
+        expect(found.networkDescription).toBe(null);
+
+    });
+
     it("get network by networkCode", async () => {
         //create a network to retrieve
         const network = await repo.createNetwork("networkCode1", "Network Name", "Description 1");

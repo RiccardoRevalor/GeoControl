@@ -92,6 +92,41 @@ describe("GatewayRepository - SQLite in memory", () => {
 
     });
 
+    it("create a gateway - test nullable fields", async () => {
+        //create a new gateway belonging to the network created in the beforeEach
+        const newGateway = await repo.createGateway(
+            alreadyCreatedNetwork.networkCode,
+            "gatewayMac",
+            undefined, //gatewayName is optional
+            undefined //gatewayDescription is optional
+        );
+
+        expect(newGateway).toBeDefined();
+        expect(newGateway.gatewayMac).toBe("gatewayMac");
+        expect(newGateway.gatewayName).toBe(null);
+        expect(newGateway.gatewayDescription).toBe(null);
+
+        //check if the gateway is linked to the network
+        expect(newGateway.network).toBeDefined();
+        expect(newGateway.network.networkCode).toBe(alreadyCreatedNetwork.networkCode);
+        expect(newGateway.network.networkName).toBe(alreadyCreatedNetwork.networkName);
+        expect(newGateway.network.networkDescription).toBe(alreadyCreatedNetwork.networkDescription);
+
+        //now get the gateway by networkCode and gatewayMac
+        const foundGateway = await repo.getGatewayByNetworkCodeGatewayMac(
+            alreadyCreatedNetwork.networkCode,
+            newGateway.gatewayMac,
+            false
+        );
+
+        expect(foundGateway).toBeDefined();
+        expect(foundGateway.gatewayMac).toBe("gatewayMac");
+        expect(foundGateway.gatewayName).toBe(null);
+        expect(foundGateway.gatewayDescription).toBe(null);
+
+
+    });
+
     it("create a gateway - conflict error", async () => {
         //create a new gateway belonging to the network created in the beforeEach
         const newGateway = await repo.createGateway(

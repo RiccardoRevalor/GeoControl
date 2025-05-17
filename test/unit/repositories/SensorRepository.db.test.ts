@@ -111,6 +111,38 @@ describe("SensorRepository - SQLite in memory", () => {
 
     });
 
+    it("create a sensor - test nullable fields", async () => {
+        //all fields except sensorMac are optional, so we can create a sensor with only the sensorMac
+        const sensor = await sensorRepo.createSensor(
+            alreadyCreatedNetwork.networkCode,
+            alreadyCreatedGateway.gatewayMac,
+            "00:00:00:00:00:02"
+            //here it's like having many undefined...
+        );
+
+        expect(sensor).toBeDefined();
+        expect(sensor.sensorMac).toBe("00:00:00:00:00:02");
+        expect(sensor.sensorName).toBe(null);
+        expect(sensor.sensorDescription).toBe(null);
+        expect(sensor.sensorVariable).toBe(null);
+        expect(sensor.sensorUnit).toBe(null);
+
+        //retrieve the sensor by networkCode, gatewayMac and sensorMac
+        const retrievedSensor = await sensorRepo.getSensorByNetworkCodeGatewayMacSensorMac(
+            alreadyCreatedNetwork.networkCode,
+            alreadyCreatedGateway.gatewayMac,
+            sensor.sensorMac,
+            false
+        );
+
+        expect(retrievedSensor).toBeDefined();
+        expect(retrievedSensor.sensorMac).toBe(sensor.sensorMac);
+        expect(retrievedSensor.sensorName).toBe(null);
+        expect(retrievedSensor.sensorDescription).toBe(null);
+        expect(retrievedSensor.sensorVariable).toBe(null);
+        expect(retrievedSensor.sensorUnit).toBe(null);
+    });
+
     it("create a sensor - conflict error", async () => {
         //create a new sensor attached to the gateway created in the beforeEach, which is attached to the network created in the beforeEach
         const sensor = await sensorRepo.createSensor(
