@@ -1,7 +1,6 @@
 import { NetworkRepository } from "@repositories/NetworkRepository";
 import { GatewayRepository } from "@repositories/GatewayRepository";
-import { SensorRepository } from "@repositories/SensorRepository";
-import { MeasurementRepository } from "@repositories/MeasurementRepository";
+import { MeasurementRepository, SensorRepository } from "@repositories/index";
 import { NetworkDAO } from "@dao/NetworkDAO";
 import { GatewayDAO } from "@dao/GatewayDAO";
 import { SensorDAO } from "@dao/SensorDAO";
@@ -9,6 +8,7 @@ import { MeasurementDAO } from "@dao/MeasurementDAO";
 import { NotFoundError } from "@models/errors/NotFoundError";
 import { ConflictError } from "@models/errors/ConflictError";
 import { Between, In } from "typeorm";
+import { AppDataSource } from "@database";
 
 
 const mockFind = jest.fn();
@@ -28,6 +28,7 @@ jest.mock("@database", () => ({
     })
   }
 }));
+
 
 
 describe("MeasurementRepository: mocked database", () => {
@@ -356,8 +357,11 @@ describe("MeasurementRepository: mocked database", () => {
             find: mockFind,
         };
         
-        // Expect the call to throw EntityNotFoundError
-        await expect(repo.getMeasurementsBySensor("networkCode1", "11:11:11:11:11:11", "33:33:33:33:33:33", startDate, endDate)).rejects.toThrow(NotFoundError);
+        //Expect the method to return an empty array
+        const result = await repo.getMeasurementsBySensor("networkCode1", "11:11:11:11:11:11", "33:33:33:33:33:33", startDate, endDate);
+        expect(result).toBeDefined();
+        expect(result.length).toBe(0);
+        expect(result).toEqual([]);
 
         // Verify query builder behavior
         expect(mockFind).toHaveBeenCalledWith({
@@ -377,60 +381,74 @@ describe("MeasurementRepository: mocked database", () => {
     });
     });
 
-    it("getMeasurementsBySensor: throws EntityNotFoundError when no sensor matches network/gateway/sensor", async () => {
+    it("getMeasurementsBySensor - test just one date", async () => {
+        // Set up the sensor and its hierarchy
+        const sensor = new SensorDAO();
+        sensor.sensorMac = "33:33:33:33:33:33";
+        sensor.sensorName = "Sensor Name 1";
+        sensor.sensorDescription = "Sensor Description 1";
+        sensor.sensorVariable = "Temperature";
+        sensor.sensorUnit = "Celsius";
+
+        sensor.gateway = new GatewayDAO();
+        sensor.gateway.gatewayMac = "11:11:11:11:11:11";
+        sensor.gateway.gatewayName = "Gateway Name 1";
+        sensor.gateway.gatewayDescription = "G Description 1";
+
+        sensor.gateway.network = new NetworkDAO();
+        sensor.gateway.network.networkCode = "networkCode1";
+        sensor.gateway.network.networkName = "Network Name";
+        sensor.gateway.network.networkDescription = "Description 1";
+
+        // Measurements
+        const measurement1 = new MeasurementDAO();
+        measurement1.createdAt = new Date("2025-05-01T10:00:00Z");
+        measurement1.value = 25.5;
+        measurement1.sensor = sensor;
+
+        const measurement2 = new MeasurementDAO();
+        measurement2.createdAt = new Date("2025-05-01T11:00:00Z");
+        measurement2.value = 26.0;
+        measurement2.sensor = sensor;
+
+        const mockMeasurements = [measurement1, measurement2];
+        mockFind.mockResolvedValue(mockMeasurements);
+
+        //mock sensor repo findOne to return the sensor
+        const mockSensorFindOne = (AppDataSource.getRepository(SensorDAO).findOne as jest.Mock);
+        mockSensorFindOne.mockResolvedValue(sensor);
+
+        (repo as any).MeasurementRepo = {
+            find: mockFind,
+        };
+
+        // Call the method with just startDate
+        const startDate = new Date("2025-05-01T00:00:00Z");
+        const result = await repo.getMeasurementsBySensor("networkCode1", "11:11:11:11:11:11", "33:33:33:33:33:33", startDate);
+
+        expect(result).toBeDefined();
+        expect(result.length).toBe(2);
+        expect(result[0].value).toBe(25.5);
+        expect(result[1].value).toBe(26.0);
+        expect(result[0].sensor.sensorMac).toBe("33:33:33:33:33:33");
+        expect(result[1].sensor.sensorMac).toBe("33:33:33:33:33:33");
         
-        mockFind.mockResolvedValue([]);
+
+
+        //now just endDate
+        const endDate = new Date("2025-05-01T23:59:59Z");
+
+        const result2 = await repo.getMeasurementsBySensor("networkCode1", "11:11:11:11:11:11", "33:33:33:33:33:33", undefined, endDate);
+        expect(result2).toBeDefined();
+        expect(result2.length).toBe(2);
+        expect(result2[0].value).toBe(25.5);
+        expect(result2[1].value).toBe(26.0);
+        expect(result2[0].sensor.sensorMac).toBe("33:33:33:33:33:33");
+        expect(result2[1].sensor.sensorMac).toBe("33:33:33:33:33:33");
+
     
-        (repo as any).MeasurementRepo = {
-            find: mockFind,
-        };
-    
-        await expect(repo.getMeasurementsBySensor("invalidNetworkCode", "invalidGatewayMac", "invalidSensorMac")).rejects.toThrow(NotFoundError);
-    
-        expect(mockFind).toHaveBeenCalledWith({
-        where: {
-            sensor: {
-                sensorMac: "invalidSensorMac",
-                gateway: {
-                    gatewayMac: "invalidGatewayMac",
-                    network: {
-                        networkCode: "invalidNetworkCode",
-                    },
-                },
-            },
-        },
-        relations: ["sensor", "sensor.gateway", "sensor.gateway.network"],
-    });
     });
 
-    it("getMeasurementsBySensor: throws EntityNotFoundError for invalid date range (startDate > endDate)", async () => {
-        mockFind.mockResolvedValue([]); // Simula nessun risultato
-
-        (repo as any).MeasurementRepo = {
-            find: mockFind,
-        };
-    
-        const startDate = new Date("2025-05-10T00:00:00Z");
-        const endDate = new Date("2025-05-01T00:00:00Z");
-    
-        await expect(repo.getMeasurementsBySensor("networkCode1", "11:11:11:11:11:11", "33:33:33:33:33:33", startDate, endDate)).rejects.toThrow(NotFoundError);
-    
-         expect(mockFind).toHaveBeenCalledWith({
-            where: {
-                createdAt: Between(startDate, endDate),
-                sensor: {
-                    sensorMac: "33:33:33:33:33:33",
-                    gateway: {
-                        gatewayMac: "11:11:11:11:11:11",
-                        network: {
-                            networkCode: "networkCode1",
-                        },
-                    },
-                },
-            },
-            relations: ["sensor", "sensor.gateway", "sensor.gateway.network"],
-        });
-    });
 
     it("getMeasurementsByNetworkAndSensors without optional fields", async () => {
         // Sensor & network hierarchy
@@ -557,59 +575,146 @@ describe("MeasurementRepository: mocked database", () => {
         relations: ["sensor", "sensor.gateway", "sensor.gateway.network"],
     });
     });
-
-    it("getMeasurementsByNetworkAndSensors: wrong networkCode and sensorMacs - throws EntityNotFoundError", async () => {
-        mockFind.mockResolvedValue([]); // Simula nessun risultato
-
-        (repo as any).MeasurementRepo = {
-            find: mockFind,
-        };
-    
-        const sensorMacs = ["33:33:33:33:33:33"];
-        const networkCode = "networkCode1";
-    
-        await expect(repo.getMeasurementsByNetworkAndSensors(networkCode, sensorMacs)).rejects.toThrow(NotFoundError);
-    
-        // Ensure proper query was built
-        expect(mockFind).toHaveBeenCalledWith({
-        where: {
-            sensor: {
-                sensorMac: In(sensorMacs),
-                gateway: {
-                    network: {
-                        networkCode,
-                    },
-                },
-            },
-        },
-        relations: ["sensor", "sensor.gateway", "sensor.gateway.network"],
-    });
-    });
     
     it("getMeasurementsByNetworkAndSensors: wrong networkCode - throws EntityNotFoundError", async () => {
-        mockFind.mockResolvedValue([]); // Simula nessun risultato
-
-        (repo as any).MeasurementRepo = {
-            find: mockFind,
-        };
+        //mock network repo find on to return an empty array
+        const mockNetworkFindOne = (AppDataSource.getRepository(NetworkDAO).findOne as jest.Mock);
+        mockNetworkFindOne.mockResolvedValue(undefined); // Simula nessun risultato
     
         const networkCode = "networkCode1";
     
         await expect(repo.getMeasurementsByNetworkAndSensors(networkCode)).rejects.toThrow(NotFoundError);
     
-        // Ensure proper query was built
-       expect(mockFind).toHaveBeenCalledWith({
-        where: {
-            sensor: {
-                gateway: {
-                    network: {
-                        networkCode,
-                    },
-                },
-            },
-        },
-        relations: ["sensor", "sensor.gateway", "sensor.gateway.network"],
     });
+
+    it("getMeasurementsByNetworkAndSensors: wrong sensorMac - throws EntityNotFoundError", async () => {
+
+        // Simulate an existing network
+        const existingNetwork = new NetworkDAO();
+        existingNetwork.networkCode = "networkCode1";
+        existingNetwork.networkName = "Network Name";
+        existingNetwork.networkDescription = "Description 1";
+        const mockNetworkFindOne = (AppDataSource.getRepository(NetworkDAO).findOne as jest.Mock);
+        mockNetworkFindOne.mockResolvedValue(existingNetwork);
+
+        //the find will return an empty array
+        mockFind.mockResolvedValue([]);
+
+        await expect(repo.getMeasurementsByNetworkAndSensors("networkCode1", ["wrongSensorMac"])).resolves.toEqual([]);
+
+    });
+
+    it("getMeasurementsByNetworkAndSensors: tests dates", async () => {
+
+        //Network is ok
+        const existingNetwork = new NetworkDAO();
+        existingNetwork.networkCode = "networkCode1";
+        existingNetwork.networkName = "Network Name";
+        existingNetwork.networkDescription = "Description 1";
+        const mockNetworkFindOne = (AppDataSource.getRepository(NetworkDAO).findOne as jest.Mock);
+        mockNetworkFindOne.mockResolvedValue(existingNetwork);
+
+        //Sensor is ok
+        const existingSensor = new SensorDAO();
+        existingSensor.sensorMac = "33:33:33:33:33:33";
+        existingSensor.sensorName = "Sensor Name 1";
+        existingSensor.sensorDescription = "Sensor Description 1";
+        existingSensor.sensorVariable = "Temperature";
+        existingSensor.sensorUnit = "Celsius";
+
+        const mockSensorFindOne = (AppDataSource.getRepository(SensorDAO).findOne as jest.Mock);
+        mockSensorFindOne.mockResolvedValue(existingSensor);
+
+        //Measurements
+        const measurement1 = new MeasurementDAO();
+        measurement1.createdAt = new Date("2025-05-05T10:00:00Z");
+        measurement1.value = 22.0;
+        measurement1.sensor = existingSensor;
+
+        const measurement2 = new MeasurementDAO();
+        measurement2.createdAt = new Date("2025-05-05T12:00:00Z");
+        measurement2.value = 23.5;
+        measurement2.sensor = existingSensor;
+
+        const mockMeasurements = [measurement1, measurement2];
+
+        mockFind.mockResolvedValue(mockMeasurements);
+
+        (repo as any).MeasurementRepo = {
+            find: mockFind,
+        };
+
+        const startDate = new Date("2025-05-01T00:00:00Z");
+        const endDate = new Date("2025-05-10T00:00:00Z");
+
+        const result = await repo.getMeasurementsByNetworkAndSensors("networkCode1", ["33:33:33:33:33:33"], startDate, endDate);
+
+        expect(result).toBeDefined();
+        expect(result.length).toBe(2);
+        expect(result[0].value).toBe(22.0);
+        expect(result[1].value).toBe(23.5);
+        expect(result[0].sensor.sensorMac).toBe("33:33:33:33:33:33");
+
+    });
+
+    it("getMeasurementsByNetworkAndSensors - just one date", async () => {
+        //Network is ok
+        const existingNetwork = new NetworkDAO();
+        existingNetwork.networkCode = "networkCode1";
+        existingNetwork.networkName = "Network Name";
+        existingNetwork.networkDescription = "Description 1";
+        const mockNetworkFindOne = (AppDataSource.getRepository(NetworkDAO).findOne as jest.Mock);
+        mockNetworkFindOne.mockResolvedValue(existingNetwork);
+
+        //Sensor is ok
+        const existingSensor = new SensorDAO();
+        existingSensor.sensorMac = "33:33:33:33:33:33";
+        existingSensor.sensorName = "Sensor Name 1";
+        existingSensor.sensorDescription = "Sensor Description 1";
+        existingSensor.sensorVariable = "Temperature";
+        existingSensor.sensorUnit = "Celsius";
+
+        const mockSensorFindOne = (AppDataSource.getRepository(SensorDAO).findOne as jest.Mock);
+        mockSensorFindOne.mockResolvedValue(existingSensor);
+
+        //Measurements
+        const measurement1 = new MeasurementDAO();
+        measurement1.createdAt = new Date("2025-05-05T10:00:00Z");
+        measurement1.value = 22.0;
+        measurement1.sensor = existingSensor;
+
+        const measurement2 = new MeasurementDAO();
+        measurement2.createdAt = new Date("2025-05-05T12:00:00Z");
+        measurement2.value = 23.5;
+        measurement2.sensor = existingSensor;
+
+        const mockMeasurements = [measurement1, measurement2];
+
+        mockFind.mockResolvedValue(mockMeasurements);
+
+        (repo as any).MeasurementRepo = {
+            find: mockFind,
+        };
+
+        const startDate = new Date("2025-05-01T00:00:00Z");
+        //no endDate
+
+        const result = await repo.getMeasurementsByNetworkAndSensors("networkCode1", ["33:33:33:33:33:33"], startDate);
+
+        expect(result).toBeDefined();
+        expect(result.length).toBe(2);
+        expect(result[0].value).toBe(22.0);
+        expect(result[1].value).toBe(23.5);
+        expect(result[0].sensor.sensorMac).toBe("33:33:33:33:33:33");
+
+        //now just endDate
+        const endDate = new Date("2026-05-10T00:00:00Z");
+        const result2 = await repo.getMeasurementsByNetworkAndSensors("networkCode1", ["33:33:33:33:33:33"], undefined, endDate);
+        expect(result2).toBeDefined();
+        expect(result2.length).toBe(2);
+        expect(result2[0].value).toBe(22.0);
+        expect(result2[1].value).toBe(23.5);
+        expect(result2[0].sensor.sensorMac).toBe("33:33:33:33:33:33");
     });
 
 });

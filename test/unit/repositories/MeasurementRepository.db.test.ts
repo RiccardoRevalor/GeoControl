@@ -189,14 +189,17 @@ describe.only("MeasurementRepository: SQLite in-memory", () => {
         await repo.createMeasurement(alreadyCreatedNetwork.networkCode, alreadyCreatedGateway.gatewayMac, alreadyCreatedSensor.sensorMac, new Date("2025-05-01T10:00:00Z"), 1);
     
         // Date range without results
-        await expect(
+        const res = await(
             repo.getMeasurementsByNetworkAndSensors(
                 alreadyCreatedNetwork.networkCode,
                 [alreadyCreatedSensor.sensorMac],
                 new Date("2025-05-02T00:00:00Z"),
                 new Date("2025-05-03T00:00:00Z")
             )
-        ).rejects.toThrow(NotFoundError);
+        )
+
+        expect(res).toHaveLength(0);
+        expect(res).toEqual([]);
     });
 
     it("get measurements by network and sensors - not found", async () => {
@@ -256,14 +259,19 @@ describe.only("MeasurementRepository: SQLite in-memory", () => {
     });
 
     it("getMeasurementsBySensor: throws if no measurements found", async () => {
-        await expect(repo.getMeasurementsBySensor(
+        const res = await repo.getMeasurementsBySensor(
             alreadyCreatedNetwork.networkCode,
             alreadyCreatedGateway.gatewayMac,
             alreadyCreatedSensor.sensorMac,
             new Date("2030-01-01T00:00:00Z"),
             new Date("2030-01-02T00:00:00Z")
-        )).rejects.toThrow(NotFoundError);
+        );
+
+        //it should return an empty array
+        expect(res).toHaveLength(0);
+        expect(res).toEqual([]);
     });
+
 
 });
     
