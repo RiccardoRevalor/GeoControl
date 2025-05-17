@@ -72,10 +72,10 @@ export interface ISensorRepository {
         networkCode: string,
         gatewayMac: string,
         sensorMac: string,
-        sensorName: string,
-        sensorDescription: string,
-        sensorVariable: string,
-        sensorUnit: string
+        sensorName?: string,
+        sensorDescription?: string,
+        sensorVariable?: string,
+        sensorUnit?: string
     ): Promise<SensorDAO>;
 
 
@@ -218,10 +218,10 @@ export class SensorRepository implements ISensorRepository {
         networkCode: string,
         gatewayMac: string,
         sensorMac: string,
-        sensorName: string,
-        sensorDescription: string,
-        sensorVariable: string,
-        sensorUnit: string
+        sensorName?: string,
+        sensorDescription?: string,
+        sensorVariable?: string,
+        sensorUnit?: string
     ): Promise<SensorDAO> {
 
         //check if sensorMac doens't already exist
@@ -246,10 +246,10 @@ export class SensorRepository implements ISensorRepository {
         //now we're clear to create the new sensor
         const newSensor = new SensorDAO();
         newSensor.sensorMac = sensorMac;
-        newSensor.sensorName = sensorName;
-        newSensor.sensorDescription = sensorDescription;
-        newSensor.sensorVariable = sensorVariable;
-        newSensor.sensorUnit = sensorUnit;
+        if (sensorName) newSensor.sensorName = sensorName;
+        if (sensorDescription) newSensor.sensorDescription = sensorDescription;
+        if (sensorVariable) newSensor.sensorVariable = sensorVariable;
+        if (sensorUnit) newSensor.sensorUnit = sensorUnit;
         //set foreign key to the gateway
         newSensor.gateway = gateway; 
 

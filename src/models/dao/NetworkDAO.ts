@@ -1,7 +1,7 @@
 /**
  * NetworkDAO.ts
  * Creation Date: 2025-05-01
- * Last Revision Date: 2025-05-01
+ * Last Revision Date: 2025-05-17 -> set nullable: true for name, description
  * SWE Group 54
  */
 import { Entity, PrimaryColumn, Column, OneToMany } from "typeorm";
@@ -16,11 +16,11 @@ export class NetworkDAO {
 
 
     //Network name
-    @Column({ nullable: false, length: 255 })
+    @Column({ nullable: true, length: 255 })
     networkName: string;
 
     //Network description
-    @Column({ nullable: false, length: 255 })
+    @Column({ nullable: true, length: 255 })
     networkDescription: string;
 
     /**

@@ -1,7 +1,7 @@
 /**
  * NetworkRepository.ts
  * Creation Date: 2025-05-02
- * Last Revision Date: 2025-05-05
+ * Last Revision Date: 2025-05-17 -> fixed nullable fields
  * SWE Group 54
  */
 import { AppDataSource } from "@database";
@@ -37,15 +37,15 @@ export interface INetworkRepository {
     /**
      * Create a new network in the database.
      * @param {string} networkCode - The code of the network to create.
-     * @param {string} networkName - The name of the network to create.
-     * @param {string} networkDescription - The description of the network to create.
+     * @param {string} networkName - The name of the network to create. Optional.
+     * @param {string} networkDescription - The description of the network to create. Optional.
      * @returns {NetworkDAO} - The created NetworkDAO object.
      * @throws {ConflictError} if a network with the same networkCode already exists.
      */
     createNetwork(
         networkCode: string,
-        networkName: string,
-        networkDescription: string
+        networkName?: string,
+        networkDescription?: string
     ): Promise<NetworkDAO>;
 
     /**
@@ -126,8 +126,8 @@ export class NetworkRepository implements INetworkRepository {
      */
     async createNetwork(
         networkCode: string,
-        networkName: string,
-        networkDescription: string
+        networkName?: string,
+        networkDescription?: string
     ): Promise<NetworkDAO> {
 
         //first check another network having the same networkCode does NOT exist
@@ -139,11 +139,12 @@ export class NetworkRepository implements INetworkRepository {
         );
 
         //then we're clear to create the new network
-        return this.networkRepo.save({
-            networkCode: networkCode,
-            networkName: networkName,
-            networkDescription: networkDescription
-        });
+        const newNetwork = new NetworkDAO();
+        newNetwork.networkCode = networkCode;
+        if (networkName) newNetwork.networkName = networkName;
+        if (networkDescription) newNetwork.networkDescription = networkDescription;
+
+        return this.networkRepo.save(newNetwork);
     }
 
     /**

@@ -1,7 +1,7 @@
 /**
  * SensorDAO.ts
  * Creation Date: 2025-05-01
- * Last Revision Date: 2025-05-01
+ * Last Revision Date: 2025-05-17 -> set nullable: true for name, description, variable and unit
  * SWE Group 54
  */
 import { Entity, PrimaryColumn, Column, ManyToOne, JoinColumn, OneToMany } from "typeorm";
@@ -17,19 +17,19 @@ export class SensorDAO {
     sensorMac: string;
 
     //Sensor name
-    @Column({ nullable: false, length: 255 })
+    @Column({ nullable: true, length: 255 })
     sensorName: string;
 
     //Sensor description
-    @Column({ nullable: false, length: 255 })
+    @Column({ nullable: true, length: 255 })
     sensorDescription: string;
 
     //Sensor variable (ex temperature, humidity, etc.)
-    @Column({ nullable: false, length: 255 })
+    @Column({ nullable: true, length: 255 })
     sensorVariable: string;
 
     //Sensur unit of measurement (ex Celsius, Fahrenheit, etc.)
-    @Column({ nullable: false, length: 255 })
+    @Column({ nullable: true, length: 255 })
     sensorUnit: string;
 
     /**
