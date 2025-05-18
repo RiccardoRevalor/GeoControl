@@ -1,7 +1,7 @@
 /**
- * gatewayRoutes.integration.test.ts
- * Creation date: 2025-05-16
- * Last revision date: 2025-05-16
+ * sensorRoutes.integration.test.ts
+ * Creation date: 2025-05-18
+ * Last revision date: 2025-05-18
  * SWE Group 54
  */
 

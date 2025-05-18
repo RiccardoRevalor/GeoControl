@@ -47,13 +47,13 @@ export function createSensorDTO(
   sensorVariable: string,
   sensorUnit: string
 ): SensorDTO {
-  return {
+  return removeNullAttributes({
     macAddress: sensorMac,
     name: sensorName,
     description: sensorDescription,
     variable: sensorVariable,
     unit: sensorUnit
-   } as SensorDTO;
+   }) as SensorDTO;
 }
 
 export function mapSensorDAOToDTO(sensorDAO: SensorDAO): SensorDTO {
