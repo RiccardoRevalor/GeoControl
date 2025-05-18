@@ -26,7 +26,7 @@ router.get("", authenticateUser([UserType.Admin, UserType.Operator, UserType.Vie
 router.post("", authenticateUser([UserType.Admin, UserType.Operator]), async (req, res, next) => {
     try {
       await createSensor(SensorFromJSON(req.body), req.params.networkCode, req.params.gatewayMac);
-      res.status(200).send();
+      res.status(201).send();
     } catch (error) {
       next(error);
     }
@@ -45,7 +45,7 @@ router.get("/:sensorMac", authenticateUser([UserType.Admin, UserType.Operator, U
 router.patch("/:sensorMac", authenticateUser([UserType.Admin, UserType.Operator]), async (req, res, next) => {
   try {
       await updateSensor(req.body, req.params.networkCode, req.params.gatewayMac, req.params.sensorMac);
-      res.status(200).send();
+      res.status(204).send();
     } catch (error) {
       next(error);
     }
@@ -55,7 +55,7 @@ router.patch("/:sensorMac", authenticateUser([UserType.Admin, UserType.Operator]
 router.delete("/:sensorMac", authenticateUser([UserType.Admin, UserType.Operator]), async (req, res, next) => {
  try {
       await deleteSensor(req.params.networkCode, req.params.gatewayMac, req.params.sensorMac);
-      res.status(200).send();
+      res.status(204).send();
     } catch (error) {
       next(error);
     }
