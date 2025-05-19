@@ -233,7 +233,9 @@ describe(`GET - ${CONFIG.ROUTES.V1_GATEWAYS}/:gatewayMac`, () => {
     it("get a gateway and its nested sensors (0 nested sensors) - Admin", async () => {
         //get gateway2 from NET02
         //it has no nested sensors
-        const url = `${CONFIG.ROUTES.V1_GATEWAYS}/:gatewayMac`.replace(":networkCode", TEST_NETWORKS.network2.networkCode).replace(":gatewayMac", TEST_GATEWAYS.gateway2_Net2.gatewayMac);
+        const url = `${CONFIG.ROUTES.V1_GATEWAYS}/:gatewayMac`
+            .replace(":networkCode", TEST_NETWORKS.network2.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway2_Net2.gatewayMac);
         const response = await request(app)
             .get(url)
             .set("Authorization", `Bearer ${tokenAdmin}`);
