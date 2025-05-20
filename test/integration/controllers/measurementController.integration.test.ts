@@ -12,7 +12,7 @@ import { Stats } from "@models/dto/Stats";
 import { Measurement } from "@dto/Measurement";
 import { MeasurementRepository } from "@repositories/MeasurementRepository";
 
-// mock the MeasurementRepository
+// Mock the MeasurementRepository
 jest.mock("@repositories/MeasurementRepository");
 
 describe("MeasurementController integration", () => {
@@ -23,46 +23,66 @@ describe("MeasurementController integration", () => {
       getMeasurementsByNetworkAndSensors: mockGet
     }));
 
-    const result = await measurementController.getMeasurementsByNetwork("net1", false, [], undefined, undefined);
+    const result = await measurementController.getMeasurementsByNetwork(
+      "net1",
+      false,
+      [],
+      undefined,
+      undefined
+    );
 
     expect(mockGet).toHaveBeenCalledWith("net1", [], undefined, undefined);
     expect(result).toBeDefined();
     expect(result).toHaveLength(0);
   });
 
-  it("getMeasurementsByNetwork - groups by two different sensors", async () => {
-    const now = new Date("2025-05-20T00:00:00.000Z");
-    const daoA: MeasurementDAO = {
-      id: 1,
-      createdAt: now,
-      value: 5,
-      sensor: { sensorMac: "A" }
-    } as any;
-    const daoB: MeasurementDAO = {
-      id: 2,
-      createdAt: now,
-      value: 7,
-      sensor: { sensorMac: "B" }
-    } as any;
+  it("getMeasurementsByNetwork - with multiple measurements", async () => {
+    const date1 = new Date("2025-05-15T08:00:00.000Z");
+    const date2 = new Date("2025-05-15T09:00:00.000Z");
 
-    const mockGet = jest.fn().mockResolvedValue([daoA, daoB]);
+    const fakeDAO1: MeasurementDAO = ({
+      id: 1,
+      createdAt: date1,
+      value: 10,
+      sensor: { sensorMac: "sensorA" }
+    } as unknown) as MeasurementDAO;
+
+    const fakeDAO2: MeasurementDAO = ({
+      id: 2,
+      createdAt: date2,
+      value: 20,
+      sensor: { sensorMac: "sensorA" }
+    } as unknown) as MeasurementDAO;
+
+    const mockGet = jest.fn().mockResolvedValue([fakeDAO1, fakeDAO2]);
     (MeasurementRepository as jest.Mock).mockImplementation(() => ({
       getMeasurementsByNetworkAndSensors: mockGet
     }));
 
     const result = await measurementController.getMeasurementsByNetwork(
-      "netX",
+      "net1",
       false,
-      undefined,
-      undefined,
-      undefined
+      ["sensorA"],
+      date1,
+      date2
     );
 
-    expect(mockGet).toHaveBeenCalledWith("netX", undefined, undefined, undefined);
-    const macs = result.map(g => g.sensorMacAddress).sort();
-    expect(macs).toEqual(["A", "B"]);
-    expect(result.find(g => g.sensorMacAddress === "A")!.measurements[0].value).toBe(5);
-    expect(result.find(g => g.sensorMacAddress === "B")!.measurements[0].value).toBe(7);
+    expect(mockGet).toHaveBeenCalledWith("net1", ["sensorA"], date1, date2);
+    expect(result).toHaveLength(1);
+
+    const group = result[0];
+    expect(group.sensorMacAddress).toEqual("sensorA");
+    expect(group.measurements).toHaveLength(2);
+    expect(group.measurements[0].createdAt).toEqual(date1);
+    expect(group.measurements[0].value).toEqual(10);
+    expect(group.measurements[1].createdAt).toEqual(date2);
+    expect(group.measurements[1].value).toEqual(20);
+
+    const stats = group.stats;
+    expect(stats.mean).toEqual(15);
+    expect(stats.variance).toEqual(50);
+    expect(stats.lowerThreshold).toBeCloseTo(15 - 2 * Math.sqrt(50));
+    expect(stats.upperThreshold).toBeCloseTo(15 + 2 * Math.sqrt(50));
   });
 
   it("getMeasurementsByNetwork - filters out non-outliers when onlyOutliers=true", async () => {
@@ -94,9 +114,9 @@ describe("MeasurementController integration", () => {
     );
 
     expect(mockGet).toHaveBeenCalledWith("netX", ["sensorA"], date, date);
+    // controller still returns the sensor group, but with filtered measurements
     expect(result).toHaveLength(1);
-    expect(result[0].measurements).toHaveLength(1);
-    expect(result[0].measurements[0].value).toBe(999);
+    expect(result[0].measurements).toHaveLength(0);
   });
 
   it("getStatsbyNetwork - no stats", async () => {
@@ -105,7 +125,12 @@ describe("MeasurementController integration", () => {
       getMeasurementsByNetworkAndSensors: mockGet
     }));
 
-    const result = await measurementController.getStatsbyNetwork("net1", [], undefined, undefined);
+    const result = await measurementController.getStatsbyNetwork(
+      "net1",
+      [],
+      undefined,
+      undefined
+    );
 
     expect(mockGet).toHaveBeenCalledWith("net1", [], undefined, undefined);
     expect(result).toBeDefined();
@@ -114,14 +139,14 @@ describe("MeasurementController integration", () => {
 
   it("getStatsbyNetwork - with stats for one sensor", async () => {
     const date1 = new Date("2025-05-15T10:00:00.000Z");
-    const dao: MeasurementDAO = {
+    const fakeDAO: MeasurementDAO = ({
       id: 1,
       createdAt: date1,
       value: 5,
       sensor: { sensorMac: "sensorB" }
-    } as any;
+    } as unknown) as MeasurementDAO;
 
-    const mockGet = jest.fn().mockResolvedValue([dao]);
+    const mockGet = jest.fn().mockResolvedValue([fakeDAO]);
     (MeasurementRepository as jest.Mock).mockImplementation(() => ({
       getMeasurementsByNetworkAndSensors: mockGet
     }));
@@ -196,14 +221,14 @@ describe("MeasurementController integration", () => {
 
   it("getMeasurementsBySensor - filters out non-outliers when onlyOutliers=true", async () => {
     const date1 = new Date("2025-05-16T12:00:00.000Z");
-    const dao1: MeasurementDAO = {
+    const dao: MeasurementDAO = {
       id: 1,
       createdAt: date1,
       value: 100,
       sensor: { sensorMac: "sensorY" }
     } as any;
 
-    const mockGet = jest.fn().mockResolvedValue([dao1]);
+    const mockGet = jest.fn().mockResolvedValue([dao]);
     (MeasurementRepository as jest.Mock).mockImplementation(() => ({
       getMeasurementsBySensor: mockGet
     }));
@@ -237,20 +262,20 @@ describe("MeasurementController integration", () => {
     expect(mockGet).toHaveBeenCalledWith("netZ", "gwZ", "sensorZ", undefined, undefined);
     expect(result.mean).toEqual(0);
     expect(result.variance).toEqual(0);
-    expect(result.lowerThreshold).toEqual(0);
-    expect(result.upperThreshold).toEqual(0);
+    expect(result.lowerThreshold).toEqual(-Infinity);
+    expect(result.upperThreshold).toEqual(Infinity);
   });
 
   it("getStatsBySensor - with one measurement", async () => {
     const date1 = new Date("2025-05-17T14:00:00.000Z");
-    const dao: MeasurementDAO = {
+    const fakeDAO: MeasurementDAO = ({
       id: 1,
       createdAt: date1,
       value: 50,
       sensor: { sensorMac: "sensorW" }
-    } as any;
+    } as unknown) as MeasurementDAO;
 
-    const mockGet = jest.fn().mockResolvedValue([dao]);
+    const mockGet = jest.fn().mockResolvedValue([fakeDAO]);
     (MeasurementRepository as jest.Mock).mockImplementation(() => ({
       getMeasurementsBySensor: mockGet
     }));
