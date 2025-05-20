@@ -102,7 +102,7 @@ describe("Sensor Routes Integration Tests", () => {
         
         expect(response.status).toBe(200);
         expect(response.body).toEqual(mockedSensorDTO);
-        expect(sensorController.getSensorByNetworkCodeGatewayMacSensorMac).toHaveBeenCalledWith("NET01", "00:00:00:00:00:03", "00:00:00:00:00:01");
+        expect(sensorController.getSensorByNetworkCodeGatewayMacSensorMac).toHaveBeenCalledWith("00:00:00:00:00:01", "NET01", "00:00:00:00:00:03");
     });
 
     it("get a specific sensor - 401 Unauthorized", async () => {

@@ -35,7 +35,7 @@ router.post("", authenticateUser([UserType.Admin, UserType.Operator]), async (re
 // Get a specific sensor (Any authenticated user)
 router.get("/:sensorMac", authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]), async (req, res, next) => {
     try {
-      res.status(200).json(await getSensorByNetworkCodeGatewayMacSensorMac(req.params.networkCode, req.params.gatewayMac, req.params.sensorMac));
+      res.status(200).json(await getSensorByNetworkCodeGatewayMacSensorMac(req.params.sensorMac, req.params.networkCode, req.params.gatewayMac));
     } catch (error) {
       next(error);
     }

@@ -10,7 +10,6 @@ import { app } from "@app"; //this is the REAL express server
 import { generateToken } from "@services/authService";
 import { beforeAllE2e, afterAllE2e, TEST_USERS, TEST_NETWORKS, TEST_SENSORS, TEST_GATEWAYS } from "@test/e2e/lifecycle";
 import { CONFIG } from "@config";
-import { UnauthorizedError } from '../../../src/models/errors/UnauthorizedError';
 
 describe(`GET - ${CONFIG.ROUTES.V1_SENSORS}`, () => {
     //generate tokens for the test users
@@ -207,14 +206,13 @@ describe(`GET - ${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`, () => {
             .get(url)
             .set("Authorization", `Bearer ${tokenAdmin}`);
                 
-        console.log(response)
         expect(response.status).toBe(200);
         expect(response.body).toBeDefined();
-        expect(response.body.macAddress).toBe(TEST_SENSORS.sensor1_gateway1_Net1.sensorMac);
-        expect(response.body.name).toBe(TEST_SENSORS.sensor1_gateway1_Net1.sensorName);
-        expect(response.body.description).toBe(TEST_SENSORS.sensor1_gateway1_Net1.sensorDescription);
-        expect(response.body.variable).toBe(TEST_SENSORS.sensor1_gateway1_Net1.sensorVariable);
-        expect(response.body.unit).toBe(TEST_SENSORS.sensor1_gateway1_Net1.sensorUnit);
+        expect(response.body.macAddress).toBe(TEST_SENSORS.sensor1_gateway1_Net2.sensorMac);
+        expect(response.body.name).toBe(TEST_SENSORS.sensor1_gateway1_Net2.sensorName);
+        expect(response.body.description).toBe(TEST_SENSORS.sensor1_gateway1_Net2.sensorDescription);
+        expect(response.body.variable).toBe(TEST_SENSORS.sensor1_gateway1_Net2.sensorVariable);
+        expect(response.body.unit).toBe(TEST_SENSORS.sensor1_gateway1_Net2.sensorUnit);
     });
 
     it("get a specific sensor - Operator", async () => {
@@ -229,7 +227,6 @@ describe(`GET - ${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`, () => {
             .get(url)
             .set("Authorization", `Bearer ${tokenOperator}`);
     
-        console.log(response)
         expect(response.status).toBe(200);
         expect(response.body).toBeDefined();
         expect(response.body.macAddress).toBe(TEST_SENSORS.sensor1_gateway1_Net1.sensorMac);
@@ -252,7 +249,6 @@ describe(`GET - ${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`, () => {
             .get(url)
             .set("Authorization", `Bearer ${tokenViewer}`);
     
-        console.log(response)
         expect(response.status).toBe(200);
         expect(response.body).toBeDefined();
         expect(response.body.macAddress).toBe(TEST_SENSORS.sensor1_gateway1_Net1.sensorMac);
