@@ -197,16 +197,16 @@ describe(`GET - ${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`, () => {
 
     it("get a specific sensor - Admin", async () => {
         const url = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
-            .replace(":networkCode", TEST_NETWORKS.network1.networkCode)
-            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net1.gatewayMac)
-            .replace(":sensorMac", TEST_SENSORS.sensor1_gateway1_Net1.sensorMac);
-        
+            .replace(":networkCode", TEST_NETWORKS.network2.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net2.gatewayMac)
+            .replace(":sensorMac", TEST_SENSORS.sensor1_gateway1_Net2.sensorMac);
+   
         console.log("Sensor URL:", url);
         
         const response = await request(app)
             .get(url)
             .set("Authorization", `Bearer ${tokenAdmin}`);
-    
+                
         console.log(response)
         expect(response.status).toBe(200);
         expect(response.body).toBeDefined();
@@ -765,4 +765,410 @@ describe(`PATCH - ${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`, () => {
         expect(response2.body.unit).toBe(updatedSensor.unit);
         */
     });    
+
+    it("update a sensor - Operator", async () => {
+        const url = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", TEST_NETWORKS.network2.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net2.gatewayMac)
+            .replace(":sensorMac", TEST_SENSORS.sensor1_gateway1_Net2.sensorMac);
+        
+        //update the sensor
+        const updatedSensor = {
+            macAddress: "00:00:00:00:00:03",
+            name: "Updated Sensor",
+            description: "This is an updated sensor",
+            variable: "humidity",
+            unit: "percent"
+        };
+
+        const response = await request(app)
+            .patch(url)
+            .set("Authorization", `Bearer ${tokenOperator}`)
+            .send(updatedSensor);
+        
+        expect(response.status).toBe(204);
+        //no body in the response
+        expect(response.body).toEqual({});
+        //now check if the sensor is updated in the DB
+        /*const url2 = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", TEST_NETWORKS.network1.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net1.gatewayMac)
+            .replace(":sensorMac", updatedSensor.macAddress);
+        const response2 = await request(app)
+            .get(url2)
+            .set("Authorization", `Bearer ${tokenAdmin}`);
+        expect(response2.status).toBe(200);
+        expect(response2.body).toBeDefined();
+        expect(response2.body.macAddress).toBe(updatedSensor.macAddress);
+        expect(response2.body.name).toBe(updatedSensor.name);
+        expect(response2.body.description).toBe(updatedSensor.description);
+        expect(response2.body.variable).toBe(updatedSensor.variable);
+        expect(response2.body.unit).toBe(updatedSensor.unit);
+        */
+    });    
+
+    
+    it("update a sensor - Viewer - 403 Insufficient Rights", async () => {
+        const url = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", TEST_NETWORKS.network1.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net1.gatewayMac)
+            .replace(":sensorMac", TEST_SENSORS.sensor1_gateway1_Net1.sensorMac);
+        
+        //update the sensor
+        const updatedSensor = {
+            macAddress: "00:00:00:00:00:01",
+            name: "Updated Sensor",
+            description: "This is an updated sensor",
+            variable: "humidity",
+            unit: "percent"
+        };
+
+        const res = await request(app)
+            .patch(url)
+            .set("Authorization", `Bearer ${tokenViewer}`)
+            .send(updatedSensor);
+        
+        expect(res.status).toBe(403);
+        expect(res.body).toBeDefined();
+        expect(res.body.message).toMatch(/Forbidden: Insufficient rights/);
+        expect(res.body.name).toBe("InsufficientRightsError");
+        expect(res.body.code).toBe(403);
+    });    
+
+    it("update a sensor - 400 Bad Request", async () => {
+        const url = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", TEST_NETWORKS.network1.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net1.gatewayMac)
+            .replace(":sensorMac", TEST_SENSORS.sensor1_gateway1_Net1.sensorMac);
+        
+        //update the sensor
+        const updatedSensor = {
+            macAddress: 11111,
+            name: "Updated Sensor",
+            description: "This is an updated sensor",
+            variable: "humidity",
+            unit: "percent"
+        };
+
+        const res = await request(app)
+            .patch(url)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(updatedSensor);
+        
+        expect(res.status).toBe(400);
+        expect(res.body).toBeDefined();
+
+        //update the sensor
+        const updatedSensor2 = {
+            macAddress: "00:00:00:00:00:05",
+            name: 1111,
+            description: "This is an updated sensor",
+            variable: "humidity",
+            unit: "percent"
+        };
+
+        const res2 = await request(app)
+            .patch(url)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(updatedSensor2);
+        
+        expect(res2.status).toBe(400);
+        expect(res2.body).toBeDefined();
+
+
+        //update the sensor
+        const updatedSensor3 = {
+            macAddress: "00:00:00:00:00:05",
+            name: "Updated Sensor",
+            description: "This is an updated sensor",
+            variable: [1,2,3],
+            unit: "percent"
+        };
+
+        const res3 = await request(app)
+            .patch(url)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(updatedSensor3);
+        
+        expect(res3.status).toBe(400);
+        expect(res3.body).toBeDefined();
+    });    
+
+    it("update a sensor - 401 Unauthorized", async () => {
+        const url = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", TEST_NETWORKS.network1.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net1.gatewayMac)
+            .replace(":sensorMac", TEST_SENSORS.sensor1_gateway1_Net1.sensorMac);
+        
+        //update the sensor
+        const updatedSensor = {
+            macAddress: "00:00:00:00:00:07",
+            name: "Updated Sensor",
+            description: "This is an updated sensor",
+            variable: "humidity",
+            unit: "percent"
+        };
+
+        const res = await request(app)
+            .patch(url)
+            .set("Authorization", `Bearer ${tokenAdmin}invalid_or_expired`)
+            .send(updatedSensor);
+        
+        expect(res.status).toBe(401);
+        expect(res.body.message).toMatch(/Unauthorized/);
+    });
+
+    it("update a sensor - 404 Not Found", async () => {
+        
+        // Invalid network code
+        const url = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", "non_existing_network_code")
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net1.gatewayMac)
+            .replace(":sensorMac", TEST_SENSORS.sensor1_gateway1_Net1.sensorMac);
+        
+        //update the sensor
+        const updatedSensor = {
+            macAddress: "00:00:00:00:00:07",
+            name: "Updated Sensor",
+            description: "This is an updated sensor",
+            variable: "humidity",
+            unit: "percent"
+        };
+
+        const res = await request(app)
+            .patch(url)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(updatedSensor);
+        
+        expect(res.status).toBe(404);
+        expect(res.body.message).toMatch(/Entity not found/);
+
+        // Invalid gateway mac
+        const url2 = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", TEST_NETWORKS.network1.networkCode)
+            .replace(":gatewayMac", "non_existing_gateway_mac")
+            .replace(":sensorMac", TEST_SENSORS.sensor1_gateway1_Net1.sensorMac);
+        
+
+        const res2 = await request(app)
+            .patch(url2)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(updatedSensor);
+        
+        expect(res2.status).toBe(404);
+        expect(res2.body.message).toMatch(/Entity not found/);
+
+
+         // Invalid sensor mac
+        const url3 = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", TEST_NETWORKS.network1.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net1.gatewayMac)
+            .replace(":sensorMac", "non_existing_sensor_mac");
+        
+
+        const res3 = await request(app)
+            .patch(url3)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(updatedSensor);
+        
+        expect(res3.status).toBe(404);
+        expect(res3.body.message).toMatch(/Entity not found/);
+    });
+
+    it("update a sensor - 409 Conflict", async () => {
+        const url = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", TEST_NETWORKS.network1.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net1.gatewayMac)
+            .replace(":sensorMac", TEST_SENSORS.sensor1_gateway1_Net1.sensorMac);
+        
+        //update the sensor
+        const updatedSensor = {
+            macAddress: "00:00:00:00:00:01", //this mac address already exists
+            name: "Updated Sensor",
+            description: "This is an updated sensor",
+            variable: "humidity",
+            unit: "percent"
+        };
+
+        const res = await request(app)
+            .patch(url)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(updatedSensor);
+        
+        expect(res.status).toBe(409);
+        expect(res.body.message).toMatch(/Entity with code .* already exists/);
+    
+    });
+});
+
+
+
+
+describe(`DELETE - ${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`, () => {
+    //generate tokens for the test users
+    let tokenAdmin: string;
+    let tokenOperator: string;
+    let tokenViewer: string;
+
+    beforeAll(async () => {
+        await beforeAllE2e();
+        tokenAdmin = generateToken(TEST_USERS.admin);
+        tokenOperator = generateToken(TEST_USERS.operator);
+        tokenViewer = generateToken(TEST_USERS.viewer);
+    });
+
+    afterAll(async () => {
+        await afterAllE2e();
+    });
+    it("delete a sensor - Admin", async () => {
+        const url = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", TEST_NETWORKS.network1.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net1.gatewayMac)
+            .replace(":sensorMac", TEST_SENSORS.sensor1_gateway1_Net1.sensorMac);
+        
+
+        const response = await request(app)
+            .delete(url)
+            .set("Authorization", `Bearer ${tokenAdmin}`);
+        
+        expect(response.status).toBe(204);
+        //no body in the response
+        expect(response.body).toEqual({});
+        //now check if the sensor is deleted in the DB
+        const url2 = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", TEST_NETWORKS.network1.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net1.gatewayMac)
+            .replace(":sensorMac", TEST_SENSORS.sensor1_gateway1_Net1.sensorMac);
+        const response2 = await request(app)
+            .get(url2)
+            .set("Authorization", `Bearer ${tokenAdmin}`);
+        
+        expect(response2.status).toBe(404);
+        expect(response2.body).toBeDefined();
+        expect(response2.body.message).toMatch(/Entity not found/);
+        
+    });    
+
+    it("delete a sensor - Operator", async () => {
+        const url = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", TEST_NETWORKS.network1.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net1.gatewayMac)
+            .replace(":sensorMac", TEST_SENSORS.sensor2_gateway1_Net1.sensorMac);
+        
+
+        const response = await request(app)
+            .delete(url)
+            .set("Authorization", `Bearer ${tokenOperator}`);
+        
+        expect(response.status).toBe(204);
+        //no body in the response
+        expect(response.body).toEqual({});
+        //now check if the sensor is deleted in the DB
+        const url2 = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", TEST_NETWORKS.network1.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net1.gatewayMac)
+            .replace(":sensorMac", TEST_SENSORS.sensor1_gateway1_Net1.sensorMac);
+        const response2 = await request(app)
+            .get(url2)
+            .set("Authorization", `Bearer ${tokenAdmin}`);
+        
+        expect(response2.status).toBe(404);
+        expect(response2.body).toBeDefined();
+        expect(response2.body.message).toMatch(/Entity not found/);
+        
+    });    
+
+    it("delete a sensor - 403 Insufficient rights", async () => {
+        const url = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", TEST_NETWORKS.network2.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net2.gatewayMac)
+            .replace(":sensorMac", TEST_SENSORS.sensor3_gateway1_Net2.sensorMac);
+        
+
+        const response = await request(app)
+            .delete(url)
+            .set("Authorization", `Bearer ${tokenViewer}`);
+        
+        expect(response.status).toBe(403);
+        expect(response.body.message).toMatch(/Forbidden/);
+        //now check if the sensor is deleted in the DB
+        // const url2 = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+        //     .replace(":networkCode", TEST_NETWORKS.network2.networkCode)
+        //     .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net2.gatewayMac)
+        //     .replace(":sensorMac", TEST_SENSORS.sensor3_gateway1_Net2.sensorMac);
+        // const response2 = await request(app)
+        //     .get(url2)
+        //     .set("Authorization", `Bearer ${tokenAdmin}`);
+        
+        // expect(response2.status).toBe(200);
+        // expect(response2.body).toBeDefined();
+        
+    }); 
+    
+    it("delete a sensor - 401 Insufficient rights", async () => {
+        const url = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", TEST_NETWORKS.network2.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net2.gatewayMac)
+            .replace(":sensorMac", TEST_SENSORS.sensor3_gateway1_Net2.sensorMac);
+        
+
+        const response = await request(app)
+            .delete(url)
+        
+        expect(response.status).toBe(401);
+        expect(response.body).toBeDefined();
+
+        const response2 = await request(app)
+            .delete(url)
+            .set("Authorization", `Bearer ${tokenAdmin}invalid_or_expired`);
+
+        expect(response2.status).toBe(401);
+        expect(response2.body).toBeDefined();
+        expect(response2.body.message).toMatch(/Unauthorized/);
+    });
+
+    it("delete a sensor - 404 Not Found", async () => {
+        const url = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", "non_existing_network_code")
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net2.gatewayMac)
+            .replace(":sensorMac", TEST_SENSORS.sensor3_gateway1_Net2.sensorMac);
+        
+
+        const response = await request(app)
+            .delete(url)
+            .set("Authorization", `Bearer ${tokenAdmin}`);
+        
+        expect(response.status).toBe(404);
+        expect(response.body).toBeDefined();
+        expect(response.body.message).toMatch(/Entity not found/);
+
+        const url2 = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", TEST_NETWORKS.network2.networkCode)
+            .replace(":gatewayMac", "non_existing_gateway_mac")
+            .replace(":sensorMac", TEST_SENSORS.sensor3_gateway1_Net2.sensorMac);
+        
+
+        const response2 = await request(app)
+            .delete(url2)
+            .set("Authorization", `Bearer ${tokenAdmin}`);
+        
+        expect(response2.status).toBe(404);
+        expect(response2.body).toBeDefined();
+        expect(response2.body.message).toMatch(/Entity not found/);
+
+        const url3 = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", TEST_NETWORKS.network2.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net2.gatewayMac)
+            .replace(":sensorMac", "non_existing_sensor_mac");
+        
+
+        const response3 = await request(app)
+            .delete(url3)
+            .set("Authorization", `Bearer ${tokenAdmin}`);
+        
+        expect(response3.status).toBe(404);
+        expect(response3.body).toBeDefined();
+        expect(response3.body.message).toMatch(/Entity not found/);
+
+    });
 });
