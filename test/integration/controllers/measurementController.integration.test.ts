@@ -36,6 +36,25 @@ describe("MeasurementController integration", () => {
     expect(result).toHaveLength(0);
   });
 
+    it("getMeasurementsByNetwork - no measurements - undefined", async () => {
+    const mockGet = jest.fn().mockResolvedValue([]);
+    (MeasurementRepository as jest.Mock).mockImplementation(() => ({
+      getMeasurementsByNetworkAndSensors: mockGet
+    }));
+
+    const result = await measurementController.getMeasurementsByNetwork(
+      "net1",
+      undefined,
+      [],
+      undefined,
+      undefined
+    );
+
+    expect(mockGet).toHaveBeenCalledWith("net1", [], undefined, undefined);
+    expect(result).toBeDefined();
+    expect(result).toHaveLength(0);
+  });
+
   it("getMeasurementsByNetwork - with multiple measurements", async () => {
     const date1 = new Date("2025-05-15T08:00:00.000Z");
     const date2 = new Date("2025-05-15T09:00:00.000Z");
@@ -243,6 +262,40 @@ describe("MeasurementController integration", () => {
     );
 
     expect(result.measurements).toHaveLength(0);
+  });
+
+
+  it("getMeasurementsBySensor - returns measurements when onlyOutliers= undefined", async () => {
+    const date1 = new Date("2025-05-16T12:00:00.000Z");
+    const dao1: MeasurementDAO = {
+      id: 1,
+      createdAt: date1,
+      value: 100,
+      sensor: { sensorMac: "sensorY" }
+    } as any;
+    const dao2: MeasurementDAO = {
+      id: 2,
+      createdAt: date1,
+      value: 200,
+      sensor: { sensorMac: "sensorY" }
+    } as any;
+
+    const mockGet = jest.fn().mockResolvedValue([dao1, dao2]);
+    (MeasurementRepository as jest.Mock).mockImplementation(() => ({
+      getMeasurementsBySensor: mockGet
+    }));
+
+    const result = await measurementController.getMeasurementsBySensor(
+      "sensorY",
+      "gwY",
+      "netY",
+      undefined,
+      date1,
+      date1
+    );
+
+    expect(result.measurements).toHaveLength(2);
+    expect(result.measurements.map(m => m.value)).toEqual([100, 200]);
   });
 
   it("getStatsBySensor - no stats", async () => {
