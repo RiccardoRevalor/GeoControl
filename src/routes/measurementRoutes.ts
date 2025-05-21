@@ -17,14 +17,38 @@ const router = Router();
 // Store a measurement for a sensor (Admin & Operator)
 router.post(
   CONFIG.ROUTES.V1_SENSORS + "/:sensorMac/measurements", authenticateUser([UserType.Admin, UserType.Operator]), async (req, res, next) => {
-    try {
-      // Extract the measurement DTO from the request body
-      await storeMeasurement(req.body.sensorMac, req.body.gatewayMac, req.body.networkCode, MeasurementFromJSON(req.body));
-      //storeMeasurement return Promise<void>, so we can send a 200 response without a body
+      /*The body is an ARRAY of measurements, as swagger says:
+      [
+        {
+          "createdAt": "2025-02-18T17:00:00+01:00",
+          "value": 1.8567
+        }
+      ]
+      */
+      //so, iterate over the array and store each measurement
+      //error policy: since error 500 is the only one that can be raised
+      //we will store all the measurements that can be stored (i.e. for which the storeMeasurement function does not raise an error)
+      //and if an error is raised, we will send a 500 error instead of 201
+      //all the 500 errors will be raised in the same way, so we can just send the first one
+      let error500Raised : any = undefined;
+      for (const reqMeasurement of req.body) {
+        try {
+          await storeMeasurement(req.params.sensorMac, req.params.gatewayMac, req.params.networkCode, MeasurementFromJSON(reqMeasurement));
+          
+        } catch (error){
+          //save the error to send it later
+          if (!error500Raised){
+            error500Raised = error;
+          }
+        } 
+      }
+
+      //if an error was raised, send a 500 error instead of 201
+      if (error500Raised){
+        next(error500Raised);
+      }
+      //all the storeMeasurement return Promise<void>, so we can send a 200 response without a body, if no measurements had errors
       res.status(201).send();
-    } catch (error) {
-      next(error);
-    }
   }
 );
 
