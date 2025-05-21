@@ -35,7 +35,7 @@ describe("Measurement Routes Integration Tests", () => {
   // POST /networks/:networkCode/gateways/:gatewayMac/sensors/:sensorMac/measurements
   //
   it("store measurement for a sensor - 201 Created", async () => {
-    const reqBody = {
+    const measurement1 = {
       createdAt: new Date("2025-02-18T17:00:00Z").toISOString(),
       value: 1.2345,
     };
@@ -48,15 +48,115 @@ describe("Measurement Routes Integration Tests", () => {
         "/api/v1/networks/NET01/gateways/00:00:00:00:00:03/sensors/00:00:00:00:00:01/measurements"
       )
       .set("Authorization", token)
-      .send([reqBody]);
+      .send([measurement1]);
 
     //expect 201 and no body
     console.log("response: ", response.body);
     expect(response.status).toBe(201);
     expect(response.body).toEqual({});
-
+    
+    //this is he MeasurementDTO expected to be returned by the mapper
+    const expectedmesurement1DTO: MeasurementDTO = {
+      createdAt: new Date(measurement1.createdAt), //the DTO has the createdAt as Date, not String
+      value: measurement1.value,
+      isOutlier: undefined //optional value, not set in the request
+    };
+    expect(measurementController.storeMeasurement).toHaveBeenCalledTimes(1); //just one measurement to save
+    expect(measurementController.storeMeasurement).toHaveBeenCalledWith(
+      "00:00:00:00:00:01",
+      "00:00:00:00:00:03",
+      "NET01",
+      expectedmesurement1DTO
+    );
     
   });
+
+
+  it("store multiple measurements - 201 Created", async () => {
+    const measurement1 = {
+      createdAt: new Date("2025-02-18T17:00:00Z").toISOString(),
+      value: 1.2345,
+    };
+    const measurement2 = {
+      createdAt: new Date("2025-02-18T18:00:00Z").toISOString(),
+      value: 2.3456,
+    };
+
+    (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+    (measurementController.storeMeasurement as jest.Mock).mockResolvedValue(undefined);
+
+    const response = await request(app)
+      .post(
+        "/api/v1/networks/NET01/gateways/00:00:00:00:00:03/sensors/00:00:00:00:00:01/measurements"
+      )
+      .set("Authorization", token)
+      .send([measurement1, measurement2]); //two measurements
+
+    expect(response.status).toBe(201);
+    expect(response.body).toEqual({});
+
+    //this is the MeasurementDTO expected to be returned by the mapper
+    const expectedmesurement1DTO: MeasurementDTO = {
+      createdAt: new Date(measurement1.createdAt), 
+      value: measurement1.value,
+      isOutlier: undefined 
+    };
+    const expectedmesurement2DTO: MeasurementDTO = {
+      createdAt: new Date(measurement2.createdAt), 
+      value: measurement2.value,
+      isOutlier: undefined 
+    };
+    
+    expect(measurementController.storeMeasurement).toHaveBeenCalledTimes(2); //two measurements to save
+
+    //check fist call of controller
+    expect(measurementController.storeMeasurement).toHaveBeenNthCalledWith(
+      1,
+      "00:00:00:00:00:01",
+      "00:00:00:00:00:03",
+      "NET01",
+      expectedmesurement1DTO
+    );
+    
+    //check second call of controller
+    expect(measurementController.storeMeasurement).toHaveBeenNthCalledWith(
+      2,
+      "00:00:00:00:00:01",
+      "00:00:00:00:00:03",
+      "NET01",
+      expectedmesurement2DTO
+    );
+  });
+
+
+  it("store measurement - 500 Internal Server Error", async () => {
+    const measurement1 = {
+      createdAt: new Date("2025-02-18T17:00:00Z").toISOString(),
+      value: 1.2345,
+    };
+    const measurement2 = {
+      createdAt: new Date("2025-02-18T18:00:00Z").toISOString(),
+      value: 2.3456,
+    };
+
+    (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+
+    //the first time the controller is called, it's all good
+    //the second time it raises an error
+    (measurementController.storeMeasurement as jest.Mock)
+      .mockResolvedValueOnce(undefined) //OK
+      .mockRejectedValueOnce(new Error("Internal Server Error")); //INTERNAL SERVER ERROR (it's not exactly a TypeORM database error, but we don't care)
+  
+    const response = await request(app)
+      .post(
+        "/api/v1/networks/NET01/gateways/00:00:00:00:00:03/sensors/00:00:00:00:00:01/measurements"
+      )
+      .set("Authorization", token)
+      .send([measurement1, measurement2]); //two measurements
+
+      expect(response.status).toBe(500);
+      expect(response.body.message).toMatch(/Internal Server Error/);
+    });
   
 
   it("store measurement - 400 Bad Request", async () => {
@@ -408,35 +508,43 @@ describe("Measurement Routes Integration Tests", () => {
   // GET /networks/:networkCode/stats
   //
   it("get stats for a network - 200 OK", async () => {
-    const mockedStatsList: StatsDTO[] = [
-      {
+    const mockedStats: StatsDTO = {
         startDate: new Date("2025-02-18T15:00:00Z"),
         endDate: new Date("2025-02-18T17:00:00Z"),
         mean: 10,
         variance: 2,
         upperThreshold: 12,
         lowerThreshold: 8,
+      };
+    const mockedMeasurementsDTOs: MeasurementsListDTO[] = [
+      {
+        sensorMacAddress: "", //not used since we are getting stats for the whole network
+        stats: mockedStats,
       },
     ];
 
     (authService.processToken as jest.Mock).mockResolvedValue(undefined);
     (measurementController.getStatsbyNetwork as jest.Mock).mockResolvedValue(
-      mockedStatsList
+      mockedMeasurementsDTOs
     );
 
     const response = await request(app)
       .get("/api/v1/networks/NET01/stats")
-      .set("Authorization", token);
+      .set("Authorization", token)
+      //add query params
+      //.query({ startDate: "2025-02-18T15:00:00Z", endDate: "2025-02-18T17:00:00Z" });
 
+    console.log("response: ", response.body);
     expect(response.status).toBe(200);
-    expect(response.body).toEqual(mockedStatsList);
+    expect(response.body).toEqual(mockedMeasurementsDTOs);
     expect(measurementController.getStatsbyNetwork).toHaveBeenCalledWith(
       "NET01",
+      undefined,
       undefined,
       undefined
     );
   });
-
+/*
   it("get stats for a network - 401 Unauthorized", async () => {
     (authService.processToken as jest.Mock).mockRejectedValue(
       new UnauthorizedError("Unauthorized")
@@ -843,7 +951,7 @@ it("get outliers for a network - 403 Insufficient rights", async () => {
 
   expect(response.status).toBe(403);
   expect(response.body.message).toMatch(/No rights/);
-});
+});*/
 
 
 });

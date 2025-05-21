@@ -9,7 +9,7 @@ import * as measurementController from "@controllers/measurementController";
 import { MeasurementDAO } from "@dao/MeasurementDAO";
 import { Measurements as MeasurementsDTO } from "@dto/Measurements";
 import { Stats } from "@models/dto/Stats";
-import { Measurement } from "@dto/Measurement";
+import { Measurement, Measurements, Stats as StatsDTO } from '@dto/index';
 import { MeasurementRepository } from "@repositories/MeasurementRepository";
 import { SensorDAO } from "@models/dao";
 
@@ -235,7 +235,8 @@ describe("MeasurementController integration", () => {
     );
 
     expect(result).toHaveLength(1);
-    const stats: Stats = result[0];
+    const measurements: Measurements = result[0];
+    const stats: Stats = measurements.stats;
     expect(stats.mean).toEqual(5);
     expect(stats.variance).toEqual(0); //always 0 for less than 2 measurements
     expect(stats.lowerThreshold).toEqual(5);
@@ -663,10 +664,14 @@ describe("MeasurementController integration", () => {
     );
 
     expect(mockGet).toHaveBeenCalledWith("netZ", "gwZ", "sensorZ", undefined, undefined);
-    expect(result.mean).toEqual(0);
-    expect(result.variance).toEqual(0);
-    expect(result.lowerThreshold).toEqual(-Infinity);
-    expect(result.upperThreshold).toEqual(Infinity);
+    expect(result).toBeDefined();
+    const measurements: MeasurementsDTO = result;
+    expect(measurements.sensorMacAddress).toEqual("sensorZ");
+    const stats: StatsDTO = measurements.stats;
+    expect(stats.mean).toEqual(0);
+    expect(stats.variance).toEqual(0);
+    expect(stats.lowerThreshold).toEqual(-Infinity);
+    expect(stats.upperThreshold).toEqual(Infinity);
   });
 
 
@@ -706,7 +711,7 @@ describe("MeasurementController integration", () => {
     }));
 
     const result = await measurementController.getStatsBySensor(
-      "sensorW",
+      fakeSensor.sensorMac,
       "gwW",
       "netW"
       //both dates are undefined
@@ -714,10 +719,13 @@ describe("MeasurementController integration", () => {
 
     const computedMean = (fakeDAO0.value + fakeDAO1.value) / 2;
     const computedVariance = ((fakeDAO0.value - computedMean) ** 2 + (fakeDAO1.value - computedMean) ** 2);
-    expect(result.mean).toEqual(computedMean);
-    expect(result.variance).toEqual(computedVariance);
-    expect(result.lowerThreshold).toEqual(computedMean - 2 * Math.sqrt(computedVariance));
-    expect(result.upperThreshold).toEqual(computedMean + 2 * Math.sqrt(computedVariance));
+    const measurements: MeasurementsDTO = result;
+    expect(measurements.sensorMacAddress).toEqual(fakeSensor.sensorMac);
+    const stats: StatsDTO = measurements.stats;
+    expect(stats.mean).toEqual(computedMean);
+    expect(stats.variance).toEqual(computedVariance);
+    expect(stats.lowerThreshold).toEqual(computedMean - 2 * Math.sqrt(computedVariance));
+    expect(stats.upperThreshold).toEqual(computedMean + 2 * Math.sqrt(computedVariance));
   });
 
   it("getStatsBySensor - with one measurement", async () => {
@@ -745,17 +753,20 @@ describe("MeasurementController integration", () => {
     }));
 
     const result = await measurementController.getStatsBySensor(
-      "sensorW",
+      fakeSensor.sensorMac,
       "gwW",
       "netW",
       date1,
       date1
     );
 
-    expect(result.mean).toEqual(50);
-    expect(result.variance).toEqual(0); //variance is 0 for less than 2 measurements
-    expect(result.lowerThreshold).toEqual(50);
-    expect(result.upperThreshold).toEqual(50);
+    const measurements: MeasurementsDTO = result;
+    expect(measurements.sensorMacAddress).toEqual(fakeSensor.sensorMac);
+    const stats: StatsDTO = measurements.stats;
+    expect(stats.mean).toEqual(50);
+    expect(stats.variance).toEqual(0); //variance is 0 for less than 2 measurements
+    expect(stats.lowerThreshold).toEqual(50);
+    expect(stats.upperThreshold).toEqual(50);
   });
 
   it("storeMeasurement - calls repository correctly", async () => {

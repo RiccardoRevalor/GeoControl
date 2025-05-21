@@ -53,10 +53,10 @@ export async function getMeasurementsByNetwork(networkCode: string, onlyOutliers
  * @param {string[]} sensorMac - The mac addresses of the sensors to filter measurements. Optional
  * @param {Date} startDate - The start date for filtering measurements. Optional
  * @param {Date} endDate - The end date for filtering measurements. Optional
- * @returns {Promise<Stats[]>} - An array of Stats DTO objects
+ * @returns {Promise<Measurements[]>} - An array of Measurements DTO objects with just sensorMac and stats (no measurements)
  * @throws {NotFoundError} - If the network is not found, or sensor macs are not found
  */
-export async function getStatsbyNetwork(networkCode: string, sensorMac?: string[], startDate?: Date, endDate?: Date): Promise<Stats[]> {
+export async function getStatsbyNetwork(networkCode: string, sensorMac?: string[], startDate?: Date, endDate?: Date): Promise<Measurements[]> {
   const repo = new MeasurementRepository();
   const measurements: MeasurementDAO[] = await repo.getMeasurementsByNetworkAndSensors(networkCode, sensorMac, startDate, endDate);  
 
@@ -69,13 +69,18 @@ export async function getStatsbyNetwork(networkCode: string, sensorMac?: string[
     measurementsBySensor[mac].push(measurement);
   }
 
-  const statsVec: Stats[] = [];
+  const measurementsDTO: Measurements[] = [];
+  //we have to return a measurementsDTO with just sensorMac + stats (NO measurementDTO array)
   for (const mac in measurementsBySensor) {
     const stats: Stats = getStatsDTO(measurementsBySensor[mac], startDate, endDate); 
-    statsVec.push(stats);
+    const measurementDTO: Measurements = {
+      sensorMacAddress: mac,
+      stats: stats
+    };
+    measurementsDTO.push(measurementDTO);
   }
 
-  return statsVec;
+  return measurementsDTO;
 }
 
 /**
@@ -119,14 +124,20 @@ export async function getMeasurementsBySensor(sensorMac: string, gatewayMac: str
  * @param {string} networkCode - The network code to filter measurements
  * @param {Date} startDate - The start date for filtering measurements. Optional
  * @param {Date} endDate - The end date for filtering measurements. Optional
- * @returns {Promise<Stats>} - The Stats DTO object
+ * @returns {Promise<Measurements>} - The Stats DTO object
  * @throws {NotFoundError} - If the network is not found, or gateway is not found, or sensor mac is not found
  */
-export async function getStatsBySensor(sensorMac: string, gatewayMac: string, networkCode: string, startDate?: Date, endDate?: Date): Promise<Stats> {
+export async function getStatsBySensor(sensorMac: string, gatewayMac: string, networkCode: string, startDate?: Date, endDate?: Date): Promise<Measurements> {
   const repo = new MeasurementRepository();
   const measurements: MeasurementDAO[] = await repo.getMeasurementsBySensor(networkCode, gatewayMac, sensorMac, startDate, endDate); 
   const stats: Stats = getStatsDTO(measurements, startDate, endDate);
-  return stats;
+
+  //return a measurementsDTO with just sensorMac + stats (NO measurementDTO array)
+  const measurementDTO: Measurements = {
+    sensorMacAddress: sensorMac,
+    stats: stats
+  };
+  return measurementDTO;
 }
 
 
