@@ -18,6 +18,8 @@ import { UnauthorizedError } from "@models/errors/UnauthorizedError";
 import { InsufficientRightsError } from "@models/errors/InsufficientRightsError";
 import { NotFoundError } from "@models/errors/NotFoundError";
 
+
+
 // Mock dependencies
 jest.mock("@services/authService");
 jest.mock("@controllers/measurementController");
@@ -526,4 +528,322 @@ describe("Measurement Routes Integration Tests", () => {
     expect(response.status).toBe(404);
     expect(response.body.message).toMatch(/not found/);
   });
+
+  it("GET sensor measurements con startDate e endDate - 200", async () => {
+    const start = "2025-02-01T00:00:00Z";
+    const end   = "2025-02-02T00:00:00Z";
+    (measurementController.getMeasurementsBySensor as jest.Mock)
+      .mockResolvedValue({ sensorMacAddress: "00:01", measurements: [], stats: undefined });
+
+    const res = await request(app)
+      .get("/api/v1/networks/NET01/gateways/G1/sensors/S1/measurements")
+      .query({ startDate: start, endDate: end })
+      .set("Authorization", token);
+
+    expect(res.status).toBe(200);
+    expect(measurementController.getMeasurementsBySensor).toHaveBeenCalledWith(
+      "S1", "G1", "NET01", false, new Date(start), new Date(end)
+    );
+  });
+
+   it("GET network measurements con sensorMacs array - 200", async () => {
+    const mocks = [{ sensorMacAddress: "S1", measurements: [], stats: undefined }];
+    (measurementController.getMeasurementsByNetwork as jest.Mock).mockResolvedValue(mocks);
+
+    const res = await request(app)
+      .get("/api/v1/networks/NET01/measurements")
+      .query({ sensorMacs: ["S1","S2"], startDate: "2025-02-01T00:00:00Z" })
+      .set("Authorization", token);
+
+    expect(res.status).toBe(200);
+    expect(measurementController.getMeasurementsByNetwork).toHaveBeenCalledWith(
+      "NET01", false, ["S1","S2"], new Date("2025-02-01T00:00:00Z"), undefined
+    );
+  });
+
+
+  it("GET network stats con sensorMacs CSV - 200", async () => {
+    const statsMock = [{ startDate: new Date(), endDate: new Date(), mean: 0, variance: 0, upperThreshold:0, lowerThreshold:0 }];
+    (measurementController.getStatsbyNetwork as jest.Mock).mockResolvedValue(statsMock);
+
+    const res = await request(app)
+      .get("/api/v1/networks/NET01/stats")
+      .query({ sensorMacs: "S1,S2" })
+      .set("Authorization", token);
+
+    expect(res.status).toBe(200);
+    expect(measurementController.getStatsbyNetwork).toHaveBeenCalledWith(
+      "NET01", ["S1","S2"], undefined, undefined
+    );
+  });
+
+
+  it("GET sensor stats - 403 Insufficient rights", async () => {
+    (measurementController.getStatsBySensor as jest.Mock)
+      .mockRejectedValue(new InsufficientRightsError("No permessi"));
+
+    const res = await request(app)
+      .get("/api/v1/networks/NET01/gateways/G1/sensors/S1/stats")
+      .set("Authorization", token);
+
+    expect(res.status).toBe(403);
+    expect(res.body.message).toMatch(/No permessi/);
+  });
+
+  it("get stats for a sensor con startDate e endDate - 200 OK", async () => {
+  const start = "2025-02-18T00:00:00Z";
+  const end   = "2025-02-19T00:00:00Z";
+  const mockedStats: StatsDTO = {
+    startDate: new Date(start),
+    endDate: new Date(end),
+    mean: 5,
+    variance: 1,
+    upperThreshold: 6,
+    lowerThreshold: 4,
+  };
+
+  (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+  (measurementController.getStatsBySensor as jest.Mock).mockResolvedValue(mockedStats);
+
+  const response = await request(app)
+    .get("/api/v1/networks/NET01/gateways/G1/sensors/S1/stats")
+    .query({ startDate: start, endDate: end })
+    .set("Authorization", token);
+
+  expect(response.status).toBe(200);
+  expect(measurementController.getStatsBySensor).toHaveBeenCalledWith(
+    "S1", "G1", "NET01", new Date(start), new Date(end)
+  );
+});
+
+it("get outliers for a sensor con startDate e endDate - 200 OK", async () => {
+  const start = "2025-02-18T00:00:00Z";
+  const end   = "2025-02-19T00:00:00Z";
+  const mockedList: MeasurementsListDTO = {
+    sensorMacAddress: "S1",
+    measurements: [
+      { createdAt: new Date(start), value: 42, isOutlier: true },
+    ],
+    stats: undefined,
+  };
+
+  (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+  (measurementController.getMeasurementsBySensor as jest.Mock).mockResolvedValue(mockedList);
+
+  const response = await request(app)
+    .get("/api/v1/networks/NET01/gateways/G1/sensors/S1/outliers")
+    .query({ startDate: start, endDate: end })
+    .set("Authorization", token);
+
+  expect(response.status).toBe(200);
+  expect(measurementController.getMeasurementsBySensor).toHaveBeenCalledWith(
+    "S1", "G1", "NET01", true, new Date(start), new Date(end)
+  );
+});
+
+it("get outliers for a sensor - 403 Insufficient rights", async () => {
+  (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+  (measurementController.getMeasurementsBySensor as jest.Mock).mockRejectedValue(
+    new InsufficientRightsError("No rights")
+  );
+
+  const response = await request(app)
+    .get("/api/v1/networks/NET01/gateways/G1/sensors/S1/outliers")
+    .set("Authorization", token);
+
+  expect(response.status).toBe(403);
+  expect(response.body.message).toMatch(/No rights/);
+});
+
+it("get measurements for a network con sensorMacs CSV - 200 OK", async () => {
+  const mocks: MeasurementsListDTO[] = [
+    { sensorMacAddress: "S1", measurements: [], stats: undefined },
+    { sensorMacAddress: "S2", measurements: [], stats: undefined },
+  ];
+
+  (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+  (measurementController.getMeasurementsByNetwork as jest.Mock).mockResolvedValue(mocks);
+
+  const response = await request(app)
+    .get("/api/v1/networks/NET01/measurements")
+    .query({ sensorMacs: "S1,S2" })
+    .set("Authorization", token);
+
+  expect(response.status).toBe(200);
+  expect(measurementController.getMeasurementsByNetwork).toHaveBeenCalledWith(
+    "NET01", false, ["S1", "S2"], undefined, undefined
+  );
+});
+
+it("get measurements for a network con startDate e endDate - 200 OK", async () => {
+  const start = "2025-02-18T00:00:00Z";
+  const end   = "2025-02-19T00:00:00Z";
+  const mocks: MeasurementsListDTO[] = [
+    { sensorMacAddress: "S1", measurements: [], stats: undefined },
+  ];
+
+  (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+  (measurementController.getMeasurementsByNetwork as jest.Mock).mockResolvedValue(mocks);
+
+  const response = await request(app)
+    .get("/api/v1/networks/NET01/measurements")
+    .query({ startDate: start, endDate: end })
+    .set("Authorization", token);
+
+  expect(response.status).toBe(200);
+  expect(measurementController.getMeasurementsByNetwork).toHaveBeenCalledWith(
+    "NET01", false, undefined, new Date(start), new Date(end)
+  );
+});
+
+it("get measurements for a network - 403 Insufficient rights", async () => {
+  (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+  (measurementController.getMeasurementsByNetwork as jest.Mock).mockRejectedValue(
+    new InsufficientRightsError("No rights")
+  );
+
+  const response = await request(app)
+    .get("/api/v1/networks/NET01/measurements")
+    .set("Authorization", token);
+
+  expect(response.status).toBe(403);
+  expect(response.body.message).toMatch(/No rights/);
+});
+
+it("get stats for a network con sensorMacs array - 200 OK", async () => {
+  const statsMock: StatsDTO[] = [
+    {
+      startDate: new Date("2025-02-18T00:00:00Z"),
+      endDate: new Date("2025-02-19T00:00:00Z"),
+      mean: 1, variance: 0, upperThreshold: 2, lowerThreshold: 0,
+    },
+  ];
+
+  (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+  (measurementController.getStatsbyNetwork as jest.Mock).mockResolvedValue(statsMock);
+
+  const response = await request(app)
+    .get("/api/v1/networks/NET01/stats")
+    .query({ sensorMacs: ["S1", "S2"] })
+    .set("Authorization", token);
+
+  expect(response.status).toBe(200);
+  expect(measurementController.getStatsbyNetwork).toHaveBeenCalledWith(
+    "NET01", ["S1", "S2"], undefined, undefined
+  );
+});
+
+it("get stats for a network con startDate e endDate - 200 OK", async () => {
+  const start = "2025-02-18T00:00:00Z";
+  const end   = "2025-02-19T00:00:00Z";
+  const statsMock: StatsDTO[] = [
+    {
+      startDate: new Date(start),
+      endDate: new Date(end),
+      mean: 1, variance: 0, upperThreshold: 2, lowerThreshold: 0,
+    },
+  ];
+
+  (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+  (measurementController.getStatsbyNetwork as jest.Mock).mockResolvedValue(statsMock);
+
+  const response = await request(app)
+    .get("/api/v1/networks/NET01/stats")
+    .query({ startDate: start, endDate: end })
+    .set("Authorization", token);
+
+  expect(response.status).toBe(200);
+  expect(measurementController.getStatsbyNetwork).toHaveBeenCalledWith(
+    "NET01", undefined, new Date(start), new Date(end)
+  );
+});
+
+it("get stats for a network - 403 Insufficient rights", async () => {
+  (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+  (measurementController.getStatsbyNetwork as jest.Mock).mockRejectedValue(
+    new InsufficientRightsError("No rights")
+  );
+
+  const response = await request(app)
+    .get("/api/v1/networks/NET01/stats")
+    .set("Authorization", token);
+
+  expect(response.status).toBe(403);
+  expect(response.body.message).toMatch(/No rights/);
+});
+
+it("get outliers for a network con sensorMacs array - 200 OK", async () => {
+  const mockedList: MeasurementsListDTO[] = [
+    { sensorMacAddress: "S1", measurements: [{ createdAt: new Date(), value: 1, isOutlier: true }], stats: undefined },
+  ];
+
+  (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+  (measurementController.getMeasurementsByNetwork as jest.Mock).mockResolvedValue(mockedList);
+
+  const response = await request(app)
+    .get("/api/v1/networks/NET01/outliers")
+    .query({ sensorMacs: ["S1", "S2"] })
+    .set("Authorization", token);
+
+  expect(response.status).toBe(200);
+  expect(measurementController.getMeasurementsByNetwork).toHaveBeenCalledWith(
+    "NET01", true, ["S1", "S2"], undefined, undefined
+  );
+});
+
+it("get outliers for a network con sensorMacs CSV - 200 OK", async () => {
+  const mockedList: MeasurementsListDTO[] = [
+    { sensorMacAddress: "S1", measurements: [{ createdAt: new Date(), value: 1, isOutlier: true }], stats: undefined },
+  ];
+
+  (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+  (measurementController.getMeasurementsByNetwork as jest.Mock).mockResolvedValue(mockedList);
+
+  const response = await request(app)
+    .get("/api/v1/networks/NET01/outliers")
+    .query({ sensorMacs: "S1,S2" })
+    .set("Authorization", token);
+
+  expect(response.status).toBe(200);
+  expect(measurementController.getMeasurementsByNetwork).toHaveBeenCalledWith(
+    "NET01", true, ["S1", "S2"], undefined, undefined
+  );
+});
+
+it("get outliers for a network con startDate e endDate - 200 OK", async () => {
+  const start = "2025-02-18T00:00:00Z";
+  const end   = "2025-02-19T00:00:00Z";
+  const mockedList: MeasurementsListDTO[] = [
+    { sensorMacAddress: "S1", measurements: [{ createdAt: new Date(start), value: 1, isOutlier: true }], stats: undefined },
+  ];
+
+  (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+  (measurementController.getMeasurementsByNetwork as jest.Mock).mockResolvedValue(mockedList);
+
+  const response = await request(app)
+    .get("/api/v1/networks/NET01/outliers")
+    .query({ startDate: start, endDate: end })
+    .set("Authorization", token);
+
+  expect(response.status).toBe(200);
+  expect(measurementController.getMeasurementsByNetwork).toHaveBeenCalledWith(
+    "NET01", true, undefined, new Date(start), new Date(end)
+  );
+});
+
+it("get outliers for a network - 403 Insufficient rights", async () => {
+  (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+  (measurementController.getMeasurementsByNetwork as jest.Mock).mockRejectedValue(
+    new InsufficientRightsError("No rights")
+  );
+
+  const response = await request(app)
+    .get("/api/v1/networks/NET01/outliers")
+    .set("Authorization", token);
+
+  expect(response.status).toBe(403);
+  expect(response.body.message).toMatch(/No rights/);
+});
+
+
 });
