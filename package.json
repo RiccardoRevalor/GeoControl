@@ -21,7 +21,8 @@
     "test:e2e:networks": "jest --testPathPattern='test/e2e/networks/.*\\.e2e\\.test\\.ts$'",
     "test:e2e:sensors": "jest --testPathPattern='test/e2e/sensors/sensors\\.debug\\.e2e\\.test\\.ts$'",
     "test:integration:controllers": "jest --testPathPattern='test/integration/controllers/.*\\.integration\\.test\\.ts$'",
-    "test:integration:routes": "jest --testPathPattern='test/integration/routes/.*\\.integration\\.test\\.ts$'"
+    "test:integration:routes": "jest --testPathPattern='test/integration/routes/.*\\.integration\\.test\\.ts$'",
+    "test:integration:controllers:measurements": "jest --testPathPattern='test/integration/controllers/measurementController\\.integration\\.test\\.ts$'"
   },
   "keywords": [],
   "author": "",

@@ -28,6 +28,7 @@ function computeVariance(numbers: number[], mean: number): number {
     //V(X) = 1/(n-1) * sum_{i=1}^n (xi - mean)^2
     const variance = numbers.reduce((acc, num) => acc + Math.pow(num - mean, 2), 0);
     //return the variance
+    console.log("variance: ", variance);
     return variance / (numbers.length - 1);
 }
 
@@ -40,6 +41,7 @@ function computeThresholds(mean: number, variance:number): { lowerThreshold: num
     //1. comput std dev
     const stdDev = Math.sqrt(variance);
     //2. compute the thresholds
+    console.log("thresholds: ", mean - 2 * stdDev, mean + 2 * stdDev);
     return {
         lowerThreshold: mean - 2 * stdDev,
         upperThreshold: mean + 2 * stdDev
