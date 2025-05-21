@@ -10,9 +10,7 @@ import { Stats as StatsDTO, Measurement as MeasurementDTO, Measurements as Measu
 
 
 function computeMean(numbers: number[]): number {
-    if (numbers.length === 0) {
-        return 0;
-    }
+    //check of the array is empty is not needed since it is already done in the getStatsDTO function
     //use stream to compute the sum of numbers
     const sum = numbers.reduce((acc, num) => acc + num, 0);
     //return the mean
@@ -111,7 +109,7 @@ export function getStatsDTO(
 export function getMeasurementsDTO(
     measurements: MeasurementDAO[],
     sensorMac: string,
-    onlyOutliers: boolean = false,
+    onlyOutliers: boolean,
     startDate?: Date,
     endDate?: Date,
 ): MeasurementsDTO {

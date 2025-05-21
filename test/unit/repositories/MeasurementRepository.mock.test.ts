@@ -507,7 +507,7 @@ describe("MeasurementRepository: mocked database", () => {
                     },
                 },
             },
-            relations: ["sensor", "sensor.gateway", "sensor.gateway.network"],
+            relations: ["sensor"] //just sensor is eagerly loaded
         });
     });
      
@@ -572,7 +572,7 @@ describe("MeasurementRepository: mocked database", () => {
             },
             createdAt: Between(startDate, endDate),
         },
-        relations: ["sensor", "sensor.gateway", "sensor.gateway.network"],
+        relations: ["sensor"] //just sensor is eagerly loaded
     });
     });
     

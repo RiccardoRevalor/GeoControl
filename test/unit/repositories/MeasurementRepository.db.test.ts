@@ -109,7 +109,8 @@ describe.only("MeasurementRepository: SQLite in-memory", () => {
             [{
                 createdAt: new Date("2025-05-01T12:00:00Z"),
                 value: 1,
-                sensor: savedSensor,
+                //since gateway is not eagerly loaded, sensor will have undefined gateway
+                sensor: {...savedSensor, gateway: undefined}
             }]
         )
            

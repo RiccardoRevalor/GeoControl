@@ -388,6 +388,266 @@ describe("MeasurementController integration", () => {
     expect(result.measurements.map(m => m.value)).toEqual([100, 200]);
   });
 
+  it("getMeasurementsBySensor - test just endDate", async () => {
+    const fakeSensor: SensorDAO = {
+      sensorMac: "00:00:00:00:00:01",
+      sensorName: "Sensor A",
+      sensorDescription: "Description A",
+      sensorVariable: "Temperature",
+      sensorUnit: "Celsius",
+      gateway: null, //not eagerly loaded
+      measurements: []
+    }
+
+    const date1 = new Date("2025-05-16T12:00:00.000Z");
+    const dao1: MeasurementDAO = {
+      id: 1,
+      createdAt: date1,
+      value: 100,
+      sensor: fakeSensor
+    };
+
+    const date2 = new Date("2025-05-16T13:00:00.000Z");
+    const dao2: MeasurementDAO = {
+      id: 2,
+      createdAt: date2,
+      value: 200,
+      sensor: fakeSensor
+    };
+    fakeSensor.measurements.push(dao1);
+    fakeSensor.measurements.push(dao2);
+
+    const endDate = new Date("2025-06-16T14:00:00.000Z"); //this way both measurements are included
+
+    const mockGet = jest.fn().mockResolvedValue([dao1, dao2]);
+    (MeasurementRepository as jest.Mock).mockImplementation(() => ({
+      getMeasurementsBySensor: mockGet
+    }));
+
+    const result = await measurementController.getMeasurementsBySensor(
+      "sensorY",
+      "gwY",
+      "netY",
+      undefined,
+      undefined,
+      endDate
+    );
+
+    expect(result.measurements).toHaveLength(2);
+    expect(result.measurements.map(m => m.value)).toEqual([100, 200]);
+    expect(result.measurements[0].createdAt).toEqual(date1);
+    expect(result.measurements[1].createdAt).toEqual(date2);
+    expect(result.measurements[0].isOutlier).toEqual(false);
+    expect(result.measurements[1].isOutlier).toEqual(false);
+  });
+
+  it("getMeasurementsBySensor - test just startDate, after measurements", async () => {
+    const fakeSensor: SensorDAO = {
+      sensorMac: "00:00:00:00:00:01",
+      sensorName: "Sensor A",
+      sensorDescription: "Description A",
+      sensorVariable: "Temperature",
+      sensorUnit: "Celsius",
+      gateway: null, //not eagerly loaded
+      measurements: []
+    }
+
+    const date1 = new Date("2025-05-16T12:00:00.000Z");
+    const dao1: MeasurementDAO = {
+      id: 1,
+      createdAt: date1,
+      value: 100,
+      sensor: fakeSensor
+    };
+
+    const date2 = new Date("2025-05-16T13:00:00.000Z");
+    const dao2: MeasurementDAO = {
+      id: 2,
+      createdAt: date2,
+      value: 200,
+      sensor: fakeSensor
+    };
+    fakeSensor.measurements.push(dao1);
+    fakeSensor.measurements.push(dao2);
+
+    const startDate = new Date("2025-06-17T14:00:00.000Z"); //this way both measurements are excluded
+
+    const mockGet = jest.fn().mockResolvedValue([]); //simulate the repo filters out the measurements because of the startDate
+    (MeasurementRepository as jest.Mock).mockImplementation(() => ({
+      getMeasurementsBySensor: mockGet
+    }));
+
+    const result = await measurementController.getMeasurementsBySensor(
+      "sensorY",
+      "gwY",
+      "netY",
+      undefined,
+      startDate,
+      undefined
+    );
+
+    expect(result.measurements).toHaveLength(0);
+  });
+
+  it("getMeasurementsBySensor - test just startDate, before measurements", async () => {
+    const fakeSensor: SensorDAO = {
+      sensorMac: "00:00:00:00:00:01",
+      sensorName: "Sensor A",
+      sensorDescription: "Description A",
+      sensorVariable: "Temperature",
+      sensorUnit: "Celsius",
+      gateway: null, //not eagerly loaded
+      measurements: []
+    }
+
+    const date1 = new Date("2025-05-16T12:00:00.000Z");
+    const dao1: MeasurementDAO = {
+      id: 1,
+      createdAt: date1,
+      value: 100,
+      sensor: fakeSensor
+    };
+
+    const date2 = new Date("2025-05-16T13:00:00.000Z");
+    const dao2: MeasurementDAO = {
+      id: 2,
+      createdAt: date2,
+      value: 200,
+      sensor: fakeSensor
+    };
+    fakeSensor.measurements.push(dao1);
+    fakeSensor.measurements.push(dao2);
+
+    const startDate = new Date("2025-05-15T14:00:00.000Z"); //this way both measurements are included
+
+    const mockGet = jest.fn().mockResolvedValue([dao1, dao2]);
+    (MeasurementRepository as jest.Mock).mockImplementation(() => ({
+      getMeasurementsBySensor: mockGet
+    }));
+
+    const result = await measurementController.getMeasurementsBySensor(
+      "sensorY",
+      "gwY",
+      "netY",
+      undefined,
+      startDate,
+      undefined
+    );
+
+    expect(result.measurements).toHaveLength(2);
+    expect(result.measurements.map(m => m.value)).toEqual([100, 200]);
+  });
+
+  it("getMeasurementsBySensor - both dates are undefined", async () => {
+    const fakeSensor: SensorDAO = {
+      sensorMac: "00:00:00:00:00:01",
+      sensorName: "Sensor A",
+      sensorDescription: "Description A",
+      sensorVariable: "Temperature",
+      sensorUnit: "Celsius",
+      gateway: null, //not eagerly loaded
+      measurements: []
+    }
+
+    //simulate two measurements very far apart in time
+    //but since no dates are provided, they both should be fetched
+    const date1 = new Date("2025-05-17T14:00:00.000Z");
+    const fakeDAO0: MeasurementDAO = {
+      id: 1,
+      createdAt: date1,
+      value: 50,
+      sensor: fakeSensor
+    };
+    const date2 = new Date("2014-05-17T15:00:00.000Z"); 
+    const fakeDAO1: MeasurementDAO = {
+      id: 2,
+      createdAt: date2,
+      value: 75,
+      sensor: fakeSensor
+    };
+    fakeSensor.measurements.push(fakeDAO0);
+    fakeSensor.measurements.push(fakeDAO1);
+
+    const mockGet = jest.fn().mockResolvedValue([fakeDAO0, fakeDAO1]); //no dates provided, so both measurements should be fetched
+    (MeasurementRepository as jest.Mock).mockImplementation(() => ({
+      getMeasurementsBySensor: mockGet
+    }));
+
+    const result = await measurementController.getMeasurementsBySensor(
+      "sensorW",
+      "gwW",
+      "netW",
+      false
+      //both dates are undefined
+    );
+
+    expect(result.measurements).toHaveLength(2);
+    expect(result.measurements.map(m => m.value)).toEqual([50, 75]);
+  });
+
+  it("GetMeasurementsBySensor - outliers fine-grained checks", async () => {
+    const fakeSensor: SensorDAO = {
+      sensorMac: "00:00:00:00:00:01",
+      sensorName: "Sensor A",
+      sensorDescription: "Description A",
+      sensorVariable: "Temperature",
+      sensorUnit: "Celsius",
+      gateway: null, //not eagerly loaded
+      measurements: []
+    }
+    const date1 = new Date("2025-05-16T12:00:00.000Z");
+    const dao1: MeasurementDAO = {
+      id: 1,
+      createdAt: date1,
+      value: 100,
+      sensor: fakeSensor
+    };
+    const dao2: MeasurementDAO = {
+      id: 2,
+      createdAt: date1,
+      value: 200,
+      sensor: fakeSensor
+    };
+    const dao3: MeasurementDAO = {
+      id: 3,
+      createdAt: date1,
+      value: 300,
+      sensor: fakeSensor
+    };
+    fakeSensor.measurements.push(dao1);
+    fakeSensor.measurements.push(dao2);
+    fakeSensor.measurements.push(dao3);
+    const mockGet = jest.fn().mockResolvedValue([dao1, dao2, dao3]);
+    (MeasurementRepository as jest.Mock).mockImplementation(() => ({
+      getMeasurementsBySensor: mockGet
+    }));
+
+    const result = await measurementController.getMeasurementsBySensor(
+      "sensorY",
+      "gwY",
+      "netY",
+      true,
+      date1,
+      date1
+    );
+    expect(result.measurements).toHaveLength(0);
+
+
+    //now test with onlyOutliers = false but not call it in the function
+    const result2 = await measurementController.getMeasurementsBySensor(
+      "sensorY",
+      "gwY",
+      "netY",
+      undefined,
+      date1,
+      date1
+    );
+    expect(result2.measurements).toHaveLength(3);
+    expect(result2.measurements[0].value).toEqual(100);
+    expect(result2.measurements[1].value).toEqual(200);
+    expect(result2.measurements[2].value).toEqual(300);
+  });
+
   it("getStatsBySensor - no stats", async () => {
     const mockGet = jest.fn().mockResolvedValue([]);
     (MeasurementRepository as jest.Mock).mockImplementation(() => ({
@@ -407,6 +667,57 @@ describe("MeasurementController integration", () => {
     expect(result.variance).toEqual(0);
     expect(result.lowerThreshold).toEqual(-Infinity);
     expect(result.upperThreshold).toEqual(Infinity);
+  });
+
+
+  it("getStatsBySensor - both dates are undefined", async () => {
+    const fakeSensor: SensorDAO = {
+      sensorMac: "00:00:00:00:00:01",
+      sensorName: "Sensor A",
+      sensorDescription: "Description A",
+      sensorVariable: "Temperature",
+      sensorUnit: "Celsius",
+      gateway: null, //not eagerly loaded
+      measurements: []
+    }
+
+    //simulate two measurements very far apart in time
+    //but since no dates are provided, they both should be fetched
+    const date1 = new Date("2025-05-17T14:00:00.000Z");
+    const fakeDAO0: MeasurementDAO = {
+      id: 1,
+      createdAt: date1,
+      value: 50,
+      sensor: fakeSensor
+    };
+    const date2 = new Date("2014-05-17T15:00:00.000Z"); 
+    const fakeDAO1: MeasurementDAO = {
+      id: 2,
+      createdAt: date2,
+      value: 75,
+      sensor: fakeSensor
+    };
+    fakeSensor.measurements.push(fakeDAO0);
+    fakeSensor.measurements.push(fakeDAO1);
+
+    const mockGet = jest.fn().mockResolvedValue([fakeDAO0, fakeDAO1]); //no dates provided, so both measurements should be fetched
+    (MeasurementRepository as jest.Mock).mockImplementation(() => ({
+      getMeasurementsBySensor: mockGet
+    }));
+
+    const result = await measurementController.getStatsBySensor(
+      "sensorW",
+      "gwW",
+      "netW"
+      //both dates are undefined
+    );
+
+    const computedMean = (fakeDAO0.value + fakeDAO1.value) / 2;
+    const computedVariance = ((fakeDAO0.value - computedMean) ** 2 + (fakeDAO1.value - computedMean) ** 2);
+    expect(result.mean).toEqual(computedMean);
+    expect(result.variance).toEqual(computedVariance);
+    expect(result.lowerThreshold).toEqual(computedMean - 2 * Math.sqrt(computedVariance));
+    expect(result.upperThreshold).toEqual(computedMean + 2 * Math.sqrt(computedVariance));
   });
 
   it("getStatsBySensor - with one measurement", async () => {
