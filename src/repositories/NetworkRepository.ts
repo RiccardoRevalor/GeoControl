@@ -76,6 +76,15 @@ export interface INetworkRepository {
     deleteNetwork(networkCode: string): Promise<void>;
 
 
+    /**
+     * Finds a network by its networkCode or throws a NotFoundError if it doesn't exist.
+     * @param {string} networkCode The code of the network to find.
+     * @returns {void} void if network is found.
+     * @throws NotFoundError if the network is not found.
+     */
+    findNetworkOrThrow(networkCode: string): Promise<void>;
+
+
 }
 
 
@@ -212,8 +221,16 @@ export class NetworkRepository implements INetworkRepository {
         }
     }
 
+    /**
+     * @inheritdoc
+     */
+    async findNetworkOrThrow(networkCode: string): Promise<void> {
+        throwIfNotFound(
+            await this.networkRepo.findOne({ where: { networkCode } }),
+            `Entity with code '${networkCode}' not found`
+        );
 
+        //if the network is found, do nothing
+    }
     
-
-
 }

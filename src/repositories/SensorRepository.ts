@@ -5,11 +5,12 @@
  * SWE Group 54
  */
 import { AppDataSource } from "@database";
-import { Repository, EntityNotFoundError, DeleteResult, UpdateResult, Not } from "typeorm";
+import { Repository, EntityNotFoundError, DeleteResult, UpdateResult, Not, FindManyOptions } from "typeorm";
 import { GatewayDAO, NetworkDAO, SensorDAO } from "@dao/index";
 import { findOrThrowNotFound, throwConflictIfFound, throwIfNotFound } from "@utils";
 import { ConflictError } from "@models/errors/ConflictError";
 import { NotFoundError } from "@models/errors/NotFoundError";
+import { In, FindOptionsWhere } from "typeorm";
 
 
 /**
@@ -112,9 +113,16 @@ export interface ISensorRepository {
         gatewayMac: string,
         sensorMac: string
     ): Promise<void>;
-    
 
 
+    /**
+     * Gets the list of sensor MAC addresses thta actually exist in the network.
+     * and an optional list of requested MACs.
+     * @param {string} networkCode The network code.
+     * @param {string[]} requestedSensorMacs Optional list of specific sensor MACs requested by the client.
+     * @returns A promise that resolves to an array of sensor MAC strings.
+     */
+    getSensorMacsInNetwork(networkCode: string, requestedSensorMacs?: string[]): Promise<string[]>
 }
 
 
@@ -350,10 +358,37 @@ export class SensorRepository implements ISensorRepository {
     }
 
 
+    /**
+     * @inheritdoc
+     */
+    async getSensorMacsInNetwork(networkCode: string, requestedSensorMacs?: string[]): Promise<string[]>{
+        //base condition: sensor must be in the network
+        const networkCondition: FindOptionsWhere<SensorDAO> = {
+            gateway: {
+                network: {
+                    networkCode
+                }
+            }
+        }
 
-    
+        const finalWhereCondition: FindOptionsWhere<SensorDAO> = networkCondition;
 
+        if(requestedSensorMacs && requestedSensorMacs.length > 0) {
+            //if requestedSensorMacs is not empty, we want to filter by sensorMac too
+            finalWhereCondition.sensorMac = In(requestedSensorMacs);
+        }
 
+        //select te mathcing sensors DAOs
+        const sensorDAOs = await this.repo.find({ // Changed variable name for clarity
+            where: finalWhereCondition,
+            select: {
+                sensorMac: true
+            }
+        });
 
+        //map the result to an array of strings
+        //so, from sensorDAO to string of sensorMac
+        return sensorDAOs.map((sensorDAO) => sensorDAO.sensorMac);
+    }
 
 }

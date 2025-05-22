@@ -10,11 +10,13 @@ import { MeasurementDAO } from "@dao/MeasurementDAO";
 import { Measurements as MeasurementsDTO } from "@dto/Measurements";
 import { Stats } from "@models/dto/Stats";
 import { Measurement, Measurements, Stats as StatsDTO } from '@dto/index';
-import { MeasurementRepository } from "@repositories/MeasurementRepository";
+import { MeasurementRepository, NetworkRepository, SensorRepository  } from "@repositories/index";
 import { SensorDAO } from "@models/dao";
 
 // Mock the MeasurementRepository
 jest.mock("@repositories/MeasurementRepository");
+jest.mock("@repositories/NetworkRepository");
+jest.mock("@repositories/SensorRepository");
 
 describe("MeasurementController integration", () => {
 
@@ -23,6 +25,14 @@ describe("MeasurementController integration", () => {
     (MeasurementRepository as jest.Mock).mockImplementation(() => ({
       getMeasurementsByNetworkAndSensors: mockGet
     }));
+    const mockNetworkFunction = jest.fn().mockResolvedValue(Promise.resolve()); //network exists
+    (NetworkRepository as jest.Mock).mockImplementation(() => ({
+      findNetworkOrThrow: mockNetworkFunction 
+    }));
+    const mockSensorFunction = jest.fn().mockResolvedValue([]); //no sensors in the network
+    (SensorRepository as jest.Mock).mockImplementation(() => ({
+      getSensorMacsInNetwork: mockSensorFunction
+    }));
 
     const result = await measurementController.getMeasurementsByNetwork(
       "net1",
@@ -30,7 +40,9 @@ describe("MeasurementController integration", () => {
       //all the other fields are optional and not used in this test
     );
 
-    expect(mockGet).toHaveBeenCalledWith("net1", undefined, undefined, undefined);
+    expect(mockGet).not.toHaveBeenCalled(); //since there are no sensors, the repo should not be called
+    expect(mockNetworkFunction).toHaveBeenCalledWith("net1");
+    expect(mockSensorFunction).toHaveBeenCalledWith("net1", undefined);
     expect(result).toBeDefined();
     expect(result).toHaveLength(0);
   });

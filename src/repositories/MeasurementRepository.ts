@@ -5,11 +5,12 @@
  * SWE Group 54
  */
 import { AppDataSource } from "@database";
-import { Repository, EntityNotFoundError, DeleteResult, UpdateResult, Not, Between, MoreThanOrEqual, LessThanOrEqual, In  } from "typeorm";
+import { Repository, EntityNotFoundError, DeleteResult, UpdateResult, Not, Between, MoreThanOrEqual, LessThanOrEqual, In } from "typeorm";
 import { MeasurementDAO, NetworkDAO, SensorDAO} from "@dao/index"
 import { NotFoundError } from "@models/errors/NotFoundError";
 import { throwIfNotFound } from "@utils";
 import { Network } from "inspector/promises";
+
 
 /**
  * rawSemsorStatsResult type:
@@ -42,7 +43,7 @@ export interface IMeasurementRepository {
      * @param startDate Optional start date (inclusive) for the measurement interval. It must be in ISO 8601 format with timezone.
      * @param endDate Optional end date (inclusive) for the measurement interval. It must be in ISO 8601 format with timezone.
      * @returns A promise resolving to an array of MeasurementDAO entities.
-     * @throws Any database-related errors.
+     * @throws {NotFoundError} If the network is not found.
      */
     getMeasurementsByNetworkAndSensors(
         networkCode: string,
@@ -176,6 +177,8 @@ export class MeasurementRepository implements IMeasurementRepository {
         };
 
         if (sensorMacs && sensorMacs.length > 0) {
+            //if one or more sensorMacs are invalid (i.e. not found in the db), they are simply ignored
+            //so, at the end, we will return an arrya containing just the DAOs related to existing sensorMacs
             where.sensor.sensorMac = In(sensorMacs);
         }
 
@@ -185,14 +188,14 @@ export class MeasurementRepository implements IMeasurementRepository {
             where.createdAt = MoreThanOrEqual(startDate);
         } else if (endDate) {
             where.createdAt = LessThanOrEqual(endDate);
-        }
+        } //else: no dates filtering
 
         const results = await this.MeasurementRepo.find({
             where,
-            relations: ["sensor"] //just load sensor, for the sensorMac
+            relations: ["sensor"] //just eagerly load sensor, for the sensorMac
         });
 
-        //if all the mac Address are not found, or if simply they are not found, an empty array is returned
+        //if all the mac Address are not found, or if we have no measurements, an empty array is returned
 
         return results;
 

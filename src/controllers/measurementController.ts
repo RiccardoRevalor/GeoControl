@@ -5,10 +5,10 @@
  * SWE Group 54
  */
 import { Measurements } from "@dto/Measurements";
-import { MeasurementRepository } from "@repositories/MeasurementRepository";
+import { MeasurementRepository, NetworkRepository, SensorRepository } from "@repositories/index";
 import { Measurement } from "@dto/Measurement";
 import { getStatsDTO, getMeasurementsDTO } from "@services/statsService";
-import { MeasurementDAO } from "@models/dao";
+import { MeasurementDAO, NetworkDAO, SensorDAO } from "@dao/index";
 import { Stats } from "@models/dto/Stats";
 
 /**
@@ -23,7 +23,23 @@ import { Stats } from "@models/dto/Stats";
  */
 export async function getMeasurementsByNetwork(networkCode: string, onlyOutliers:boolean = false, sensorMac?: string[], startDate?: Date, endDate?: Date): Promise<Measurements[]> {
     const MeasRepo = new MeasurementRepository();
-    const measurements: MeasurementDAO[] = await MeasRepo.getMeasurementsByNetworkAndSensors(networkCode, sensorMac, startDate, endDate); //vec di measDAO
+    const NetRepo = new NetworkRepository();
+    const SenRepo = new SensorRepository();
+
+    //first networkCode exists
+    await NetRepo.findNetworkOrThrow(networkCode); //throws NotFoundError if not found
+
+
+    //then select just sensorMac that are valid and belong to the network
+    const validSensorMacs: string[] = await SenRepo.getSensorMacsInNetwork(networkCode, sensorMac); 
+
+    //If all the provided MAC addresses are invalid, the response will be an empty array.
+    if (validSensorMacs.length === 0) {
+        return []; //empty array of Measurements
+    }
+
+    //fetch measurements ONLY for these valid and relevant sensor MACs.
+    const measurements: MeasurementDAO[] = await MeasRepo.getMeasurementsByNetworkAndSensors(networkCode, validSensorMacs, startDate, endDate); //vec di measDAO
     
     //creating a dict with key: sensorMac and value: related measurements DAOs
     const measurementsBySensor: { [sensorMac: string]: MeasurementDAO[] } = {};
@@ -35,13 +51,33 @@ export async function getMeasurementsByNetwork(networkCode: string, onlyOutliers
         measurementsBySensor[mac].push(measurement);
     }
 
+    //ensures every sensor in `validSensorMacs` gets an entry in the response. This entry can be empty of measurements and just have the sensorMac
     const measurementsDTO: Measurements[] = [];
-    for (const mac in measurementsBySensor) {
+    for (const mac of validSensorMacs) {
+      const sensorSpecificData = measurementsBySensor[mac] || [];
 
       //if onlyOutliers is true, we want to skip the measurements that are not outliers
-      const measDTO: Measurements = getMeasurementsDTO(measurementsBySensor[mac], mac, onlyOutliers, startDate, endDate);  
-      
+      //getMeasurementsDTO MUST be able to handle sensorSpecificData being an empty array
+      //and correctly return the "minimal DTO" for that 'mac'.
+      let measDTO: Measurements;
+      if (sensorSpecificData.length === 0) {
+        //if we have no measurements, we just return the sensorMac
+        measDTO = {
+          sensorMacAddress: mac
+        }
+      } else {
+        //if we have measurements, we can get the stats and the measurements
+        measDTO = getMeasurementsDTO(
+          sensorSpecificData,
+          mac,
+          onlyOutliers,
+          startDate,
+          endDate
+        );
+      }
+
       measurementsDTO.push(measDTO);
+      
     }
 
     return measurementsDTO;  
