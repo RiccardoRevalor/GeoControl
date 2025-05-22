@@ -10,7 +10,7 @@ import {
   getStatsBySensor,
   storeMeasurement
 } from "@controllers/measurementController";
-import { parseStringArrayParam } from "@utils";
+import { parseStringArrayParam, parseISODateParamToUTC } from "@utils";
 
 
 const router = Router();
@@ -57,8 +57,8 @@ router.post(
 router.get(
   CONFIG.ROUTES.V1_SENSORS + "/:sensorMac/measurements", authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]), async (req, res, next) => {
     try {
-      const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
-      const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
+      const startDate = req.query.startDate ? parseISODateParamToUTC(req.query.startDate) : undefined;
+      const endDate = req.query.endDate ? parseISODateParamToUTC(req.query.endDate) : undefined;
   
       res.status(200).json(await getMeasurementsBySensor(req.params.sensorMac, req.params.gatewayMac, req.params.networkCode, false, startDate, endDate));
   
@@ -71,8 +71,8 @@ router.get(
 // Retrieve statistics for a specific sensor
 router.get(CONFIG.ROUTES.V1_SENSORS + "/:sensorMac/stats", authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]), async (req, res, next) => {
   try {
-    const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
-    const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
+    const startDate = req.query.startDate ? parseISODateParamToUTC(req.query.startDate) : undefined;
+    const endDate = req.query.endDate ? parseISODateParamToUTC(req.query.endDate) : undefined;
     res.status(200).json(await getStatsBySensor(req.params.sensorMac, req.params.gatewayMac, req.params.networkCode, startDate, endDate));
   } catch (error) {
     next(error);
@@ -83,8 +83,8 @@ router.get(CONFIG.ROUTES.V1_SENSORS + "/:sensorMac/stats", authenticateUser([Use
 router.get(
   CONFIG.ROUTES.V1_SENSORS + "/:sensorMac/outliers", authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]), async (req, res, next) => {
     try {
-      const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
-      const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
+      const startDate = req.query.startDate ? parseISODateParamToUTC(req.query.startDate) : undefined;
+      const endDate = req.query.endDate ? parseISODateParamToUTC(req.query.endDate) : undefined;
 
       res.status(200).json(await getMeasurementsBySensor(req.params.sensorMac, req.params.gatewayMac, req.params.networkCode, true, startDate, endDate));
     
@@ -100,36 +100,10 @@ router.get(
     try {
       const sensorMacs = req.query.sensorMacs;
       let processedSensorMacs: string[] | undefined = undefined;
-      //we may have a conflict:
-      //swagger says sensorMac must be an array of strings, so openAPI validator could return it
-      //ts just infers the string type
-      //for now treat both cases
-      //tests will tell which is correct
-      if (sensorMacs && Array.isArray(sensorMacs)) {
-          const macArray = sensorMacs
-            .map(mac => {
-                if (typeof mac === 'string') {
-                    return mac.trim();
-                }
-                return ''; 
-            })
-            .filter(mac => mac.length > 0); 
 
-          if (macArray.length > 0) {
-              processedSensorMacs = macArray;
-          }
-      } else if (sensorMacs && typeof sensorMacs === 'string') {
-          const macArray = sensorMacs
-              .split(',')
-              .map(mac => mac.trim())
-              .filter(mac => mac.length > 0);
-
-          if (macArray.length > 0) {
-              processedSensorMacs = macArray;
-          }
-      }
-      const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
-      const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
+      processedSensorMacs = parseStringArrayParam(sensorMacs);    
+      const startDate = req.query.startDate ? parseISODateParamToUTC(req.query.startDate) : undefined;
+      const endDate = req.query.endDate ? parseISODateParamToUTC(req.query.endDate) : undefined;
   
       res.status(200).json(await getMeasurementsByNetwork(req.params.networkCode, false, processedSensorMacs, startDate, endDate));
   
@@ -148,8 +122,8 @@ router.get(
       let processedSensorMacs: string[] | undefined = undefined;
       
       processedSensorMacs = parseStringArrayParam(sensorMacs);
-      const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
-      const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
+      const startDate = req.query.startDate ? parseISODateParamToUTC(req.query.startDate) : undefined;
+      const endDate = req.query.endDate ? parseISODateParamToUTC(req.query.endDate) : undefined;
   
       res.status(200).json(await getStatsbyNetwork(req.params.networkCode, processedSensorMacs, startDate, endDate));
   
@@ -167,8 +141,8 @@ router.get(
       let processedSensorMacs: string[] | undefined = undefined;
 
       processedSensorMacs = parseStringArrayParam(sensorMacs);
-      const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
-      const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
+      const startDate = req.query.startDate ? parseISODateParamToUTC(req.query.startDate) : undefined;
+      const endDate = req.query.endDate ? parseISODateParamToUTC(req.query.endDate) : undefined;
   
       res.status(200).json(await getMeasurementsByNetwork(req.params.networkCode, true, processedSensorMacs, startDate, endDate));
     } catch (error){
