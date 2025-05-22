@@ -23,7 +23,7 @@ export class MeasurementDAO {
     createdAt: Date;
 
     //value of the measurement (can be either float or int)
-    @Column({ nullable: false })
+    @Column("float",{ nullable: false })
     value: number;
 
     /**

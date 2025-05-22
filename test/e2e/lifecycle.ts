@@ -2,7 +2,7 @@ import {
   initializeTestDataSource,
   closeTestDataSource
 } from "@test/setup/test-datasource";
-import { UserRepository, NetworkRepository, GatewayRepository, SensorRepository } from "@repositories/index";
+import { UserRepository, NetworkRepository, GatewayRepository, SensorRepository, MeasurementRepository } from "@repositories/index";
 import { UserType } from "@models/UserType";
 
 export const TEST_USERS = {
@@ -146,6 +146,37 @@ export const TEST_SENSORS = {
   length_NET2_gateway2: 0
 
 }
+
+export const TEST_MEASUREMENTS = {
+  measurement1: {
+    networkCode: TEST_SENSORS.sensor1_gateway1_Net1.networkCode,
+    gatewatMac: TEST_SENSORS.sensor1_gateway1_Net1.gatewayMac,
+    sensorMac: TEST_SENSORS.sensor1_gateway1_Net1.sensorMac,
+    createdAt: new Date("2023-01-01T10:00:00Z"),
+    value: 23.5,
+  },
+  measurement2: {
+    networkCode: TEST_SENSORS.sensor1_gateway1_Net1.networkCode,
+    gatewatMac: TEST_SENSORS.sensor1_gateway1_Net1.gatewayMac,
+    sensorMac: TEST_SENSORS.sensor1_gateway1_Net1.sensorMac,
+    createdAt: new Date("2023-01-01T11:00:00Z"),
+    value: 24.1,
+  },
+  measurement3: {
+    networkCode: TEST_SENSORS.sensor2_gateway1_Net2.networkCode,
+    gatewatMac: TEST_SENSORS.sensor2_gateway1_Net2.gatewayMac,
+    sensorMac: TEST_SENSORS.sensor2_gateway1_Net2.sensorMac,
+    createdAt: new Date("2023-02-01T12:00:00Z"),
+    value: 52.2,
+  },
+  length: 3,
+  length_NET1: 1,
+  length_NET2: 1,
+  length_NET3: 0,
+  length_SENSOR1: 2,
+  length_SENSOR2: 1,
+  length_SENSOR3: 0,
+};
 
 export async function beforeAllE2e() {
   await initializeTestDataSource();
@@ -404,6 +435,35 @@ export async function beforeAllE2e() {
   expect(s3_gw1net2_created.sensorUnit).toBe(
     TEST_SENSORS.sensor3_gateway1_Net2.sensorUnit
   );
+
+  const measurementRepo = new MeasurementRepository();
+
+  const m1 = await measurementRepo.createMeasurement(
+    TEST_MEASUREMENTS.measurement1.networkCode,
+    TEST_MEASUREMENTS.measurement1.gatewatMac,
+    TEST_MEASUREMENTS.measurement1.sensorMac,
+    TEST_MEASUREMENTS.measurement1.createdAt,
+    TEST_MEASUREMENTS.measurement1.value
+  );
+  expect(m1).toBeDefined();
+
+  const m2 = await measurementRepo.createMeasurement(
+    TEST_MEASUREMENTS.measurement2.networkCode,
+    TEST_MEASUREMENTS.measurement2.gatewatMac,
+    TEST_MEASUREMENTS.measurement2.sensorMac,
+    TEST_MEASUREMENTS.measurement2.createdAt,
+    TEST_MEASUREMENTS.measurement2.value
+  );
+  expect(m2).toBeDefined();
+
+  const m3 = await measurementRepo.createMeasurement(
+    TEST_MEASUREMENTS.measurement3.networkCode,
+    TEST_MEASUREMENTS.measurement3.gatewatMac,
+    TEST_MEASUREMENTS.measurement3.sensorMac,
+    TEST_MEASUREMENTS.measurement3.createdAt,
+    TEST_MEASUREMENTS.measurement3.value
+  );
+  expect(m3).toBeDefined();
 
 }
 export async function afterAllE2e() {

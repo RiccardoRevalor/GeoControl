@@ -121,8 +121,8 @@ export function getMeasurementsDTO(
             stats: {
                 mean: 0,
                 variance: 0,
-                upperThreshold: Infinity,
-                lowerThreshold: -Infinity
+                upperThreshold: Number.MAX_VALUE,
+                lowerThreshold: -Number.MAX_VALUE
             },
             measurements: []
         }
