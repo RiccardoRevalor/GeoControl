@@ -9,6 +9,8 @@ import { NetworkDAO } from "@models/dao";
 import { Network as NetworkDTO } from "@models/dto";
 import { NetworkRepository } from "@repositories/NetworkRepository";
 import { mapNetworkDAOToDTO, mapNetworkDTOToPartialDAO } from "@services/mapperService";
+import { checkStringIsAlphanumeric } from "@utils";
+import { BadRequestError } from "@models/errors/BadRequestError";
 
 /**
  * Get all networks
@@ -40,6 +42,10 @@ export async function getNetworkByNetworkCode(networkCode: string): Promise<Netw
  * @throws {ConflictError} if a network with the same code already exists.
  */
 export async function createNetwork(networkDto: NetworkDTO): Promise<void> {
+    //check if the network code is alphanumeric
+    if (!checkStringIsAlphanumeric(networkDto.code)) {
+        throw new BadRequestError("Network code must be alphanumeric");
+    }
     const networkRepo = new NetworkRepository();
     await networkRepo.createNetwork(networkDto.code, networkDto.name, networkDto.description);
 }
@@ -61,6 +67,11 @@ export async function updateNetwork(oldnetworkCode: string, networkUpdate: Netwo
         name: networkUpdate.name,
         description: networkUpdate.description
     };
+
+    //if the new networkCode is passed, first check if it is alphanumeric
+    if (filteredNetwork.code && !checkStringIsAlphanumeric(filteredNetwork.code)) {
+        throw new BadRequestError("Network code must be alphanumeric");
+    }
     await networkRepo.updateNetwork(oldnetworkCode, mapNetworkDTOToPartialDAO(filteredNetwork));
 }
 
