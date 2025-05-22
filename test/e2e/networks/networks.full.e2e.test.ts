@@ -36,7 +36,7 @@ describe(`POST - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
         //since admin can create a network, the request should be successful
 
         const testReqBody = {
-            code: "testNetworkCode_fulle2e",
+            code: "testNetworkCodefulle2e",
             name: "Test Network_fulle2e",
             description: "Test Description_fulle2e"
         };
@@ -60,7 +60,7 @@ describe(`POST - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
         //since operator can create a network, the request should be successful
 
         const testReqBody = {
-            code: "testNetworkCode2_fulle2e",
+            code: "testNetworkCode2fulle2e",
             name: "Test Network2_fulle2e",
             description: "Test Description2_fulle2e"
         };
@@ -70,12 +70,14 @@ describe(`POST - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
             .set("Authorization", `Bearer ${tokenOperator}`)
             .send(testReqBody);
 
-
+        console.log("res.body", res.body);
         //res should return status 201 and no body
         expect(res.status).toBe(201);
         expect(res.body).toEqual({});
 
     });
+
+    
 
     it("create a network (Viewer)", async () => {
         //url is /api/v1/networks
@@ -84,7 +86,7 @@ describe(`POST - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
         //since viewer CANNOT create a network, the request should fail with 403
 
         const testReqBody = {
-            code: "testNetworkCode3_fulle2e",
+            code: "testNetworkCode3fulle2e",
             name: "Test Network3_fulle2e",
             description: "Test Description3_fulle2e"
         };
@@ -107,7 +109,7 @@ describe(`POST - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
 
         const testReqBody = {
             code: 11, //invalid type
-            name: "Test Network_fulle2e_test400",
+            name: "TestNetworkfulle2etest400",
             description: "Test Description_fulle2e"
         };
 
@@ -121,7 +123,7 @@ describe(`POST - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
 
 
         const testReqBody2 = {
-            code: "testNetworkCode_fulle2e_test400",
+            code: "testNetworkCode fulle2e test400",
             name: "Test Network_fulle2e",
             description: [1, 2, 3] //invalid type
         };
@@ -139,7 +141,7 @@ describe(`POST - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
 
     it("create a network - 401 Unauthorized (Admin)", async () => {
         const testReqBody = {
-            code: "testNetworkCode_fulle2e_test401",
+            code: "testNetworkCodefulle2etest401",
             name: "Test Network_fulle2e",
             description: "Test Description_fulle2e"
         };
@@ -158,7 +160,7 @@ describe(`POST - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
     it("create a network - 409 Conflict (Admin)", async () => {
         const testReqBody = {
             code: "NET01", //this code already exists in the DB
-            name: "Test Network_fulle2e",
+            name: "Test Network fulle2e",
             description: "Test Description_fulle2e"
         };
 
@@ -190,7 +192,7 @@ describe(`GET - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
 
         //create a network for the tests
         const testReqBody = {
-            code: "testNetworkCode2_fulle2e",
+            code: "testNetworkCode2fulle2e",
             name: "Test Network2_fulle2e",
             description: "Test Description2_fulle2e"
         };
@@ -210,7 +212,7 @@ describe(`GET - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
     it("get network (Admin)", async () => {
 
         const testReqBody = {
-            code: "testNetworkCode2_fulle2e",
+            code: "testNetworkCode2fulle2e",
             name: "Test Network2_fulle2e",
             description: "Test Description2_fulle2e"
         };
@@ -238,7 +240,7 @@ describe(`GET - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
     it("get network (Operator)", async () => {
 
         const testReqBody = {
-            code: "testNetworkCode2_fulle2e",
+            code: "testNetworkCode2fulle2e",
             name: "Test Network2_fulle2e",
             description: "Test Description2_fulle2e"
         };
@@ -266,7 +268,7 @@ describe(`GET - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
     it("get network (Viewer)", async () => {
 
         const testReqBody = {
-            code: "testNetworkCode2_fulle2e",
+            code: "testNetworkCode2fulle2e",
             name: "Test Network2_fulle2e",
             description: "Test Description2_fulle2e"
         };
@@ -375,7 +377,7 @@ describe(`GET - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
     
     it("get network - 401 Unauthorized (Admin)", async () => {
         const testReqBody = {
-            code: "testNetworkCode2_fulle2e",
+            code: "testNetworkCode2fulle2e",
             name: "Test Network2_fulle2e",
             description: "Test Description2_fulle2e"
         };
@@ -394,7 +396,7 @@ describe(`GET - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
     it("get network - 404 Not Found (Admin)", async () => {
 
         const testReqBody = {
-            code: "testNetworkCode2_fulle2e_notFound",
+            code: "testNetworkCode2fulle2enotFound",
             name: "Test Network2_fulle2e",
             description: "Test Description2_fulle2e"
         };
@@ -427,7 +429,7 @@ describe(`GET  (e2e)`, () => {
 
         //create a network for the tests
         const testReqBody = {
-            code: "testNetworkCode2_fulle2e",
+            code: "testNetworkCode2fulle2e",
             name: "Test Network2_fulle2e",
             description: "Test Description2_fulle2e"
         };
@@ -441,7 +443,7 @@ describe(`GET  (e2e)`, () => {
 
         //create another network for the tests
         const testReqBody2 = {
-            code: "testNetworkCode3_fulle2e",
+            code: "testNetworkCode3fulle2e",
             name: "Test Network3_fulle2e",
             description: "Test Description3_fulle2e"
         };
@@ -476,13 +478,13 @@ describe(`GET  (e2e)`, () => {
         expect(resGet.body).toBeDefined();
         expect(resGet.body.length).toBe(TEST_NETWORKS.length + 2); //THIS WILL NEED TO BE CHANGED WHEN DOING BASE E2E TEST WITH PRELOADED ENTITIIES IN THE CONFIG
         expect(resGet.body[TEST_NETWORKS.length].code).toBeDefined();
-        expect(resGet.body[TEST_NETWORKS.length].code).toBe("testNetworkCode2_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length].code).toBe("testNetworkCode2fulle2e");
         expect(resGet.body[TEST_NETWORKS.length].name).toBeDefined();
         expect(resGet.body[TEST_NETWORKS.length].name).toBe("Test Network2_fulle2e");
         expect(resGet.body[TEST_NETWORKS.length].description).toBeDefined();
         expect(resGet.body[TEST_NETWORKS.length].description).toBe("Test Description2_fulle2e");
         expect(resGet.body[TEST_NETWORKS.length + 1].code).toBeDefined();
-        expect(resGet.body[TEST_NETWORKS.length + 1].code).toBe("testNetworkCode3_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length + 1].code).toBe("testNetworkCode3fulle2e");
         expect(resGet.body[TEST_NETWORKS.length + 1].name).toBeDefined();
         expect(resGet.body[TEST_NETWORKS.length + 1].name).toBe("Test Network3_fulle2e");
         expect(resGet.body[TEST_NETWORKS.length + 1].description).toBeDefined();
@@ -507,13 +509,13 @@ describe(`GET  (e2e)`, () => {
         expect(resGet.body).toBeDefined();
         expect(resGet.body.length).toBe(TEST_NETWORKS.length + 2);
         expect(resGet.body[TEST_NETWORKS.length].code).toBeDefined();
-        expect(resGet.body[TEST_NETWORKS.length].code).toBe("testNetworkCode2_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length].code).toBe("testNetworkCode2fulle2e");
         expect(resGet.body[TEST_NETWORKS.length].name).toBeDefined();
         expect(resGet.body[TEST_NETWORKS.length].name).toBe("Test Network2_fulle2e");
         expect(resGet.body[TEST_NETWORKS.length].description).toBeDefined();
         expect(resGet.body[TEST_NETWORKS.length].description).toBe("Test Description2_fulle2e");
         expect(resGet.body[TEST_NETWORKS.length + 1].code).toBeDefined();
-        expect(resGet.body[TEST_NETWORKS.length + 1].code).toBe("testNetworkCode3_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length + 1].code).toBe("testNetworkCode3fulle2e");
         expect(resGet.body[TEST_NETWORKS.length + 1].name).toBeDefined();
         expect(resGet.body[TEST_NETWORKS.length + 1].name).toBe("Test Network3_fulle2e");
         expect(resGet.body[TEST_NETWORKS.length + 1].description).toBeDefined();
@@ -539,13 +541,13 @@ describe(`GET  (e2e)`, () => {
         expect(resGet.body).toBeDefined();
         expect(resGet.body.length).toBe(TEST_NETWORKS.length + 2);
         expect(resGet.body[TEST_NETWORKS.length].code).toBeDefined();
-        expect(resGet.body[TEST_NETWORKS.length].code).toBe("testNetworkCode2_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length].code).toBe("testNetworkCode2fulle2e");
         expect(resGet.body[TEST_NETWORKS.length].name).toBeDefined();
         expect(resGet.body[TEST_NETWORKS.length].name).toBe("Test Network2_fulle2e");
         expect(resGet.body[TEST_NETWORKS.length].description).toBeDefined();
         expect(resGet.body[TEST_NETWORKS.length].description).toBe("Test Description2_fulle2e");
         expect(resGet.body[TEST_NETWORKS.length+1].code).toBeDefined();
-        expect(resGet.body[TEST_NETWORKS.length+1].code).toBe("testNetworkCode3_fulle2e");
+        expect(resGet.body[TEST_NETWORKS.length+1].code).toBe("testNetworkCode3fulle2e");
         expect(resGet.body[TEST_NETWORKS.length+1].name).toBeDefined();
         expect(resGet.body[TEST_NETWORKS.length+1].name).toBe("Test Network3_fulle2e");
         expect(resGet.body[TEST_NETWORKS.length+1].description).toBeDefined();
@@ -584,7 +586,7 @@ describe(`PATCH - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
 
         //create a network for the tests
         const testReqBody = {
-            code: "testNetworkCode2_fulle2e",
+            code: "testNetworkCode2fulle2e",
             name: "Test Network2_fulle2e",
             description: "Test Description2_fulle2e"
         };
@@ -608,7 +610,7 @@ describe(`PATCH - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
         //since admin can update a network, the request should be successful
 
         const testReqBody = {
-            code: "testNetworkCode2_fulle2e",
+            code: "testNetworkCode2fulle2e",
             name: "Test Network2 Updated_fulle2e",
             description: "Test Description2 Updated_fulle2e"
         };
@@ -648,7 +650,7 @@ describe(`PATCH - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
         //since operator can update a network, the request should be successful
 
         const testReqBody = {
-            code: "testNetworkCode2_fulle2e",
+            code: "testNetworkCode2fulle2e",
             name: "Test Network2 Updated_fulle2e",
             description: "Test Description2 Updated_fulle2e"
         };
@@ -688,7 +690,7 @@ describe(`PATCH - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
         //since viewer CANNOT update a network, the request should fail with 403
 
         const testReqBody = {
-            code: "testNetworkCode2_fulle2e",
+            code: "testNetworkCode2fulle2e",
             name: "Test Network2 Updated_fulle2e",
             description: "Test Description2 Updated_fulle2e"
         };
@@ -714,13 +716,13 @@ describe(`PATCH - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
         //since admin can update a network, the request should be successful
 
         const testReqBody = {
-            code: "testNetworkCode2 Updated_fulle2e",
+            code: "testNetworkCode2Updatedfulle2e",
             name: "Test Network2_fulle2e",
             description: "Test Description2_fulle2e"
         };
 
         const res = await request(app)
-            .patch(`${CONFIG.ROUTES.V1_NETWORKS}/testNetworkCode2_fulle2e`)
+            .patch(`${CONFIG.ROUTES.V1_NETWORKS}/testNetworkCode2fulle2e`)
             .set("Authorization", `Bearer ${tokenAdmin}`)
             .send(testReqBody);
 
@@ -763,7 +765,7 @@ describe(`PATCH - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
 
         const testReqBody = {
             code: 11, //invalid type
-            name: "Test Network2 Updated_fulle2e",
+            name: "Test Network2Updatedfulle2e",
             description: "Test Description2 Updated_fulle2e"
         };
 
@@ -778,7 +780,7 @@ describe(`PATCH - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
 
 
         const testReqBody2 = {
-            code: "testNetworkCode2 Updated_fulle2e",
+            code: "testNetworkCode2Updatedfulle2e",
             name: "Test Network2 Updated_fulle2e",
             description: [1, 2, 3] //invalid type
         };
@@ -790,6 +792,22 @@ describe(`PATCH - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
         //res should return status 400
         expect(res2.status).toBe(400);
         expect(res2.body).toBeDefined();
+
+
+        //now put an invalid code, not alphanumeric
+        const testReqBody3 = {
+            code: "netnonalphanumeric_!@#$%^&*()",
+            name: "Test Network2 Updated_fulle2e",
+            description: "Test Description2 Updated_fulle2e"
+        };
+
+        const res3 = await request(app)
+            .patch(`${CONFIG.ROUTES.V1_NETWORKS}/testNetworkCode2_fulle2e`)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(testReqBody3);
+
+        //res should return status 400
+        expect(res3.status).toBe(400);
     });
 
 
@@ -800,7 +818,7 @@ describe(`PATCH - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
         //since admin can update a network, the request should be successful
 
         const testReqBody = {
-            code: "testNetworkCode2 Updated_fulle2e",
+            code: "testNetworkCode2Updatedfulle2e",
             name: "Test Network2_fulle2e",
             description: "Test Description2_fulle2e"
         };
@@ -823,7 +841,7 @@ describe(`PATCH - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
         //since admin can update a network, the request should be successful
 
         const testReqBody = {
-            description: "Test Description2 Updated_fulle2e"
+            description: "TestDescription2Updated fulle2e"
         };
 
         const res = await request(app)
@@ -876,7 +894,7 @@ describe(`DELETE - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
 
         //create a network for the tests
         const testReqBody = {
-            code: "testNetworkCode2_fulle2e",
+            code: "testNetworkCode2fulle2e",
             name: "Test Network2_fulle2e",
             description: "Test Description2_fulle2e"
         };
@@ -900,7 +918,7 @@ describe(`DELETE - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
         //since admin can delete a network, the request should be successful
 
         const res = await request(app)
-            .delete(`${CONFIG.ROUTES.V1_NETWORKS}/testNetworkCode2_fulle2e`)
+            .delete(`${CONFIG.ROUTES.V1_NETWORKS}/testNetworkCode2fulle2e`)
             .set("Authorization", `Bearer ${tokenAdmin}`);
 
         //res should return status 204 and no body
@@ -909,7 +927,7 @@ describe(`DELETE - ${CONFIG.ROUTES.V1_NETWORKS} (e2e)`, () => {
 
         //now try to get the network, use the same code as above
         const resGet = await request(app)
-            .get(`${CONFIG.ROUTES.V1_NETWORKS}/testNetworkCode2_fulle2e`)
+            .get(`${CONFIG.ROUTES.V1_NETWORKS}/testNetworkCode2fulle2e`)
             .set("Authorization", `Bearer ${tokenAdmin}`);
 
         //res should return status 404 and no body
