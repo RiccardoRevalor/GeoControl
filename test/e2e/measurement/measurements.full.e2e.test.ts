@@ -884,17 +884,21 @@ describe(`GET - ${CONFIG.ROUTES.V1_SENSORS}/:sensorMac/stats`, () => {
     });
 
     it("get stats for sensor - empty sensor (no measurements)", async () => {
-        const url = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac/measurements`
-      .replace(":networkCode", TEST_SENSORS.sensor1_gateway2_Net1.networkCode)
-      .replace(":gatewayMac", TEST_SENSORS.sensor1_gateway2_Net1.gatewayMac)
-      .replace(":sensorMac", TEST_SENSORS.sensor1_gateway2_Net1.sensorMac);
+        const url = buildUrl(TEST_SENSORS.sensor1_gateway2_Net1); // sensore senza misurazioni
 
         const response = await request(app)
             .get(url)
             .set("Authorization", `Bearer ${tokenAdmin}`);
 
         expect(response.status).toBe(200);
-        expect(response.body.measurements).toHaveLength(0); 
+
+        console.log(response.body);
+        expect(response.body).toEqual({
+            mean: 0,
+            variance: 0,
+            upperThreshold: 0,
+            lowerThreshold: 0,
+          });
     });
 });
 

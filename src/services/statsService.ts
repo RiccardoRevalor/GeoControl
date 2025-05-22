@@ -64,8 +64,8 @@ export function getStatsDTO(
         return {
             mean: 0,
             variance: 0,
-            upperThreshold: Infinity,
-            lowerThreshold: -Infinity
+            upperThreshold: 0,
+            lowerThreshold: 0
         }
     }
 
