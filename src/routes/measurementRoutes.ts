@@ -10,6 +10,7 @@ import {
   getStatsBySensor,
   storeMeasurement
 } from "@controllers/measurementController";
+import { parseStringArrayParam } from "@utils";
 
 
 const router = Router();
@@ -146,29 +147,7 @@ router.get(
       const sensorMacs = req.query.sensorMacs;
       let processedSensorMacs: string[] | undefined = undefined;
       
-      if (sensorMacs && Array.isArray(sensorMacs)) {
-          const macArray = sensorMacs
-            .map(mac => {
-                if (typeof mac === 'string') {
-                    return mac.trim();
-                }
-                return ''; 
-            })
-            .filter(mac => mac.length > 0); 
-
-          if (macArray.length > 0) {
-              processedSensorMacs = macArray;
-          }
-      } else if (sensorMacs && typeof sensorMacs === 'string') {
-          const macArray = sensorMacs
-              .split(',')
-              .map(mac => mac.trim())
-              .filter(mac => mac.length > 0);
-
-          if (macArray.length > 0) {
-              processedSensorMacs = macArray;
-          }
-      }
+      processedSensorMacs = parseStringArrayParam(sensorMacs);
       const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
       const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
   
@@ -187,29 +166,7 @@ router.get(
       const sensorMacs = req.query.sensorMacs;
       let processedSensorMacs: string[] | undefined = undefined;
 
-      if (sensorMacs && Array.isArray(sensorMacs)) {
-          const macArray = sensorMacs
-            .map(mac => {
-                if (typeof mac === 'string') {
-                    return mac.trim();
-                }
-                return ''; 
-            })
-            .filter(mac => mac.length > 0); 
-
-          if (macArray.length > 0) {
-              processedSensorMacs = macArray;
-          }
-      } else if (sensorMacs && typeof sensorMacs === 'string') {
-          const macArray = sensorMacs
-              .split(',')
-              .map(mac => mac.trim())
-              .filter(mac => mac.length > 0);
-
-          if (macArray.length > 0) {
-              processedSensorMacs = macArray;
-          }
-      }
+      processedSensorMacs = parseStringArrayParam(sensorMacs);
       const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
       const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
   

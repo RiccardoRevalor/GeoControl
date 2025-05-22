@@ -124,7 +124,7 @@ export async function getMeasurementsBySensor(sensorMac: string, gatewayMac: str
  * @param {string} networkCode - The network code to filter measurements
  * @param {Date} startDate - The start date for filtering measurements. Optional
  * @param {Date} endDate - The end date for filtering measurements. Optional
- * @returns {Promise<Measurements>} - The Stats DTO object
+ * @returns {Promise<Stats>} - The Stats DTO object
  * @throws {NotFoundError} - If the network is not found, or gateway is not found, or sensor mac is not found
  */
 export async function getStatsBySensor(sensorMac: string, gatewayMac: string, networkCode: string, startDate?: Date, endDate?: Date): Promise<Stats> {
