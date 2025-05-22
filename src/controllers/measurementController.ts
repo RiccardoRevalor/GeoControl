@@ -127,17 +127,11 @@ export async function getMeasurementsBySensor(sensorMac: string, gatewayMac: str
  * @returns {Promise<Measurements>} - The Stats DTO object
  * @throws {NotFoundError} - If the network is not found, or gateway is not found, or sensor mac is not found
  */
-export async function getStatsBySensor(sensorMac: string, gatewayMac: string, networkCode: string, startDate?: Date, endDate?: Date): Promise<Measurements> {
+export async function getStatsBySensor(sensorMac: string, gatewayMac: string, networkCode: string, startDate?: Date, endDate?: Date): Promise<Stats> {
   const repo = new MeasurementRepository();
   const measurements: MeasurementDAO[] = await repo.getMeasurementsBySensor(networkCode, gatewayMac, sensorMac, startDate, endDate); 
   const stats: Stats = getStatsDTO(measurements, startDate, endDate);
-
-  //return a measurementsDTO with just sensorMac + stats (NO measurementDTO array)
-  const measurementDTO: Measurements = {
-    sensorMacAddress: sensorMac,
-    stats: stats
-  };
-  return measurementDTO;
+  return stats;
 }
 
 

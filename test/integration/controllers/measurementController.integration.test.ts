@@ -665,13 +665,13 @@ describe("MeasurementController integration", () => {
 
     expect(mockGet).toHaveBeenCalledWith("netZ", "gwZ", "sensorZ", undefined, undefined);
     expect(result).toBeDefined();
-    const measurements: MeasurementsDTO = result;
-    expect(measurements.sensorMacAddress).toEqual("sensorZ");
-    const stats: StatsDTO = measurements.stats;
-    expect(stats.mean).toEqual(0);
-    expect(stats.variance).toEqual(0);
-    expect(stats.lowerThreshold).toEqual(-Infinity);
-    expect(stats.upperThreshold).toEqual(Infinity);
+    //const measurements: MeasurementsDTO = result;
+    //expect(measurements.sensorMacAddress).toEqual("sensorZ");
+    //const stats: StatsDTO = measurements.stats;
+    expect(result.mean).toEqual(0);
+    expect(result.variance).toEqual(0);
+    expect(result.lowerThreshold).toEqual(-Infinity);
+    expect(result.upperThreshold).toEqual(Infinity);
   });
 
 
@@ -719,13 +719,13 @@ describe("MeasurementController integration", () => {
 
     const computedMean = (fakeDAO0.value + fakeDAO1.value) / 2;
     const computedVariance = ((fakeDAO0.value - computedMean) ** 2 + (fakeDAO1.value - computedMean) ** 2);
-    const measurements: MeasurementsDTO = result;
-    expect(measurements.sensorMacAddress).toEqual(fakeSensor.sensorMac);
-    const stats: StatsDTO = measurements.stats;
-    expect(stats.mean).toEqual(computedMean);
-    expect(stats.variance).toEqual(computedVariance);
-    expect(stats.lowerThreshold).toEqual(computedMean - 2 * Math.sqrt(computedVariance));
-    expect(stats.upperThreshold).toEqual(computedMean + 2 * Math.sqrt(computedVariance));
+    //const measurements: MeasurementsDTO = result;
+    //expect(measurements.sensorMacAddress).toEqual(fakeSensor.sensorMac);
+    //const stats: StatsDTO = measurements.stats;
+    expect(result.mean).toEqual(computedMean);
+    expect(result.variance).toEqual(computedVariance);
+    expect(result.lowerThreshold).toEqual(computedMean - 2 * Math.sqrt(computedVariance));
+    expect(result.upperThreshold).toEqual(computedMean + 2 * Math.sqrt(computedVariance));
   });
 
   it("getStatsBySensor - with one measurement", async () => {
@@ -760,13 +760,13 @@ describe("MeasurementController integration", () => {
       date1
     );
 
-    const measurements: MeasurementsDTO = result;
-    expect(measurements.sensorMacAddress).toEqual(fakeSensor.sensorMac);
-    const stats: StatsDTO = measurements.stats;
-    expect(stats.mean).toEqual(50);
-    expect(stats.variance).toEqual(0); //variance is 0 for less than 2 measurements
-    expect(stats.lowerThreshold).toEqual(50);
-    expect(stats.upperThreshold).toEqual(50);
+    //const measurements: MeasurementsDTO = result;
+    //expect(measurements.sensorMacAddress).toEqual(fakeSensor.sensorMac);
+    //const stats: StatsDTO = measurements.stats;
+    expect(result.mean).toEqual(50);
+    expect(result.variance).toEqual(0); //variance is 0 for less than 2 measurements
+    expect(result.lowerThreshold).toEqual(50);
+    expect(result.upperThreshold).toEqual(50);
   });
 
   it("storeMeasurement - calls repository correctly", async () => {
