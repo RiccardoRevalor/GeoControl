@@ -12,6 +12,7 @@ import { Stats } from "@models/dto/Stats";
 import { Measurement, Measurements, Stats as StatsDTO } from '@dto/index';
 import { MeasurementRepository, NetworkRepository, SensorRepository  } from "@repositories/index";
 import { SensorDAO } from "@models/dao";
+import { TEST_MEASUREMENTS, TEST_SENSORS } from "@test/e2e/lifecycle";
 
 // Mock the MeasurementRepository
 jest.mock("@repositories/MeasurementRepository");
@@ -20,7 +21,7 @@ jest.mock("@repositories/SensorRepository");
 
 describe("MeasurementController integration", () => {
 
-  it("getMeasurementsByNetwork - no measurements", async () => {
+  it("getMeasurementsByNetwork - no sensors", async () => {
     const mockGet = jest.fn().mockResolvedValue([]);
     (MeasurementRepository as jest.Mock).mockImplementation(() => ({
       getMeasurementsByNetworkAndSensors: mockGet
@@ -47,10 +48,18 @@ describe("MeasurementController integration", () => {
     expect(result).toHaveLength(0);
   });
 
-    it("getMeasurementsByNetwork - no measurements - undefined", async () => {
+    it("getMeasurementsByNetwork - no sensors - undefined", async () => {
     const mockGet = jest.fn().mockResolvedValue([]);
     (MeasurementRepository as jest.Mock).mockImplementation(() => ({
       getMeasurementsByNetworkAndSensors: mockGet
+    }));
+    const mockNetworkFunction = jest.fn().mockResolvedValue(Promise.resolve()); //network exists
+    (NetworkRepository as jest.Mock).mockImplementation(() => ({
+      findNetworkOrThrow: mockNetworkFunction 
+    }));
+    const mockSensorFunction = jest.fn().mockResolvedValue([]); //no sensors in the network
+    (SensorRepository as jest.Mock).mockImplementation(() => ({
+      getSensorMacsInNetwork: mockSensorFunction
     }));
 
     const result = await measurementController.getMeasurementsByNetwork(
@@ -61,10 +70,150 @@ describe("MeasurementController integration", () => {
       undefined
     );
 
-    expect(mockGet).toHaveBeenCalledWith("net1", [], undefined, undefined);
+    expect(mockGet).not.toHaveBeenCalled(); //since there are no sensors, the repo should not be called
+    expect(mockNetworkFunction).toHaveBeenCalledWith("net1");
+    expect(mockSensorFunction).toHaveBeenCalledWith("net1", []);
     expect(result).toBeDefined();
     expect(result).toHaveLength(0);
-  });
+    });
+  
+    it("getMeasurementsByNetwork - some invalid sensors - multiple measurements", async () => {
+      const date1 = new Date("2025-05-15T08:00:00.000Z");
+      const date2 = new Date("2025-05-15T09:00:00.000Z");
+  
+      const fakeSensor: SensorDAO = {
+        sensorMac: "00:00:00:00:00:01",
+        sensorName: "Sensor A",
+        sensorDescription: "Description A",
+        sensorVariable: "Temperature",
+        sensorUnit: "Celsius",
+        gateway: null, //not eagerly loaded
+        measurements: []
+      }
+  
+      const fakeMeasurement0: MeasurementDAO = {
+        id: 1,
+        createdAt: date1,
+        value: 10,
+        sensor: fakeSensor
+      };
+  
+      const fakeMeasurement1: MeasurementDAO = {
+        id: 2,
+        createdAt: date2,
+        value: 20,
+        sensor: fakeSensor
+      };
+  
+      //add the measurements to the sensor
+      fakeSensor.measurements.push(fakeMeasurement0);
+      fakeSensor.measurements.push(fakeMeasurement1);
+
+      const mockGet = jest.fn().mockResolvedValue([fakeMeasurement0, fakeMeasurement1]);
+      
+      (MeasurementRepository as jest.Mock).mockImplementation(() => ({
+        getMeasurementsByNetworkAndSensors: mockGet
+      }));
+      const mockNetworkFunction = jest.fn().mockResolvedValue(Promise.resolve()); //network exists
+      (NetworkRepository as jest.Mock).mockImplementation(() => ({
+        findNetworkOrThrow: mockNetworkFunction 
+      }));
+      const mockSensorFunction = jest.fn().mockResolvedValue([fakeSensor.sensorMac]); //some sensors are in the network
+      (SensorRepository as jest.Mock).mockImplementation(() => ({
+        getSensorMacsInNetwork: mockSensorFunction
+      }));
+  
+      const result = await measurementController.getMeasurementsByNetwork(
+        "net1",
+        false,
+        ["sensorA", "sensorB", "sensorC", fakeSensor.sensorMac], //some of these sensors are not in the network
+        //all the other fields are optional and not used in this test
+      );
+
+      console.log(result);
+      
+      expect(mockGet).toHaveBeenCalledWith("net1", [fakeSensor.sensorMac], undefined, undefined);
+      expect(mockNetworkFunction).toHaveBeenCalledWith("net1");
+      expect(mockSensorFunction).toHaveBeenCalledWith("net1", ["sensorA", "sensorB", "sensorC", fakeSensor.sensorMac]);
+      expect(result).toBeDefined();
+      expect(result).toHaveLength(1);
+      expect(result[0].sensorMacAddress).toEqual(fakeSensor.sensorMac);
+      expect(result[0]).toBeDefined();
+      expect(result[0].stats).toBeDefined();
+      expect(result[0].measurements).toBeDefined();
+      expect(result[0].measurements).toHaveLength(2);
+      expect(result[0].measurements[0].createdAt).toEqual(date1);
+      expect(result[0].measurements[0].value).toEqual(10);
+      expect(result[0].measurements[0].isOutlier).toEqual(false); //since we are not filtering out outliers
+      expect(result[0].measurements[1].createdAt).toEqual(date2);
+      expect(result[0].measurements[1].value).toEqual(20);
+      expect(result[0].measurements[1].isOutlier).toEqual(false); //since we are not filtering out outliers
+      expect(result[0].stats.mean).toEqual(15);
+      expect(result[0].stats.variance).toEqual(50);
+      expect(result[0].stats.lowerThreshold).toBeCloseTo(15 - 2 * Math.sqrt(50));
+      expect(result[0].stats.upperThreshold).toBeCloseTo(15 + 2 * Math.sqrt(50));
+    });
+  
+    it("getMeasurementsByNetwork - some invalid sensors - no measurements", async () => {
+      const date1 = new Date("2025-05-15T08:00:00.000Z");
+      const date2 = new Date("2025-05-15T09:00:00.000Z");
+  
+      const fakeSensor1: SensorDAO = {
+        sensorMac: "00:00:00:00:00:01",
+        sensorName: "Sensor A",
+        sensorDescription: "Description A",
+        sensorVariable: "Temperature",
+        sensorUnit: "Celsius",
+        gateway: null, //not eagerly loaded
+        measurements: []
+      }
+
+      const fakeSensor2: SensorDAO = {
+        sensorMac: "00:00:00:00:00:02",
+        sensorName: "Sensor B",
+        sensorDescription: "Description B",
+        sensorVariable: "Temperature",
+        sensorUnit: "Celsius",
+        gateway: null, //not eagerly loaded
+        measurements: []
+      }
+
+      const mockGet = jest.fn().mockResolvedValue([]);
+      
+      (MeasurementRepository as jest.Mock).mockImplementation(() => ({
+        getMeasurementsByNetworkAndSensors: mockGet
+      }));
+      const mockNetworkFunction = jest.fn().mockResolvedValue(Promise.resolve()); //network exists
+      (NetworkRepository as jest.Mock).mockImplementation(() => ({
+        findNetworkOrThrow: mockNetworkFunction 
+      }));
+      const mockSensorFunction = jest.fn().mockResolvedValue([fakeSensor1.sensorMac, fakeSensor2.sensorMac]); //some sensors are in the network
+      (SensorRepository as jest.Mock).mockImplementation(() => ({
+        getSensorMacsInNetwork: mockSensorFunction
+      }));
+  
+      const result = await measurementController.getMeasurementsByNetwork(
+        "net1",
+        false,
+        ["sensorA", "sensorB", "sensorC", fakeSensor1.sensorMac, fakeSensor2.sensorMac], //some of these sensors are not in the network
+        //all the other fields are optional and not used in this test
+      );
+
+      console.log(result);
+      
+      expect(mockGet).toHaveBeenCalledWith("net1", [fakeSensor1.sensorMac, fakeSensor2.sensorMac], undefined, undefined);
+      expect(mockNetworkFunction).toHaveBeenCalledWith("net1");
+      expect(mockSensorFunction).toHaveBeenCalledWith("net1", ["sensorA", "sensorB", "sensorC", fakeSensor1.sensorMac, fakeSensor2.sensorMac]);
+      expect(result).toBeDefined();
+      expect(result).toHaveLength(2);
+      expect(result[0]).toBeDefined();
+      expect(result[0].sensorMacAddress).toEqual(fakeSensor1.sensorMac);
+      expect(result[1]).toBeDefined();
+      expect(result[1].sensorMacAddress).toEqual(fakeSensor2.sensorMac);
+    
+    });
+  
+  
 
   it("getMeasurementsByNetwork - with multiple measurements", async () => {
     const date1 = new Date("2025-05-15T08:00:00.000Z");
@@ -101,6 +250,14 @@ describe("MeasurementController integration", () => {
     const mockGet = jest.fn().mockResolvedValue([fakeMeasurement0, fakeMeasurement1]);
     (MeasurementRepository as jest.Mock).mockImplementation(() => ({
       getMeasurementsByNetworkAndSensors: mockGet
+    }));
+    const mockNetworkFunction = jest.fn().mockResolvedValue(Promise.resolve()); //network exists
+    (NetworkRepository as jest.Mock).mockImplementation(() => ({
+      findNetworkOrThrow: mockNetworkFunction 
+    }));
+    const mockSensorFunction = jest.fn().mockResolvedValue([fakeSensor.sensorMac]); //no sensors in the network
+    (SensorRepository as jest.Mock).mockImplementation(() => ({
+      getSensorMacsInNetwork: mockSensorFunction
     }));
 
     const result = await measurementController.getMeasurementsByNetwork(
@@ -170,16 +327,25 @@ describe("MeasurementController integration", () => {
     (MeasurementRepository as jest.Mock).mockImplementation(() => ({
       getMeasurementsByNetworkAndSensors: mockGet
     }));
+    const mockNetworkFunction = jest.fn().mockResolvedValue(Promise.resolve()); //network exists
+    (NetworkRepository as jest.Mock).mockImplementation(() => ({
+      findNetworkOrThrow: mockNetworkFunction 
+    }));
+    const mockSensorFunction = jest.fn().mockResolvedValue([fakeSensor.sensorMac]); //no sensors in the network
+    (SensorRepository as jest.Mock).mockImplementation(() => ({
+      getSensorMacsInNetwork: mockSensorFunction
+    }));
 
     const result = await measurementController.getMeasurementsByNetwork(
       "netX",
       true, //only outliers
-      ["sensorA"],
+      [fakeSensor.sensorMac],
       date,
       date
     );
 
-    expect(mockGet).toHaveBeenCalledWith("netX", ["sensorA"], date, date);
+    expect(mockGet).toHaveBeenCalledWith("netX", [fakeSensor.sensorMac], date, date);
+    console.log(result);
     // controller still returns the sensor group, but with filtered measurements
     expect(result).toHaveLength(1);
     expect(result[0]).toHaveProperty("sensorMacAddress");
@@ -682,8 +848,8 @@ describe("MeasurementController integration", () => {
     //const stats: StatsDTO = measurements.stats;
     expect(result.mean).toEqual(0);
     expect(result.variance).toEqual(0);
-    expect(result.lowerThreshold).toEqual(-Infinity);
-    expect(result.upperThreshold).toEqual(Infinity);
+    expect(result.lowerThreshold).toEqual(0);
+    expect(result.upperThreshold).toEqual(0);
   });
 
 

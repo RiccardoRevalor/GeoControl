@@ -41,6 +41,7 @@ export async function getMeasurementsByNetwork(networkCode: string, onlyOutliers
     //fetch measurements ONLY for these valid and relevant sensor MACs.
     const measurements: MeasurementDAO[] = await MeasRepo.getMeasurementsByNetworkAndSensors(networkCode, validSensorMacs, startDate, endDate); //vec di measDAO
     
+    console.log("measurements", measurements);
     //creating a dict with key: sensorMac and value: related measurements DAOs
     const measurementsBySensor: { [sensorMac: string]: MeasurementDAO[] } = {};
     for (const measurement of measurements) {
@@ -50,12 +51,15 @@ export async function getMeasurementsByNetwork(networkCode: string, onlyOutliers
         }
         measurementsBySensor[mac].push(measurement);
     }
+  
+    console.log("measurementsBySensor", measurementsBySensor);
 
     //ensures every sensor in `validSensorMacs` gets an entry in the response. This entry can be empty of measurements and just have the sensorMac
     const measurementsDTO: Measurements[] = [];
     for (const mac of validSensorMacs) {
       const sensorSpecificData = measurementsBySensor[mac] || [];
 
+      console.log("sensorSpecificData", sensorSpecificData);
       //if onlyOutliers is true, we want to skip the measurements that are not outliers
       //getMeasurementsDTO MUST be able to handle sensorSpecificData being an empty array
       //and correctly return the "minimal DTO" for that 'mac'.
@@ -79,6 +83,8 @@ export async function getMeasurementsByNetwork(networkCode: string, onlyOutliers
       measurementsDTO.push(measDTO);
       
     }
+  
+  console.log("measurementsDTO", measurementsDTO);
 
     return measurementsDTO;  
 }
