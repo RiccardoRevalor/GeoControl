@@ -100,7 +100,24 @@ export async function getMeasurementsByNetwork(networkCode: string, onlyOutliers
  */
 export async function getStatsbyNetwork(networkCode: string, sensorMac?: string[], startDate?: Date, endDate?: Date): Promise<Measurements[]> {
   const repo = new MeasurementRepository();
-  const measurements: MeasurementDAO[] = await repo.getMeasurementsByNetworkAndSensors(networkCode, sensorMac, startDate, endDate);  
+  const NetRepo = new NetworkRepository();
+  const SenRepo = new SensorRepository();
+
+  //first networkCode exists
+  await NetRepo.findNetworkOrThrow(networkCode); //throws NotFoundError if not found
+
+
+  //then select just sensorMac that are valid and belong to the network
+  const validSensorMacs: string[] = await SenRepo.getSensorMacsInNetwork(networkCode, sensorMac); 
+
+  //If all the provided MAC addresses are invalid, the response will be an empty array.
+  if (validSensorMacs.length === 0) {
+      return []; //empty array of Measurements
+  }
+
+
+
+  const measurements: MeasurementDAO[] = await repo.getMeasurementsByNetworkAndSensors(networkCode, validSensorMacs, startDate, endDate);  
 
   const measurementsBySensor: { [sensorMac: string]: MeasurementDAO[] } = {};
   for (const measurement of measurements) {
@@ -113,7 +130,7 @@ export async function getStatsbyNetwork(networkCode: string, sensorMac?: string[
 
   const measurementsDTO: Measurements[] = [];
   //we have to return a measurementsDTO with just sensorMac + stats (NO measurementDTO array)
-  for (const mac in measurementsBySensor) {
+  for (const mac of validSensorMacs) {
     const stats: Stats = getStatsDTO(measurementsBySensor[mac], startDate, endDate); 
     const measurementDTO: Measurements = {
       sensorMacAddress: mac,
@@ -154,8 +171,15 @@ export async function getMeasurementsBySensor(sensorMac: string, gatewayMac: str
   const repo = new MeasurementRepository();
   const measurements: MeasurementDAO[] = await repo.getMeasurementsBySensor(networkCode, gatewayMac, sensorMac, startDate, endDate);  //vec di measDAO
   
+  if (measurements.length === 0) {
+    //return a Measurements DTO with just the sensorMac
+    return {
+      sensorMacAddress: sensorMac
+    } as Measurements;
+  }
+
   //if onlyOutliers is true, we want to skip the measurements that are not outliers
-  const stats = getMeasurementsDTO(measurements, sensorMac, onlyOutliers, startDate, endDate); 
+  const stats: Measurements = getMeasurementsDTO(measurements, sensorMac, onlyOutliers, startDate, endDate); 
   return stats;
 }
 

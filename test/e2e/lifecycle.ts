@@ -148,34 +148,49 @@ export const TEST_SENSORS = {
 }
 
 export const TEST_MEASUREMENTS = {
-  measurement1: {
+  measurement1_sensor1_gateway1_Net1: {
     networkCode: TEST_SENSORS.sensor1_gateway1_Net1.networkCode,
     gatewatMac: TEST_SENSORS.sensor1_gateway1_Net1.gatewayMac,
     sensorMac: TEST_SENSORS.sensor1_gateway1_Net1.sensorMac,
     createdAt: new Date("2023-01-01T10:00:00Z"),
     value: 23.5,
   },
-  measurement2: {
+  measurement2_sensor1_gateway1_Net1: {
     networkCode: TEST_SENSORS.sensor1_gateway1_Net1.networkCode,
     gatewatMac: TEST_SENSORS.sensor1_gateway1_Net1.gatewayMac,
     sensorMac: TEST_SENSORS.sensor1_gateway1_Net1.sensorMac,
     createdAt: new Date("2023-01-01T11:00:00Z"),
     value: 24.1,
   },
-  measurement3: {
-    networkCode: TEST_SENSORS.sensor2_gateway1_Net2.networkCode,
-    gatewatMac: TEST_SENSORS.sensor2_gateway1_Net2.gatewayMac,
-    sensorMac: TEST_SENSORS.sensor2_gateway1_Net2.sensorMac,
-    createdAt: new Date("2023-02-01T12:00:00Z"),
-    value: 52.2,
+  measurement3_sensor1_gateway1_Net1: {
+    networkCode: TEST_SENSORS.sensor1_gateway1_Net1.networkCode,
+    gatewatMac: TEST_SENSORS.sensor1_gateway1_Net1.gatewayMac,
+    sensorMac: TEST_SENSORS.sensor1_gateway1_Net1.sensorMac,
+    createdAt: new Date("2023-02-01T10:00:00Z"),
+    value: 30.0,
   },
-  length: 3,
-  length_NET1: 1,
+  measurement1_sensor2_gateway1_Net1: {
+    networkCode: TEST_SENSORS.sensor2_gateway1_Net1.networkCode,
+    gatewatMac: TEST_SENSORS.sensor2_gateway1_Net1.gatewayMac,
+    sensorMac: TEST_SENSORS.sensor2_gateway1_Net1.sensorMac,
+    createdAt: new Date("2023-01-01T10:00:00Z"),
+    value: 45.0,
+  },
+  measurement1_sensor1_gateway1_Net2: {
+    networkCode: TEST_SENSORS.sensor1_gateway1_Net2.networkCode,
+    gatewatMac: TEST_SENSORS.sensor1_gateway1_Net2.gatewayMac,
+    sensorMac: TEST_SENSORS.sensor1_gateway1_Net2.sensorMac,
+    createdAt: new Date("2023-01-01T10:00:00Z"),
+    value: 18.5,
+  },
+  length: 5,
+  length_NET1: 4,
   length_NET2: 1,
   length_NET3: 0,
-  length_SENSOR1: 2,
-  length_SENSOR2: 1,
-  length_SENSOR3: 0,
+  length_NET1_gateway1_sensor1: 3,
+  length_NET1_gateway1_sensor2: 1,
+  length_NET1_gateway2_sensor1: 0,
+  length_NET2_gateway1_sensor1: 1,
 };
 
 export async function beforeAllE2e() {
@@ -438,33 +453,61 @@ export async function beforeAllE2e() {
 
   const measurementRepo = new MeasurementRepository();
 
-  const m1 = await measurementRepo.createMeasurement(
-    TEST_MEASUREMENTS.measurement1.networkCode,
-    TEST_MEASUREMENTS.measurement1.gatewatMac,
-    TEST_MEASUREMENTS.measurement1.sensorMac,
-    TEST_MEASUREMENTS.measurement1.createdAt,
-    TEST_MEASUREMENTS.measurement1.value
+  //Create the measurements
+  const m1_s1gw1net1_created = await measurementRepo.createMeasurement(
+    TEST_MEASUREMENTS.measurement1_sensor1_gateway1_Net1.networkCode,
+    TEST_MEASUREMENTS.measurement1_sensor1_gateway1_Net1.gatewatMac,
+    TEST_MEASUREMENTS.measurement1_sensor1_gateway1_Net1.sensorMac,
+    TEST_MEASUREMENTS.measurement1_sensor1_gateway1_Net1.createdAt,
+    TEST_MEASUREMENTS.measurement1_sensor1_gateway1_Net1.value
   );
-  expect(m1).toBeDefined();
+  expect(m1_s1gw1net1_created).toBeDefined();
+  expect(m1_s1gw1net1_created.createdAt).toEqual(TEST_MEASUREMENTS.measurement1_sensor1_gateway1_Net1.createdAt);
+  expect(m1_s1gw1net1_created.value).toBe(TEST_MEASUREMENTS.measurement1_sensor1_gateway1_Net1.value);
 
-  const m2 = await measurementRepo.createMeasurement(
-    TEST_MEASUREMENTS.measurement2.networkCode,
-    TEST_MEASUREMENTS.measurement2.gatewatMac,
-    TEST_MEASUREMENTS.measurement2.sensorMac,
-    TEST_MEASUREMENTS.measurement2.createdAt,
-    TEST_MEASUREMENTS.measurement2.value
+  const m2_s1gw1net1_created = await measurementRepo.createMeasurement(
+    TEST_MEASUREMENTS.measurement2_sensor1_gateway1_Net1.networkCode,
+    TEST_MEASUREMENTS.measurement2_sensor1_gateway1_Net1.gatewatMac,
+    TEST_MEASUREMENTS.measurement2_sensor1_gateway1_Net1.sensorMac,
+    TEST_MEASUREMENTS.measurement2_sensor1_gateway1_Net1.createdAt,
+    TEST_MEASUREMENTS.measurement2_sensor1_gateway1_Net1.value
   );
-  expect(m2).toBeDefined();
+  expect(m2_s1gw1net1_created).toBeDefined();
+  expect(m2_s1gw1net1_created.createdAt).toEqual(TEST_MEASUREMENTS.measurement2_sensor1_gateway1_Net1.createdAt);
+  expect(m2_s1gw1net1_created.value).toBe(TEST_MEASUREMENTS.measurement2_sensor1_gateway1_Net1.value);
 
-  const m3 = await measurementRepo.createMeasurement(
-    TEST_MEASUREMENTS.measurement3.networkCode,
-    TEST_MEASUREMENTS.measurement3.gatewatMac,
-    TEST_MEASUREMENTS.measurement3.sensorMac,
-    TEST_MEASUREMENTS.measurement3.createdAt,
-    TEST_MEASUREMENTS.measurement3.value
+  const m3_s1gw1net1_created = await measurementRepo.createMeasurement(
+    TEST_MEASUREMENTS.measurement3_sensor1_gateway1_Net1.networkCode,
+    TEST_MEASUREMENTS.measurement3_sensor1_gateway1_Net1.gatewatMac,
+    TEST_MEASUREMENTS.measurement3_sensor1_gateway1_Net1.sensorMac,
+    TEST_MEASUREMENTS.measurement3_sensor1_gateway1_Net1.createdAt,
+    TEST_MEASUREMENTS.measurement3_sensor1_gateway1_Net1.value
   );
-  expect(m3).toBeDefined();
+  expect(m3_s1gw1net1_created).toBeDefined();
+  expect(m3_s1gw1net1_created.createdAt).toEqual(TEST_MEASUREMENTS.measurement3_sensor1_gateway1_Net1.createdAt);
+  expect(m3_s1gw1net1_created.value).toBe(TEST_MEASUREMENTS.measurement3_sensor1_gateway1_Net1.value);
 
+  const m1_s2gw1net1_created = await measurementRepo.createMeasurement(
+    TEST_MEASUREMENTS.measurement1_sensor2_gateway1_Net1.networkCode,
+    TEST_MEASUREMENTS.measurement1_sensor2_gateway1_Net1.gatewatMac,
+    TEST_MEASUREMENTS.measurement1_sensor2_gateway1_Net1.sensorMac,
+    TEST_MEASUREMENTS.measurement1_sensor2_gateway1_Net1.createdAt,
+    TEST_MEASUREMENTS.measurement1_sensor2_gateway1_Net1.value
+  );
+  expect(m1_s2gw1net1_created).toBeDefined();
+  expect(m1_s2gw1net1_created.createdAt).toEqual(TEST_MEASUREMENTS.measurement1_sensor2_gateway1_Net1.createdAt);
+  expect(m1_s2gw1net1_created.value).toBe(TEST_MEASUREMENTS.measurement1_sensor2_gateway1_Net1.value);
+
+  const m1_s1gw1net2_created = await measurementRepo.createMeasurement(
+    TEST_MEASUREMENTS.measurement1_sensor1_gateway1_Net2.networkCode,
+    TEST_MEASUREMENTS.measurement1_sensor1_gateway1_Net2.gatewatMac,
+    TEST_MEASUREMENTS.measurement1_sensor1_gateway1_Net2.sensorMac,
+    TEST_MEASUREMENTS.measurement1_sensor1_gateway1_Net2.createdAt,
+    TEST_MEASUREMENTS.measurement1_sensor1_gateway1_Net2.value
+  );
+  expect(m1_s1gw1net2_created).toBeDefined();
+  expect(m1_s1gw1net2_created.createdAt).toEqual(TEST_MEASUREMENTS.measurement1_sensor1_gateway1_Net2.createdAt);
+  expect(m1_s1gw1net2_created.value).toBe(TEST_MEASUREMENTS.measurement1_sensor1_gateway1_Net2.value);
 }
 export async function afterAllE2e() {
   await closeTestDataSource();
