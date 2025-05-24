@@ -373,6 +373,19 @@ describe("MeasurementController integration", () => {
       getMeasurementsByNetworkAndSensors: mockGet
     }));
 
+    //mock the network and sensor repositories to return valid data
+    const mockNetworkFunction = jest.fn().mockResolvedValue(Promise.resolve()); //network exists
+    (NetworkRepository as jest.Mock).mockImplementation(() => ({
+      findNetworkOrThrow: mockNetworkFunction 
+    }));
+
+    //assuje the network has no sensors
+    //so, no measurements will be returned -> empty array 
+    const mockSensorFunction = jest.fn().mockResolvedValue([]); //no sensors in the network
+    (SensorRepository as jest.Mock).mockImplementation(() => ({
+      getSensorMacsInNetwork: mockSensorFunction
+    }));
+
     const result = await measurementController.getStatsbyNetwork(
       "net1",
       [],
@@ -380,9 +393,8 @@ describe("MeasurementController integration", () => {
       undefined
     );
 
-    expect(mockGet).toHaveBeenCalledWith("net1", [], undefined, undefined);
-    expect(result).toBeDefined();
-    expect(result).toHaveLength(0);
+    expect(result).toEqual([]); //empty array of Measurements
+    expect(mockGet).not.toHaveBeenCalled(); //since there are no sensors, the repo should not be called
   });
 
   it("getStatsbyNetwork - with stats for one sensor", async () => {
@@ -410,6 +422,17 @@ describe("MeasurementController integration", () => {
       getMeasurementsByNetworkAndSensors: mockGet
     }));
 
+    //valid sensor mac is 1
+    const mockSensorFunction = jest.fn().mockResolvedValue([fakeSensor.sensorMac]); //network has this sensor
+    (SensorRepository as jest.Mock).mockImplementation(() => ({
+      getSensorMacsInNetwork: mockSensorFunction
+    }));
+
+    const mockNetworkFunction = jest.fn().mockResolvedValue(Promise.resolve()); //network exists
+    (NetworkRepository as jest.Mock).mockImplementation(() => ({
+      findNetworkOrThrow: mockNetworkFunction 
+    }));
+
     const result = await measurementController.getStatsbyNetwork(
       "net1",
       ["sensorB"],
@@ -432,6 +455,21 @@ describe("MeasurementController integration", () => {
       getMeasurementsBySensor: mockGet
     }));
 
+    //mock the network and sensor repositories to return valid data
+    const mockNetworkFunction = jest.fn().mockResolvedValue(Promise.resolve()); //network exists
+    (NetworkRepository as jest.Mock).mockImplementation(() => ({
+      findNetworkOrThrow: mockNetworkFunction 
+    }));
+
+    //assuje the network has no sensors
+    //so, no measurements will be returned -> empty array 
+    const mockSensorFunction = jest.fn().mockResolvedValue([]); //no sensors in the network
+    (SensorRepository as jest.Mock).mockImplementation(() => ({
+      getSensorMacsInNetwork: mockSensorFunction
+    }));
+
+    //the return value is an empty array, since there are no measurements
+
     const result = await measurementController.getMeasurementsBySensor(
       "sensorX",
       "gwX",
@@ -441,9 +479,13 @@ describe("MeasurementController integration", () => {
       undefined
     );
 
-    expect(mockGet).toHaveBeenCalledWith("netX", "gwX", "sensorX", undefined, undefined);
+    //result is just {"sensorMacAddress": "sensorX"}
     expect(result).toBeDefined();
-    expect(result.measurements).toHaveLength(0);
+    expect(result).toHaveProperty("sensorMacAddress");
+    expect(result.sensorMacAddress).toEqual("sensorX");
+    expect(result).not.toHaveProperty("measurements"); //no measurements, so this property should not exist
+    expect(result).not.toHaveProperty("stats"); //no stats, so this property should not exist
+    expect(mockGet).toHaveBeenCalledWith("netX", "gwX", "sensorX", undefined, undefined);
   });
 
   it("getMeasurementsBySensor - returns measurements when onlyOutliers=false", async () => {
@@ -670,7 +712,11 @@ describe("MeasurementController integration", () => {
       undefined
     );
 
-    expect(result.measurements).toHaveLength(0);
+    //since, because of the startDate, no measurements are included
+    //we will receive just: { sensorMacAddress: 'sensorY' }
+    expect(result).toBeDefined();
+    expect(result.sensorMacAddress).toEqual("sensorY");
+    expect(result).not.toHaveProperty("measurements"); 
   });
 
   it("getMeasurementsBySensor - test just startDate, before measurements", async () => {
