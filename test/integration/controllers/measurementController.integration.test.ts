@@ -131,6 +131,8 @@ describe("MeasurementController integration", () => {
       );
 
       console.log(result);
+      const computedMean: number = (fakeMeasurement0.value + fakeMeasurement1.value) / 2;
+      const computedVariance: number = (Math.pow(fakeMeasurement0.value - computedMean, 2) + Math.pow(fakeMeasurement1.value - computedMean, 2)) / 2;
       
       expect(mockGet).toHaveBeenCalledWith("net1", [fakeSensor.sensorMac], undefined, undefined);
       expect(mockNetworkFunction).toHaveBeenCalledWith("net1");
@@ -148,10 +150,10 @@ describe("MeasurementController integration", () => {
       expect(result[0].measurements[1].createdAt).toEqual(date2);
       expect(result[0].measurements[1].value).toEqual(20);
       expect(result[0].measurements[1].isOutlier).toEqual(false); //since we are not filtering out outliers
-      expect(result[0].stats.mean).toEqual(15);
-      expect(result[0].stats.variance).toEqual(50);
-      expect(result[0].stats.lowerThreshold).toBeCloseTo(15 - 2 * Math.sqrt(50));
-      expect(result[0].stats.upperThreshold).toBeCloseTo(15 + 2 * Math.sqrt(50));
+      expect(result[0].stats.mean).toEqual(computedMean);
+      expect(result[0].stats.variance).toEqual(computedVariance);
+      expect(result[0].stats.lowerThreshold).toBeCloseTo(computedMean - 2 * Math.sqrt(computedVariance));
+      expect(result[0].stats.upperThreshold).toBeCloseTo(computedMean + 2 * Math.sqrt(computedVariance));
     });
   
     it("getMeasurementsByNetwork - some invalid sensors - no measurements", async () => {
@@ -271,6 +273,8 @@ describe("MeasurementController integration", () => {
     expect(mockGet).toHaveBeenCalledWith("net1", [fakeSensor.sensorMac], date1, date2);
     expect(result).toHaveLength(1);
 
+    const computedMean: number = (fakeMeasurement0.value + fakeMeasurement1.value) / 2;
+    const computedVariance: number = (Math.pow(fakeMeasurement0.value - computedMean, 2) + Math.pow(fakeMeasurement1.value - computedMean, 2)) / 2;
     const group = result[0];
     //the measurementsDTO need to have these keys: sensorMacAddress, stats, measurements
     expect(group).toHaveProperty("sensorMacAddress");
@@ -286,10 +290,10 @@ describe("MeasurementController integration", () => {
     expect(group.measurements[1].isOutlier).toEqual(false); //since we are not filtering out outliers
 
     const stats = group.stats;
-    expect(stats.mean).toEqual(15);
-    expect(stats.variance).toEqual(50);
-    expect(stats.lowerThreshold).toBeCloseTo(15 - 2 * Math.sqrt(50));
-    expect(stats.upperThreshold).toBeCloseTo(15 + 2 * Math.sqrt(50));
+    expect(stats.mean).toEqual(computedMean);
+    expect(stats.variance).toEqual(computedVariance);
+    expect(stats.lowerThreshold).toBeCloseTo(computedMean - 2 * Math.sqrt(computedVariance));
+    expect(stats.upperThreshold).toBeCloseTo(computedMean + 2 * Math.sqrt(computedVariance));
   });
 
   it("getMeasurementsByNetwork - filters out non-outliers when onlyOutliers=true", async () => {
@@ -353,11 +357,12 @@ describe("MeasurementController integration", () => {
     expect(result[0]).toHaveProperty("measurements");
     expect(result[0].measurements).toHaveLength(0);
     //check that the stats are still correct
-    const meanComputed = (normal.value + outlier.value) / 2;
-    expect(result[0].stats.mean).toBeCloseTo(meanComputed); 
-    expect(result[0].stats.variance).toBeCloseTo((normal.value - meanComputed) ** 2 + (outlier.value - meanComputed) ** 2);
-    expect(result[0].stats.lowerThreshold).toBeCloseTo(meanComputed - 2 * Math.sqrt(result[0].stats.variance));
-    expect(result[0].stats.upperThreshold).toBeCloseTo(meanComputed + 2 * Math.sqrt(result[0].stats.variance));
+    const computedMean: number = (normal.value + outlier.value) / 2;
+    const computedVariance: number = (Math.pow(normal.value - computedMean, 2) + Math.pow(outlier.value - computedMean, 2)) / 2;
+    expect(result[0].stats.mean).toBeCloseTo(computedMean); 
+    expect(result[0].stats.variance).toBeCloseTo(computedVariance);
+    expect(result[0].stats.lowerThreshold).toBeCloseTo(computedMean - 2 * Math.sqrt(computedVariance));
+    expect(result[0].stats.upperThreshold).toBeCloseTo(computedMean + 2 * Math.sqrt(computedVariance));
     expect(result[0].sensorMacAddress).toEqual(fakeSensor.sensorMac);
 
   });
@@ -896,8 +901,8 @@ describe("MeasurementController integration", () => {
     );
 
     const computedMean = (fakeDAO0.value + fakeDAO1.value) / 2;
-    const computedVariance = ((fakeDAO0.value - computedMean) ** 2 + (fakeDAO1.value - computedMean) ** 2);
-    //const measurements: MeasurementsDTO = result;
+    const computedVariance = ((fakeDAO0.value - computedMean) ** 2 + (fakeDAO1.value - computedMean) ** 2) / 2;
+    //const measurements: MeasurementsDTO = resultF;
     //expect(measurements.sensorMacAddress).toEqual(fakeSensor.sensorMac);
     //const stats: StatsDTO = measurements.stats;
     expect(result.mean).toEqual(computedMean);

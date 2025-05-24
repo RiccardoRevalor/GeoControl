@@ -22,12 +22,12 @@ function computeVariance(numbers: number[], mean: number): number {
         return 0;
     }
     //use stream to compute the variance
-    //I personally think sample variance is more useful than population variance in our case
-    //V(X) = 1/(n-1) * sum_{i=1}^n (xi - mean)^2
+    //Here the user just want to see how the closed set population of samples varies, so we use poulation variance
+    //V(X) = 1/(n) * sum_{i=1}^n (xi - mean)^2
     const variance = numbers.reduce((acc, num) => acc + Math.pow(num - mean, 2), 0);
     //return the variance
     console.log("variance: ", variance);
-    return variance / (numbers.length - 1);
+    return variance / numbers.length; //(numbers.length - 1);
 }
 
 function computeThresholds(mean: number, variance:number): { lowerThreshold: number, upperThreshold: number } {
