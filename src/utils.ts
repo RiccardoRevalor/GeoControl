@@ -56,13 +56,3 @@ export function parseStringArrayParam(param?: unknown): string[] | undefined {
   return undefined;
 }
 
-export function checkStringIsAlphanumeric(str: string): boolean {
-  //Regular expression to match alphanumeric characters.
-  //[a-zA-Z0-9] matches any alphanumeric character (case-insensitive).
-  //+ matches the previous token between one and unlimited times, as many times as possible, giving back as needed (greedy).
-  //$ asserts position at the end of the string.
-  const alphanumericRegex = /^[a-zA-Z0-9]+$/;
-
-  //This will give either true or false
-  return alphanumericRegex.test(str);
-}

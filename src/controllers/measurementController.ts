@@ -140,8 +140,8 @@ export async function getStatsbyNetwork(networkCode: string, sensorMac?: string[
     if (sensorSpecificData.length === 0) {
       //if we have no measurements, we return the sensorMac with empty stats with all zeros
       measurementDTO = {
-        sensorMacAddress: mac,
-        stats: defaultStats //all zeros
+        sensorMacAddress: mac
+        //stats: defaultStats no stats!
       }
 
     } else {

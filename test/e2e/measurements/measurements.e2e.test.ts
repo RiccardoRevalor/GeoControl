@@ -1152,4 +1152,92 @@ describe(`GET - ${CONFIG.ROUTES.V1_SENSORS}/:sensorMac/outliers`, () => {
         expect(Array.isArray(response.body.measurements)).toBe(true);
         expect(response.body.measurements).toHaveLength(0);
     });
+
+    it("get measurements for network - empty network", async () => {
+        const url = `${CONFIG.ROUTES.V1_NETWORKS}/:networkCode/measurements`
+            .replace(":networkCode", TEST_NETWORKS.network3.networkCode);
+        const response = await request(app)
+            .get(url)
+            .set("Authorization", `Bearer ${tokenAdmin}`);
+        expect(response.status).toBe(200);
+        console.log("Response body for empty network:", response.body);
+        expect(response.body).toBeDefined();
+        expect(response.body).toEqual([]); // should return an empty array for a network with no measurements
+    });
+
+    it("get measurements for network - not empty network", async () => {
+        const url = `${CONFIG.ROUTES.V1_NETWORKS}/:networkCode/measurements`
+            .replace(":networkCode", TEST_NETWORKS.network1.networkCode);
+        const response = await request(app)
+            .get(url)
+            .set("Authorization", `Bearer ${tokenAdmin}`);
+
+        expect(response.status).toBe(200);
+        console.log("Response body for network with measurements:", response.body);
+        expect(response.body).toBeDefined();
+        expect(Array.isArray(response.body)).toBe(true);
+        expect(response.body).toHaveLength(TEST_MEASUREMENTS.length_NET1_gateway1_sensor1 + TEST_MEASUREMENTS.length_NET1_gateway2_sensor1);
+    
+    });
+
+
+    it("get measurements for network - specify sensorMacs", async () => {
+        const url = `${CONFIG.ROUTES.V1_NETWORKS}/:networkCode/measurements`
+            .replace(":networkCode", TEST_NETWORKS.network1.networkCode);
+
+
+        //just get the measurements for sensor1_gateway1_Net1
+        const response = await request(app)
+            .get(url)
+            .query({ sensorMacs: TEST_SENSORS.sensor1_gateway1_Net1.sensorMac })
+            .set("Authorization", `Bearer ${tokenAdmin}`);
+        expect(response.status).toBe(200);
+        console.log("Response body for network with measurements and sensorMacs:", response.body);
+        expect(response.body).toBeDefined();
+        expect(Array.isArray(response.body)).toBe(true);
+        //this should return only the measurements for sensor1_gateway1_Net1
+        //so length 1
+        expect(response.body).toHaveLength(1);
+        //check that the first measurement is the one for sensor1_gateway1_Net1
+        expect(response.body[0].sensorMacAddress).toBe(TEST_SENSORS.sensor1_gateway1_Net1.sensorMac);
+        //check stats and measurements
+        expect(response.body[0].stats).toBeDefined();
+        const computedMean = (TEST_MEASUREMENTS.measurement1_sensor1_gateway1_Net1.value +
+            TEST_MEASUREMENTS.measurement2_sensor1_gateway1_Net1.value +
+            TEST_MEASUREMENTS.measurement3_sensor1_gateway1_Net1.value) / 3;
+
+        expect(response.body[0].stats.mean).toBeCloseTo(computedMean, 4);
+
+        const computedVariance =
+            ((Math.pow(TEST_MEASUREMENTS.measurement1_sensor1_gateway1_Net1.value - computedMean, 2) +
+                Math.pow(TEST_MEASUREMENTS.measurement2_sensor1_gateway1_Net1.value - computedMean, 2) +
+                Math.pow(TEST_MEASUREMENTS.measurement3_sensor1_gateway1_Net1.value - computedMean, 2)) /
+                3);
+
+        expect(response.body[0].stats.variance).toBeCloseTo(computedVariance, 4);
+
+        expect(response.body[0].measurements).toBeDefined();
+        expect(Array.isArray(response.body[0].measurements)).toBe(true);
+        expect(response.body[0].measurements).toHaveLength(TEST_MEASUREMENTS.length_NET1_gateway1_sensor1);
+
+    });
+
+    it("get measurements for network - empty query param sensorMacs", async () => {
+        const url = `${CONFIG.ROUTES.V1_NETWORKS}/:networkCode/measurements`
+            .replace(":networkCode", TEST_NETWORKS.network1.networkCode);
+        const response = await request(app)
+            .get(url)
+            .query({ sensorMacs: "" }) // empty sensorMacs query param
+            .set("Authorization", `Bearer ${tokenAdmin}`);
+
+        expect(response.status).toBe(400); //bad request
+        expect(response.body).toBeDefined();
+
+    });
+
+    
+
+
+        
+
 });
