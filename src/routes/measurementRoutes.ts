@@ -2,7 +2,6 @@ import { CONFIG } from "@config";
 import { authenticateUser } from "@middlewares/authMiddleware";
 import { response, Router } from "express";
 import { UserType } from "@models/UserType";
-import { MeasurementFromJSON } from "@dto/Measurement";
 import { 
   getMeasurementsByNetwork,
   getStatsbyNetwork,
@@ -11,9 +10,8 @@ import {
   storeMeasurement
 } from "@controllers/measurementController";
 import { parseStringArrayParam, parseISODateParamToUTC } from "@utils";
-import { MeasurementsToJSONTyped } from "@dto/Measurements";
-import { StatsToJSON } from "@dto/Stats";
-import { Measurements as MeasurementsDTO, Stats as StatsDTO} from "@dto/index";
+import { Measurements as MeasurementsDTO, Stats as StatsDTO, 
+  MeasurementFromJSON, MeasurementsToJSONTyped, StatsToJSON} from "@dto/index";
 
 
 const router = Router();
@@ -62,7 +60,7 @@ router.get(
     try {
       const startDate = req.query.startDate ? parseISODateParamToUTC(req.query.startDate) : undefined;
       const endDate = req.query.endDate ? parseISODateParamToUTC(req.query.endDate) : undefined;
-      
+
       const measurements: MeasurementsDTO = await getMeasurementsBySensor(req.params.sensorMac, req.params.gatewayMac, req.params.networkCode, false, startDate, endDate);
       res.status(200).json(MeasurementsToJSONTyped(measurements, false));
   

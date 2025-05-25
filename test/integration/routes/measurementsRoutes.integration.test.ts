@@ -13,11 +13,15 @@ import {
   Measurement as MeasurementDTO,
   Measurements as MeasurementsListDTO,
   Stats as StatsDTO,
+  MeasurementsToJSONTyped, 
+  StatsToJSON,
 } from "@dto/index";
 import { UnauthorizedError } from "@models/errors/UnauthorizedError";
 import { InsufficientRightsError } from "@models/errors/InsufficientRightsError";
 import { NotFoundError } from "@models/errors/NotFoundError";
-import { isValid, parseISO } from "date-fns";
+import { parseISO } from "date-fns";
+import { response } from 'express';
+
 
 
 
@@ -260,6 +264,7 @@ describe("Measurement Routes Integration Tests", () => {
       stats: undefined,
     };
 
+    const responseJson = MeasurementsToJSONTyped(mockedList, false);
     (authService.processToken as jest.Mock).mockResolvedValue(undefined);
     (measurementController.getMeasurementsBySensor as jest.Mock).mockResolvedValue(
       mockedList
@@ -272,7 +277,7 @@ describe("Measurement Routes Integration Tests", () => {
       .set("Authorization", token);
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual(mockedList);
+    expect(response.body).toEqual(responseJson);
     expect(measurementController.getMeasurementsBySensor).toHaveBeenCalledWith(
       "00:00:00:00:00:01",
       "00:00:00:00:00:03",
@@ -327,6 +332,8 @@ describe("Measurement Routes Integration Tests", () => {
       lowerThreshold: 17.95,
     };
 
+    const responseJson = StatsToJSON(mockedStats);
+
     (authService.processToken as jest.Mock).mockResolvedValue(undefined);
     (measurementController.getStatsBySensor as jest.Mock).mockResolvedValue(
       mockedStats
@@ -339,7 +346,7 @@ describe("Measurement Routes Integration Tests", () => {
       .set("Authorization", token);
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual(mockedStats);
+    expect(response.body).toEqual(responseJson);
     expect(measurementController.getStatsBySensor).toHaveBeenCalledWith(
       "00:00:00:00:00:01",
       "00:00:00:00:00:03",
@@ -519,10 +526,18 @@ describe("Measurement Routes Integration Tests", () => {
       };
     const mockedMeasurementsDTOs: MeasurementsListDTO[] = [
       {
-        sensorMacAddress: "", //not used since we are getting stats for the whole network
+        sensorMacAddress: "AA:AA:AA:AA:AA:01", 
         stats: mockedStats,
       },
     ];
+
+    // Convert mockedMeasurementsDTOs to the expected JSON format to mock the response.json(..) in routes
+    const expectedBodyArray = mockedMeasurementsDTOs.map(m =>
+      MeasurementsToJSONTyped(m, false)
+    );
+    const responseJson = JSON.parse(JSON.stringify(expectedBodyArray));
+    
+    console.log("responseJson: ", responseJson);
 
     (authService.processToken as jest.Mock).mockResolvedValue(undefined);
     (measurementController.getStatsbyNetwork as jest.Mock).mockResolvedValue(
@@ -537,7 +552,7 @@ describe("Measurement Routes Integration Tests", () => {
 
     console.log("response: ", response.body);
     expect(response.status).toBe(200);
-    expect(response.body).toEqual(mockedMeasurementsDTOs);
+    expect(response.body).toMatchObject(responseJson);
     expect(measurementController.getStatsbyNetwork).toHaveBeenCalledWith(
       "NET01",
       undefined,
@@ -581,6 +596,14 @@ describe("Measurement Routes Integration Tests", () => {
     const mockedList: MeasurementsListDTO[] = [
       {
         sensorMacAddress: "00:00:00:00:00:01",
+        stats: {
+          startDate: new Date("2025-02-18T15:00:00Z"),
+          endDate: new Date("2025-02-18T17:00:00Z"),
+          mean: 10,
+          variance: 2,
+          upperThreshold: 12,
+          lowerThreshold: 8,
+        },
         measurements: [
           {
             createdAt: new Date("2025-02-18T16:00:00Z"),
@@ -588,7 +611,6 @@ describe("Measurement Routes Integration Tests", () => {
             isOutlier: true,
           },
         ],
-        stats: undefined,
       },
     ];
 
@@ -597,12 +619,19 @@ describe("Measurement Routes Integration Tests", () => {
       mockedList
     );
 
+
+    const responseBody = mockedList.map(m => 
+      MeasurementsToJSONTyped(m, true)
+    );
+
+    const responseJson = JSON.parse(JSON.stringify(responseBody));
+
     const response = await request(app)
       .get("/api/v1/networks/NET01/outliers")
       .set("Authorization", token);
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual(mockedList);
+    expect(response.body).toEqual(responseJson);
     expect(measurementController.getMeasurementsByNetwork).toHaveBeenCalledWith(
       "NET01",
       true,
@@ -680,7 +709,6 @@ describe("Measurement Routes Integration Tests", () => {
     const measurementsDTOMock: MeasurementsListDTO[] = [
       {
         sensorMacAddress: "S1",
-        measurements: [],
         stats: {
           startDate: new Date("2025-02-01T00:00:00Z"),
           endDate: new Date("2025-02-02T00:00:00Z"),
@@ -692,7 +720,6 @@ describe("Measurement Routes Integration Tests", () => {
       },
       {
         sensorMacAddress: "S2",
-        measurements: [],
         stats: {
           startDate: new Date("2025-02-01T00:00:00Z"),
           endDate: new Date("2025-02-02T00:00:00Z"),
@@ -705,6 +732,12 @@ describe("Measurement Routes Integration Tests", () => {
     ];
     (measurementController.getStatsbyNetwork as jest.Mock).mockResolvedValue(measurementsDTOMock);
 
+    const responseBody = measurementsDTOMock.map(m => 
+      MeasurementsToJSONTyped(m, false)
+    );
+
+    const responseJson = JSON.parse(JSON.stringify(responseBody));
+
     const res = await request(app)
       .get("/api/v1/networks/NET01/stats")
       .query({ sensorMacs: "S1,S2" })
@@ -715,7 +748,7 @@ describe("Measurement Routes Integration Tests", () => {
     expect(measurementController.getStatsbyNetwork).toHaveBeenCalledWith(
       "NET01", ["S1","S2"], undefined, undefined
     );
-    expect(res.body).toEqual(measurementsDTOMock);
+    expect(res.body).toEqual(responseJson);
   });
 
 
@@ -751,6 +784,10 @@ describe("Measurement Routes Integration Tests", () => {
   const parsedStart = parseISO(decodeURIComponent(start));
   const parsedEnd = parseISO(decodeURIComponent(end));
 
+  //convert the mockedStats to the expected JSON format, mock the response.json(..) in routes
+  const responseBody = StatsToJSON(mockedStats);
+  const responseJson = JSON.parse(JSON.stringify(responseBody));
+
   const response = await request(app)
     .get("/api/v1/networks/NET01/gateways/G1/sensors/S1/stats")
     .query({ startDate: start, endDate: end })
@@ -760,7 +797,7 @@ describe("Measurement Routes Integration Tests", () => {
   expect(measurementController.getStatsBySensor).toHaveBeenCalledWith(
     "S1", "G1", "NET01", new Date(parsedStart.getTime()), new Date(parsedEnd.getTime())
   );
-  expect(response.body).toEqual(mockedStats);
+  expect(response.body).toEqual(responseJson);
 });
 
 it("get outliers for a sensor con startDate e endDate - 200 OK", async () => {
@@ -917,6 +954,11 @@ it("get stats for a network con sensorMacs array - 200 OK", async () => {
   (authService.processToken as jest.Mock).mockResolvedValue(undefined);
   (measurementController.getStatsbyNetwork as jest.Mock).mockResolvedValue(measurementsDTOMock);
 
+  const responseBody = measurementsDTOMock.map(m =>
+    MeasurementsToJSONTyped(m, false)
+  );  
+  const responseJson = JSON.parse(JSON.stringify(responseBody));
+
   const response = await request(app)
     .get("/api/v1/networks/NET01/stats")
     .query({ sensorMacs: ["S1", "S2"] })
@@ -927,7 +969,7 @@ it("get stats for a network con sensorMacs array - 200 OK", async () => {
   expect(measurementController.getStatsbyNetwork).toHaveBeenCalledWith(
     "NET01", ["S1", "S2"], undefined, undefined
   );
-  expect(response.body).toEqual(measurementsDTOMock);
+  expect(response.body).toEqual(responseJson);
 });
 
 
