@@ -59,16 +59,6 @@ export function getStatsDTO(
     endDate?: Date
 ): StatsDTO {
 
-    //if measurements is undefined or empty, return an empty Stats DTO
-    if (!measurements || measurements.length === 0) {
-        return {
-            mean: 0,
-            variance: 0,
-            upperThreshold: 0,
-            lowerThreshold: 0
-        }
-    }
-
     //extract the values from the measurements
     const measurementsValues: number[] = measurements.map((measurement) => measurement.value);
 
@@ -113,20 +103,6 @@ export function getMeasurementsDTO(
     startDate?: Date,
     endDate?: Date,
 ): MeasurementsDTO {
-
-    //if measurements is undefined or empty, return an empty Measurements DTO
-    if (!measurements || measurements.length === 0) {
-        return {
-            sensorMacAddress: sensorMac,
-            stats: {
-                mean: 0,
-                variance: 0,
-                upperThreshold: Number.MAX_VALUE,
-                lowerThreshold: -Number.MAX_VALUE
-            },
-            measurements: []
-        }
-    }
 
     //first, compute stats
     let stats : StatsDTO

@@ -293,8 +293,8 @@ export class MeasurementRepository implements IMeasurementRepository {
         }
 
         const results = await this.MeasurementRepo.find({
-        where,
-        relations: ["sensor", "sensor.gateway", "sensor.gateway.network"]
+            where,
+            relations: ["sensor", "sensor.gateway", "sensor.gateway.network"]
         });
 
         //if networkCode, gatewayMac and sensorMac are found, but no measurements are found, an empty array is returned

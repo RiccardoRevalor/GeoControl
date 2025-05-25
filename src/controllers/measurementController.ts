@@ -11,6 +11,13 @@ import { getStatsDTO, getMeasurementsDTO } from "@services/statsService";
 import { MeasurementDAO, NetworkDAO, SensorDAO } from "@dao/index";
 import { Stats } from "@models/dto/Stats";
 
+const defaultStats : Stats = {
+    mean: 0,
+    variance: 0,
+    upperThreshold: 0,
+    lowerThreshold: 0
+}
+
 /**
  * Get measurements and stats for a network
  * @param {string} networkCode - The network code to filter measurements
@@ -127,11 +134,23 @@ export async function getStatsbyNetwork(networkCode: string, sensorMac?: string[
   const measurementsDTO: Measurements[] = [];
   //we have to return a measurementsDTO with just sensorMac + stats (NO measurementDTO array)
   for (const mac of validSensorMacs) {
-    const stats: Stats = getStatsDTO(measurementsBySensor[mac], startDate, endDate); 
-    const measurementDTO: Measurements = {
-      sensorMacAddress: mac,
-      stats: stats
-    };
+    const sensorSpecificData = measurementsBySensor[mac] || []; //if no measurements, it will be an empty array
+    //if sensorSpecificData is empty, we still want to return a Measurements DTO with sensorMac and as statdDTO all zeros
+    let measurementDTO: Measurements
+    if (sensorSpecificData.length === 0) {
+      //if we have no measurements, we return the sensorMac with empty stats with all zeros
+      measurementDTO = {
+        sensorMacAddress: mac,
+        stats: defaultStats //all zeros
+      }
+
+    } else {
+      const stats: Stats = getStatsDTO(sensorSpecificData, startDate, endDate); 
+      measurementDTO = {
+        sensorMacAddress: mac,
+        stats: stats
+      };
+    }
     measurementsDTO.push(measurementDTO);
   }
 
@@ -192,6 +211,12 @@ export async function getMeasurementsBySensor(sensorMac: string, gatewayMac: str
 export async function getStatsBySensor(sensorMac: string, gatewayMac: string, networkCode: string, startDate?: Date, endDate?: Date): Promise<Stats> {
   const repo = new MeasurementRepository();
   const measurements: MeasurementDAO[] = await repo.getMeasurementsBySensor(networkCode, gatewayMac, sensorMac, startDate, endDate); 
+  
+  //if sensor has no measurements, we return a Stats DTO with all zeros
+  if (measurements.length === 0) {
+    return defaultStats; //all zeros
+  } 
+
   const stats: Stats = getStatsDTO(measurements, startDate, endDate);
   return stats;
 }
