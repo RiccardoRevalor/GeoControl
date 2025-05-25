@@ -1,6 +1,6 @@
 import { CONFIG } from "@config";
 import { authenticateUser } from "@middlewares/authMiddleware";
-import { Router } from "express";
+import { response, Router } from "express";
 import { UserType } from "@models/UserType";
 import { MeasurementFromJSON } from "@dto/Measurement";
 import { 
@@ -11,6 +11,9 @@ import {
   storeMeasurement
 } from "@controllers/measurementController";
 import { parseStringArrayParam, parseISODateParamToUTC } from "@utils";
+import { MeasurementsToJSONTyped } from "@dto/Measurements";
+import { StatsToJSON } from "@dto/Stats";
+import { Measurements as MeasurementsDTO, Stats as StatsDTO} from "@dto/index";
 
 
 const router = Router();
@@ -59,8 +62,9 @@ router.get(
     try {
       const startDate = req.query.startDate ? parseISODateParamToUTC(req.query.startDate) : undefined;
       const endDate = req.query.endDate ? parseISODateParamToUTC(req.query.endDate) : undefined;
-  
-      res.status(200).json(await getMeasurementsBySensor(req.params.sensorMac, req.params.gatewayMac, req.params.networkCode, false, startDate, endDate));
+      
+      const measurements: MeasurementsDTO = await getMeasurementsBySensor(req.params.sensorMac, req.params.gatewayMac, req.params.networkCode, false, startDate, endDate);
+      res.status(200).json(MeasurementsToJSONTyped(measurements, false));
   
     } catch (error) {
       next(error);
@@ -73,7 +77,9 @@ router.get(CONFIG.ROUTES.V1_SENSORS + "/:sensorMac/stats", authenticateUser([Use
   try {
     const startDate = req.query.startDate ? parseISODateParamToUTC(req.query.startDate) : undefined;
     const endDate = req.query.endDate ? parseISODateParamToUTC(req.query.endDate) : undefined;
-    res.status(200).json(await getStatsBySensor(req.params.sensorMac, req.params.gatewayMac, req.params.networkCode, startDate, endDate));
+    const stats: StatsDTO = await getStatsBySensor(req.params.sensorMac, req.params.gatewayMac, req.params.networkCode, startDate, endDate)
+    const responseJson = StatsToJSON(stats);
+    res.status(200).json(responseJson);
   } catch (error) {
     next(error);
   }
@@ -86,6 +92,8 @@ router.get(
       const startDate = req.query.startDate ? parseISODateParamToUTC(req.query.startDate) : undefined;
       const endDate = req.query.endDate ? parseISODateParamToUTC(req.query.endDate) : undefined;
 
+      const measurements: MeasurementsDTO = await getMeasurementsBySensor(req.params.sensorMac, req.params.gatewayMac, req.params.networkCode, true, startDate, endDate);
+      const responseJson = MeasurementsToJSONTyped(measurements, false);
       res.status(200).json(await getMeasurementsBySensor(req.params.sensorMac, req.params.gatewayMac, req.params.networkCode, true, startDate, endDate));
     
     } catch (error){
@@ -104,8 +112,10 @@ router.get(
       processedSensorMacs = parseStringArrayParam(sensorMacs);    
       const startDate = req.query.startDate ? parseISODateParamToUTC(req.query.startDate) : undefined;
       const endDate = req.query.endDate ? parseISODateParamToUTC(req.query.endDate) : undefined;
-  
-      res.status(200).json(await getMeasurementsByNetwork(req.params.networkCode, false, processedSensorMacs, startDate, endDate));
+      
+      const measurements: MeasurementsDTO[] = await getMeasurementsByNetwork(req.params.networkCode, false, processedSensorMacs, startDate, endDate);
+      const responseJson = measurements.map(m => MeasurementsToJSONTyped(m, false));
+      res.status(200).json(responseJson);
   
     } catch (error) {
       next(error);
@@ -124,8 +134,10 @@ router.get(
       processedSensorMacs = parseStringArrayParam(sensorMacs);
       const startDate = req.query.startDate ? parseISODateParamToUTC(req.query.startDate) : undefined;
       const endDate = req.query.endDate ? parseISODateParamToUTC(req.query.endDate) : undefined;
-  
-      res.status(200).json(await getStatsbyNetwork(req.params.networkCode, processedSensorMacs, startDate, endDate));
+      
+      const measurements: MeasurementsDTO[] = await getStatsbyNetwork(req.params.networkCode, processedSensorMacs, startDate, endDate);
+      const responseJson = measurements.map(m => MeasurementsToJSONTyped(m, false));
+      res.status(200).json(responseJson);
   
     } catch (error) {
       next(error);
@@ -143,8 +155,9 @@ router.get(
       processedSensorMacs = parseStringArrayParam(sensorMacs);
       const startDate = req.query.startDate ? parseISODateParamToUTC(req.query.startDate) : undefined;
       const endDate = req.query.endDate ? parseISODateParamToUTC(req.query.endDate) : undefined;
-  
-      res.status(200).json(await getMeasurementsByNetwork(req.params.networkCode, true, processedSensorMacs, startDate, endDate));
+      
+      const measurements: MeasurementsDTO[] = await getMeasurementsByNetwork(req.params.networkCode, true, processedSensorMacs, startDate, endDate)
+      res.status(200).json(measurements.map(m => MeasurementsToJSONTyped(m, false)));
     } catch (error){
       next(error);
     }

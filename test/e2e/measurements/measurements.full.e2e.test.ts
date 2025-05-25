@@ -90,6 +90,7 @@ describe(`GET - ${CONFIG.ROUTES.V1_NETWORKS}/:networkCode/measurements`, () => {
       .set("Authorization", `Bearer ${tokenOperator}`);
 
     expect(response.status).toBe(200);
+    console.log("Measurements response body - GET MEASUREMENTS FOR NETWORK:", response.body);
     expect(response.body).toBeDefined();
     expect(response.body).toHaveLength(TEST_SENSORS.length_NET2); //for each sensor we receive a measurementsDTO
 
@@ -707,7 +708,8 @@ describe(`GET - ${CONFIG.ROUTES.V1_SENSORS}/:sensorMac/measurements`, () => {
       .get(urlWithParams())
       .set("Authorization", `Bearer ${tokenAdmin}`);
       
-      expect(response.status).toBe(200);
+    expect(response.status).toBe(200);
+    console.log("Measurements response body - GET MEASUREMENTS OF SENSOR:", response.body);
     expect(response.body.sensorMacAddress).toBe(TEST_SENSORS.sensor1_gateway1_Net1.sensorMac);
     expect(Array.isArray(response.body.measurements)).toBe(true);
     expect(response.body.stats).toBeDefined();
@@ -858,6 +860,7 @@ describe(`GET - ${CONFIG.ROUTES.V1_SENSORS}/:sensorMac/stats`, () => {
             .set("Authorization", `Bearer ${tokenAdmin}`);
 
         expect(response.status).toBe(200);
+        console.log("Stats response body - GET STATS FOR A SENSOR:", response.body);
         expect(response.body).toMatchObject({
             mean: expect.any(Number),
             variance: expect.any(Number),
