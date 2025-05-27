@@ -638,7 +638,7 @@ describe(`POST - ${CONFIG.ROUTES.V1_SENSORS}/:sensorMac/measurements`, () => {
             .send(validMeasurementPayload);
 
         expect(response.status).toBe(404);
-        expect(response.body.message).toMatch("Sensor with MAC address 'ghost' not found");
+        expect(response.body.message).toMatch(/Entity not found/);
     });
 
     it("store measurement - Not found (invalid gateway)", async () => {
@@ -654,7 +654,7 @@ describe(`POST - ${CONFIG.ROUTES.V1_SENSORS}/:sensorMac/measurements`, () => {
             .send(validMeasurementPayload);
 
         expect(response.status).toBe(404);
-        expect(response.body.message).toMatch("Gateway with MAC address 'ghost' not found for sensor 'AA:BB:CC:DD:CC:01'");
+        expect(response.body.message).toMatch(/Entity not found/);
     });
 
     it("store measurement - Not found (invalid sensor)", async () => {
@@ -670,7 +670,7 @@ describe(`POST - ${CONFIG.ROUTES.V1_SENSORS}/:sensorMac/measurements`, () => {
             .send(validMeasurementPayload);
 
         expect(response.status).toBe(404);
-        expect(response.body.message).toMatch("Sensor with MAC address 'ghost' not found");
+        expect(response.body.message).toMatch(/Entity not found/);
     });
 });
 

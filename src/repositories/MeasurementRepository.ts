@@ -1,7 +1,7 @@
 /**
  * NetworkDAO.ts
  * Creation Date: 2025-05-01
- * Last Revision Date: 2025-05-02
+ * Last Revision Date: 2025-05-27
  * SWE Group 54
  */
 import { AppDataSource } from "@database";
@@ -9,7 +9,6 @@ import { Repository, EntityNotFoundError, DeleteResult, UpdateResult, Not, Betwe
 import { MeasurementDAO, NetworkDAO, SensorDAO} from "@dao/index"
 import { NotFoundError } from "@models/errors/NotFoundError";
 import { throwIfNotFound } from "@utils";
-import { Network } from "inspector/promises";
 
 
 /**
@@ -53,22 +52,6 @@ export interface IMeasurementRepository {
     ): Promise<MeasurementDAO[]>;
 
 
-    /**
-     * @param networkCode The unique alphanumeric code of the network.
-     * @param sensorMacs  Optional array of sensor MAC addresses to filter the measurements.
-     * If empty or undefined, measurements for all sensors in the network are returned.
-     * @param startDate Optional start date (inclusive) for the measurement interval. It must be in ISO 8601 format with timezone.
-     * @param endDate Optional end date (inclusive) for the measurement interval. It must be in ISO 8601 format with timezone.
-     * @returns A promise resolving to an array of rawSensorStatsResult entities.
-     * @throws Any database-related errors.
-     */
-    /*getStatsByNetworkAndSensors(
-        networkCode: string,
-        sensorMacs?: string[],
-        startDate?: Date,
-        endDate?: Date
-    ): Promise<rawSensorStatsResult[]>;*/
-
 
     /**
      * Store a measurement for a specific sensor in the database.
@@ -107,24 +90,6 @@ export interface IMeasurementRepository {
         endDate?: Date
     ): Promise<MeasurementDAO[]>;
 
-
-    /**
-     * Retrieves stats for a specific sensor within an optional date range.
-     * @param networkCode The unique alphanumeric code of the network.
-     * @param gatewayMac The MAC address of the gateway.
-     * @param sensorMac The MAC address of the sensor.
-     * @param startDate Optional start date (inclusive) for the measurement interval. It must be in ISO 8601 format with timezone.
-     * @param endDate Optional end date (inclusive) for the measurement interval. It must be in ISO 8601 format with timezone.
-     * @returns A promise resolving to an array of rawSensorStatsResult entities.
-     * @throws Any database-related errors.
-     */
-    /*getStatsBySensor(
-        networkCode: string,
-        gatewayMac: string,
-        sensorMac: string,
-        startDate?: Date,
-        endDate?: Date
-    ): Promise<rawSensorStatsResult[]>;*/
 
 }
 
@@ -224,13 +189,13 @@ export class MeasurementRepository implements IMeasurementRepository {
     
         //check if sensor exists and belongs to the correct gateway/network
         if (!sensorFound) {
-            throw new NotFoundError(`Sensor with MAC address '${sensorMac}' not found`);
+            throw new NotFoundError(`Entity not found`);
         }
         if (sensorFound.gateway.gatewayMac !== gatewayMac) {
-             throw new NotFoundError(`Gateway with MAC address '${gatewayMac}' not found for sensor '${sensorMac}'`);
+             throw new NotFoundError(`Entity not found`);
         }
          if (sensorFound.gateway.network.networkCode !== networkCode) {
-            throw new NotFoundError(`Network with code '${networkCode}' not found for sensor '${sensorMac}'`);
+            throw new NotFoundError(`Entity not found`);
         }
 
 
