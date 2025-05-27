@@ -33,7 +33,156 @@
 
 | Test case name | Object(s) tested | Test level | Technique used |
 | :------------: | :--------------: | :--------: | :------------: |
-|                |                  |            |                |
+| Get all sensors of a gateway - Admin             | Sensors DTO               | API        | BB / EQ Partitioning, Role-based Access                 |
+| Get all sensors of a gateway - Operator          | Sensors DTO               | API        | BB / EQ Partitioning, Role-based Access                 |
+| Get all sensors of a gateway - Viewer            | Sensors DTO               | API        | BB / EQ Partitioning, Role-based Access                 |
+| Get all sensors of a gateway - Unauthorized      | Auth Middleware           | API        | BB / EQ Partitioning (authorized vs unauthorized)       |
+| Get all sensors of a gateway - Invalid Token     | Auth Middleware           | API        | BB / EQ Partitioning (valid vs invalid token)           |
+| Get all sensors of a gateway - 404 NetworkCode   | Network Existence Check   | API        | BB / EQ Partitioning (valid vs invalid network)         |
+| Get all sensors of a gateway - 404 GatewayMac    | Gateway Existence Check   | API        | BB / EQ Partitioning (valid vs invalid gateway)         |
+| Get all sensors of a gateway - empty gateway     | Sensors DTO (empty array) | API        | BB / EQ Partitioning, Empty State Handling              |
+| Get specific sensor - Admin                      | Sensor DTO                | API        | BB / EQ Partitioning, Role-based Access                 |
+| Get specific sensor - Operator                   | Sensor DTO                | API        | BB / EQ Partitioning, Role-based Access                 |
+| Get specific sensor - Viewer                     | Sensor DTO                | API        | BB / EQ Partitioning, Role-based Access                 |
+| Get specific sensor - Unauthorized               | Auth Middleware           | API        | BB / EQ Partitioning (authorized vs unauthorized)       |
+| Get specific sensor - Invalid Token              | Auth Middleware           | API        | BB / EQ Partitioning (valid vs invalid token)           |
+| Get specific sensor - 404 NetworkCode            | Network Existence Check   | API        | BB / EQ Partitioning (valid vs invalid network)         |
+| Get specific sensor - 404 GatewayMac             | Gateway Existence Check   | API        | BB / EQ Partitioning (valid vs invalid gateway)         |
+| Get specific sensor - 404 SensorMac              | Sensor Existence Check    | API        | BB / EQ Partitioning (valid vs invalid sensor)          |
+| Get specific sensor - 404 All Path Params Wrong  | Entity Lookup Failure     | API        | BB / EQ Partitioning (invalid network, gateway, sensor) |
+| Create sensor - Admin                            | Sensor DTO              | API       | BB / EQ Partitioning, Role-based Access                    |
+| Create sensor - Operator                         | Sensor DTO              | API       | BB / EQ Partitioning, Role-based Access                    |
+| Create sensor - Viewer (forbidden)               | Auth Middleware         | API       | BB / EQ Partitioning, Role-based Access                    |
+| Create sensor - Nullable fields                  | Sensor DTO              | API       | BB / EQ Partitioning, Optional Field Handling              |
+| Create sensor - Unauthorized (no token)          | Auth Middleware         | API       | BB / EQ Partitioning (authorized vs unauthorized)          |
+| Create sensor - Unauthorized (invalid token)     | Auth Middleware         | API       | BB / EQ Partitioning (valid vs invalid token)              |
+| Create sensor - Invalid input (missing field)    | Request Payload         | API       | BB / Input Validation, Required Field Enforcement          |
+| Create sensor - Invalid input (wrong types)      | Request Payload         | API       | BB / Input Validation, Type Mismatch                       |
+| Create sensor - Invalid input (empty body)       | Request Payload         | API       | BB / Input Validation, Empty State                         |
+| Create sensor - Not found (invalid network)      | Network Existence       | API       | BB / EQ Partitioning (existing vs non-existing ID)         |
+| Create sensor - Not found (invalid gateway)      | Gateway Existence       | API       | BB / EQ Partitioning (existing vs non-existing ID)         |
+| Create sensor - Conflict (duplicate MAC address) | Uniqueness Constraint   | API       | BB / EQ Partitioning (unique vs duplicate)                 |
+| Update a sensor - Admin                      | Sensor DTO                   | API   | BB / EQ Partitioning, Role-based Access      |
+| Update a sensor - Operator                   | Sensor DTO                   | API   | BB / EQ Partitioning, Role-based Access      |
+| Update a sensor - Viewer - 403 Insufficient Rights | Auth Middleware             | API   | BB / EQ Partitioning, Role-based Access (forbidden roles) |
+| Update a sensor - 400 Bad Request (invalid fields) | Request Payload             | API   | BB / Input Validation, Type Mismatch, Required Field Enforcement |
+| Update a sensor - 401 Unauthorized (invalid token) | Auth Middleware             | API   | BB / EQ Partitioning (valid vs invalid token) |
+| Update a sensor - 404 Not Found (invalid network/gateway/sensor) | Entity Existence Check      | API   | BB / EQ Partitioning (existing vs non-existing ID) |
+| Update a sensor - 409 Conflict (duplicate MAC address) | Uniqueness Constraint       | API   | BB / EQ Partitioning (unique vs duplicate)  |
+| Delete a sensor - Admin            | None (204 No Content)       | API   | BB / EQ Partitioning, Role-based Access     |
+| Delete a sensor - Operator         | None (204 No Content)       | API   | BB / EQ Partitioning, Role-based Access     |
+| Delete a sensor - 403 Insufficient rights | Auth Middleware          | API   | BB / EQ Partitioning, Role-based Access (forbidden role) |
+| Delete a sensor - 401 Unauthorized | Auth Middleware             | API   | BB / EQ Partitioning (missing or invalid token) |
+| Delete a sensor - 404 Not Found    | Entity Existence Check      | API   | BB / EQ Partitioning (non-existing network/gateway/sensor) |
+| Get gateways and nested sensors - Admin    | Gateway DTO    | API   | BB / EQ Partitioning, Role-based Access (Admin)       |
+| Get gateways and nested sensors - Operator | Gateway DTO    | API   | BB / EQ Partitioning, Role-based Access (Operator)    |
+| Get gateways and nested sensors - Viewer   | Gateway DTO    | API   | BB / EQ Partitioning, Role-based Access (Viewer)      |
+| Get gateways and nested sensors - Unauthorized | Auth Middleware | API   | BB / EQ Partitioning (no or invalid token)             |
+| Get gateways and nested sensors - 404 Not Found | Gateway DTO    | API   | BB / EQ Partitioning (non-existing network code)       |
+| Get gateways and nested sensors - Empty network | Gateway DTO    | API   | BB / EQ Partitioning (network with no gateways)        |
+| Get a gateway and its nested sensors (0 sensors) - Admin       | Gateway DTO  | API             | BB / EQ Partitioning, Gateway without sensors          |
+| Get a gateway and its nested sensors - Operator                | Gateway DTO  | API             | BB / EQ Partitioning, Gateway with nested sensors (3)  |
+| Get a gateway and its nested sensors - Viewer                  | Gateway DTO  | API             | BB / EQ Partitioning, Gateway with nested sensors (3)  |
+| Get a gateway and its nested sensors - Unauthorized            | Auth Middleware | API          | BB / EQ Partitioning, No or invalid token               |
+| Get a gateway and its nested sensors - 404 Not Found           | Gateway DTO  | API             | BB / EQ Partitioning, Non-existing network or gateway   |
+| Create gateway - Admin            | Gateway DTO                           | API   | BB / EQ Partitioning, Role-based Access       |
+| Create gateway - Operator         | Gateway DTO  | API   | BB / EQ Partitioning, Role-based Access       |
+| Create gateway - Nullable fields  | Gateway DTO                           | API   | BB / Boundary Testing, Input Format Validation|
+| Get network - Admin   | Network DTO      | API   | BB / EQ Partitioning, Role-based Access |
+| Get network - Operator| Network DTO      | API   | BB / EQ Partitioning, Role-based Access |
+| Get network - Viewer  | Network DTO      | API   | BB / EQ Partitioning, Role-based Access |
+| Create network - Admin         | Network DTO     | API   | BB / EQ Partitioning, Role-based Access            |
+| Create network - Operator      | Network DTO     | API   | BB / EQ Partitioning, Role-based Access            |
+| Create network - Viewer (403)  | Auth Middleware | API   | BB / Role-based Access (forbidden role)            |
+| Create network - Invalid input | Request Payload | API   | BB / Boundary Testing, Input Format Validation      |
+| Create network - Unauthorized  | Auth Middleware | API   | BB / Auth Testing (invalid/expired token)           |
+| Create network - Conflict (409)| Network Existence | API | BB / EQ Partitioning (duplicate resource)           |
+| Get network (Admin)                  | Network DTO        | API   | BB / EQ Partitioning, Role-based Access              |
+| Get network (Operator)               | Network DTO        | API   | BB / EQ Partitioning, Role-based Access              |
+| Get network (Viewer)                 | Network DTO        | API   | BB / EQ Partitioning, Role-based Access              |
+| Get network - nested gateways (Admin)| Network + Gateways DTO | API | BB / Nested Resources, Structure Validation          |
+| Get network - nullable fields (Admin)| Network DTO       | API   | BB / Nullable Fields Handling                         |
+| Get network - 401 Unauthorized (Admin)| Auth Middleware  | API   | BB / Auth Testing (invalid/expired token)             |
+| Get network - 404 Not Found (Admin) | Network Existence  | API   | BB / EQ Partitioning (non-existing resource)          |
+| Get all networks (Admin)          | Network DTO        | API   | BB / EQ Partitioning, Role-based Access       |
+| Get all networks (Operator)       | Network DTO        | API   | BB / EQ Partitioning, Role-based Access       |
+| Get all networks (Viewer)         | Network DTO        | API   | BB / EQ Partitioning, Role-based Access       |
+| Get all networks - 401 Unauthorized (Admin) | Auth Middleware | API | BB / Auth Testing (invalid/expired token)     |
+| Update a network - name, description (Admin)   | Network DTO         | API   | BB / EQ Partitioning, Role-based Access (Admin can update) |
+| Update a network - name, description (Operator)| Network DTO         | API   | BB / EQ Partitioning, Role-based Access (Operator can update) |
+| Update a network - name, description (Viewer)  | Authorization       | API   | BB / Role-based Access (Viewer forbidden - 403)         |
+| Update a network - networkCode (Admin)          | Network DTO         | API   | BB / Unique constraints, Update primary key (code)       |
+| Update a network - 400 Bad Request (Admin)      | Validation          | API   | BB / Input validation (invalid types)                     |
+| Update a network - 401 Unauthorized (Admin)     | Authorization       | API   | BB / Auth invalid token (401)                             |
+| Update a network - 404 Not Found (Admin)         | Data access         | API   | BB / Non-existing resource (404)                          |
+| Update a network - 409 Conflict (Admin)          | Data integrity      | API   | BB / Unique constraint violation (code already exists)   |
+| Delete a network (Admin)       | Network DTO   | API   | BB / Role-based Access (Admin can delete)               |
+| Delete a network (Operator)    | Network DTO   | API   | BB / Role-based Access (Operator can delete)            |
+| Delete a network (Viewer)      | Authorization    | API   | BB / Role-based Access (Viewer forbidden - 403)         |
+| Delete a network - 401 Unauthorized (Admin) | Authorization    | API   | BB / Auth invalid token (401)                            |
+| Delete a network - 404 Not Found (Admin) | Data access      | API   | BB / Resource not found (already deleted or missing)    |
+| Get measurements for a network - Admin                   | Measurements DTO            | API        | BB / EQ Partitioning, Role-based Access          |
+| Get measurements for a network - Operator                | Measurements DTO            | API        | BB / EQ Partitioning, Role-based Access          |
+| Get measurements for a network - Viewer                  | Measurements DTO            | API        | BB / EQ Partitioning, Empty State Handling       |
+| Get measurements for a network - invalid input data      | Query Parameter Validation  | API        | BB / Boundary Testing, Input Validation          |
+| Get measurements for a network - Unauthorized            | Authorization Middleware    | API        | BB / EQ Partitioning (authorized vs unauthorized)|
+| Get measurements for a network - 404 Not Found           | Network Existence Check     | API        | BB / EQ Partitioning (valid vs invalid ID)       |
+| Get measurements for a network - Empty Network           | Measurements DTO (Empty)    | API        | BB / EQ Partitioning, Empty State Handling       |
+| Get stats for network - Admin                           | Stats DTO            | API        | BB / EQ Partitioning, Role-based Access             |
+| Get stats for network - Operator                        | Stats DTO            | API        | BB / EQ Partitioning, Role-based Access             |
+| Get stats for network - Viewer                          | Stats DTO            | API        | BB / EQ Partitioning, Role-based Access             |
+| Get stats for network - invalid input data (startDate)  | Query Parameter      | API        | BB / Boundary Testing, Input Format Validation      |
+| Get stats for network - invalid input data (endDate)    | Query Parameter      | API        | BB / Boundary Testing, Input Format Validation      |
+| Get stats for network - Unauthorized (no token)         | Auth Middleware      | API        | BB / EQ Partitioning (authorized vs unauthorized)   |
+| Get stats for network - Unauthorized (invalid token)    | Auth Middleware      | API        | BB / EQ Partitioning (valid vs invalid token)       |
+| Get stats for network - 404 Not Found                   | Network Existence    | API        | BB / EQ Partitioning (existing vs non-existing ID)  |
+| Get stats for network - empty network (no measurements) | Stats DTO (Empty)    | API        | BB / EQ Partitioning, Empty State Handling          |
+| Get outlier measurements - Admin                          | Measurement DTO     | API        | BB / EQ Partitioning, Role-based Access            |
+| Get outlier measurements - Operator                       | Measurement DTO     | API        | BB / EQ Partitioning, Role-based Access            |
+| Get outlier measurements - Viewer                         | Measurement DTO     | API        | BB / EQ Partitioning, Role-based Access            |
+| Get outlier measurements - invalid input data (startDate)| Query Parameter     | API        | BB / Boundary Testing, Input Format Validation     |
+| Get outlier measurements - Unauthorized (no token)       | Auth Middleware     | API        | BB / EQ Partitioning (authorized vs unauthorized)  |
+| Get outlier measurements - Unauthorized (invalid token)  | Auth Middleware     | API        | BB / EQ Partitioning (valid vs invalid token)      |
+| Get outlier measurements - 404 Not Found                  | Network Existence   | API        | BB / EQ Partitioning (existing vs non-existing ID) |
+| Get outlier measurements - empty network                  | Measurement DTO (Empty) | API     | BB / EQ Partitioning, Empty State Handling          |
+| Store measurement - Admin                     | Measurement DTO       | API        | BB / EQ Partitioning, Role-based Access             |
+| Store measurement - Operator                  | Measurement DTO       | API        | BB / EQ Partitioning, Role-based Access             |
+| Store measurement - Viewer (forbidden)       | Auth Middleware       | API        | BB / EQ Partitioning, Role-based Access             |
+| Store measurement - Unauthorized (no token) | Auth Middleware       | API        | BB / EQ Partitioning (authorized vs unauthorized)   |
+| Store measurement - Invalid input data       | Request Payload       | API        | BB / Boundary Testing, Input Format Validation      |
+| Store measurement - Not found (invalid network) | Network Existence  | API        | BB / EQ Partitioning (existing vs non-existing ID)  |
+| Store measurement - Not found (invalid gateway) | Gateway Existence  | API        | BB / EQ Partitioning (existing vs non-existing ID)  |
+| Store measurement - Not found (invalid sensor) | Sensor Existence    | API        | BB / EQ Partitioning (existing vs non-existing ID)  |
+| Get measurements for a sensor - Admin            | Measurements DTO       | API        | BB / EQ Partitioning, Role-based Access             |
+| Get measurements for a sensor - Operator         | Measurements DTO       | API        | BB / EQ Partitioning, Role-based Access             |
+| Get measurements for a sensor - Viewer           | Measurements DTO       | API        | BB / EQ Partitioning, Role-based Access             |
+| Get measurements - invalid startDate format      | Query Parameter        | API        | BB / Boundary Testing, Input Format Validation      |
+| Get measurements - unauthorized (no token)       | Auth Middleware        | API        | BB / EQ Partitioning (authorized vs unauthorized)   |
+| Get measurements - unauthorized (invalid token)  | Auth Middleware        | API        | BB / EQ Partitioning (valid vs invalid token)       |
+| Get measurements - 404 sensor/gateway/network not found | Entity Existence | API        | BB / EQ Partitioning (existing vs non-existing ID)  |
+| Get measurements - empty sensor (no measurements) | Measurements DTO (Empty) | API      | BB / EQ Partitioning, Empty State Handling          |
+| Get stats for sensor - Admin                      | Stats DTO              | API        | BB / EQ Partitioning, Role-based Access             |
+| Get stats for sensor - Operator                   | Stats DTO              | API        | BB / EQ Partitioning, Role-based Access             |
+| Get stats for sensor - Viewer                     | Stats DTO              | API        | BB / EQ Partitioning, Role-based Access             |
+| Get stats for sensor - invalid startDate         | Query Parameter        | API        | BB / Boundary Testing, Input Format Validation      |
+| Get stats for sensor - invalid endDate           | Query Parameter        | API        | BB / Boundary Testing, Input Format Validation      |
+| Get stats for sensor - Unauthorized (no token)   | Auth Middleware        | API        | BB / EQ Partitioning (authorized vs unauthorized)   |
+| Get stats for sensor - Unauthorized (bad token)  | Auth Middleware        | API        | BB / EQ Partitioning (valid vs invalid token)       |
+| Get stats for sensor - Not Found                  | Entity Existence       | API        | BB / EQ Partitioning (existing vs non-existing ID)  |
+| Get stats for sensor - empty sensor (no measurements) | Stats DTO (Empty)  | API        | BB / EQ Partitioning, Empty State Handling          |
+| Get outliers for sensor - Admin     | Measurements DTO        | API        | BB / EQ Partitioning, Role-based Access                 |
+| Get outliers for sensor - Operator  | Measurements DTO        | API        | BB / EQ Partitioning, Role-based Access                 |
+| Get outliers for sensor - Viewer    | Measurements DTO        | API        | BB / EQ Partitioning, Role-based Access                 |
+| Get outliers - invalid startDate    | Query Parameter         | API        | BB / Input Validation, Boundary Testing                 |
+| Get outliers - invalid endDate      | Query Parameter         | API        | BB / Input Validation, Boundary Testing                 |
+| Get outliers - Unauthorized (no token)       | Auth Middleware          | API        | BB / EQ Partitioning (authorized vs unauthorized)       |
+| Get outliers - Unauthorized (invalid token)  | Auth Middleware          | API        | BB / EQ Partitioning (valid vs invalid token)           |
+| Get outliers - Not Found            | Entity Existence        | API        | BB / EQ Partitioning (existing vs non-existing)         |
+| Get outliers - sensor with no outliers | Measurements DTO (empty) | API        | BB / EQ Partitioning, Empty State Handling               |
+| get measurements for network - empty network       | Measurements DTO (empty array) | API        | BB / EQ Partitioning, Empty State Handling           |
+| get measurements for network - not empty network   | Measurements DTO (array)       | API        | BB / EQ Partitioning                                  |
+| get measurements for network - specify sensorMacs  | Measurements DTO (filtered array) | API      | BB / EQ Partitioning, Data Validation (stats calc)  |
+| get measurements for network - empty query param sensorMacs | Query Parameter           | API        | BB / Input Validation, Boundary Testing               |
 
 # Coverage
 
