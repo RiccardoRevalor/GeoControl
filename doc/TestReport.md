@@ -15,7 +15,7 @@
 
 # Dependency graph
 
-     <report the here the dependency graph of EzElectronics>
+![alt text](./assets/dependency-graph.svg)
 
 # Integration approach
 
@@ -50,3 +50,4 @@
 ## Coverage white box
 
 Report here the screenshot of coverage values obtained with jest-- coverage
+![alt text](./assets/jest_whitebox.PNG)
