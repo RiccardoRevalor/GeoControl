@@ -243,13 +243,22 @@ export class GatewayRepository implements IGatewayRepository {
     ): Promise<void> {
 
 
-        //check if the new gatewayMac is already in use by another gateway
+        //check if the new gatewayMac is already in use by another device
         if (gatewayUpdate.gatewayMac) {
             if (oldGatewayMac !== gatewayUpdate.gatewayMac) {
                 throwConflictIfFound(
                     await this.repo.find({ where: { gatewayMac: gatewayUpdate.gatewayMac } }),
                     () => true,
-                    `Gateway with gatewayMac '${gatewayUpdate.gatewayMac}' already exists, it is not possible to update the gateway, you have to change the gatewayMac to a different one` 
+                    `Entity with code '${gatewayUpdate.gatewayMac}' already exists` 
+                );
+
+                //now check also if sensors with the same sensorMac already exists
+                //if so, throw a ConflictError since the gateway cannot be created with the same sensorMac of an already existing other sensor
+                //MAC address is unique across all devices!!
+                throwConflictIfFound(
+                    await AppDataSource.getRepository(SensorDAO).find({ where: { sensorMac: gatewayUpdate.gatewayMac } }),
+                    () => true,
+                    `Entity with code '${gatewayUpdate.gatewayMac}' already exists`
                 );
             }
         }

@@ -1018,6 +1018,28 @@ describe(`PATCH - ${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`, () => {
         expect(res.body.message).toMatch(/Entity with code .* already exists/);
     
     });
+
+
+    it("update a sensor - 409 Conflict - same mac address of an already existing gateway", async () => {
+        const url = `${CONFIG.ROUTES.V1_SENSORS}/:sensorMac`
+            .replace(":networkCode", TEST_NETWORKS.network1.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net1.gatewayMac)
+            .replace(":sensorMac", TEST_SENSORS.sensor1_gateway1_Net1.sensorMac);
+        //update the sensor
+        //this mac address is the same of an already existing gateway
+        const updatedSensor = {
+            macAddress: TEST_GATEWAYS.gateway1_Net1.gatewayMac //same mac address of an already existing gw
+        };
+
+        const res = await request(app)
+            .patch(url)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(updatedSensor);
+        
+        expect(res.status).toBe(409);
+        expect(res.body).toBeDefined();
+        expect(res.body.message).toMatch(/Entity with code .* already exists/);
+    });
 });
 
 

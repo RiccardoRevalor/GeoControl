@@ -518,7 +518,7 @@ describe(`POST - ${CONFIG.ROUTES.V1_GATEWAYS}`, () => {
 
     });
 
-    /*
+
     it("create a new gateway - Viewer", async () => {
 
         //create a new gateway in NET03
@@ -742,7 +742,27 @@ describe(`POST - ${CONFIG.ROUTES.V1_GATEWAYS}`, () => {
         expect(response.status).toBe(409);
         expect(response.body).toBeDefined();
         expect(response.body.message).toMatch(/Entity with code .* already exists/);
-    });*/
+    });
+
+
+    it("update a gateway - 409 Conflict - mac address used by a sensor", async () => {
+        //update an existing gateway in NET01
+        //but use a mac address that is already used by a sensor
+        const url = `${CONFIG.ROUTES.V1_GATEWAYS}/:gatewayMac`
+            .replace(":networkCode", TEST_NETWORKS.network1.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net1.gatewayMac);
+        const updatedGateway = {
+            macAddress: TEST_SENSORS.sensor1_gateway1_Net1.sensorMac //AA:BB:CC:DD:CC:01, already used by a sensor
+        };
+        
+        const response = await request(app)
+            .patch(url)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(updatedGateway);
+        expect(response.status).toBe(409);
+        expect(response.body).toBeDefined();
+        expect(response.body.message).toMatch(/Entity with code .* already exists/);
+    });
 
 
 

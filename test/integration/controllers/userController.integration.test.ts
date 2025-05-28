@@ -4,7 +4,6 @@ import { UserType } from "@models/UserType";
 import { UserRepository } from "@repositories/UserRepository";
 import { NotFoundError } from "@models/errors/NotFoundError";
 import { ConflictError } from "@models/errors/ConflictError";
-import { BadRequestError } from "@models/errors/BadRequestError";
 
 // Import the actual DTO and mapper functions
 // Please adjust these paths to match your project structure
@@ -207,6 +206,25 @@ describe("UserController", () => {
         createUserPayload.type
       );
       
+    });
+
+    it("error 500: create user with empty username or password", async () => {
+      const invalidPayload = {
+        username: "",
+        password: "short",
+        type: UserType.Viewer
+      };
+
+      await expect(userController.createUser(invalidPayload)).rejects.toThrow();
+    });
+
+    it("error 500: create user with password shorter than 5 characters", async () => {
+      const invalidPayload = {
+        username: "shortpassuser",
+        password: "1234", // less than 5 characters
+        type: UserType.Viewer
+      };
+      await expect(userController.createUser(invalidPayload)).rejects.toThrow();
     });
 
     it("should throw ConflictError if user already exists", async () => {

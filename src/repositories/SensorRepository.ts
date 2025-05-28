@@ -282,11 +282,19 @@ export class SensorRepository implements ISensorRepository {
         sensorUpdate: Partial<SensorDAO>
     ): Promise<void> {
 
-        //check if the new sensorMac is already in use by another sensor in the same gateway
+        //check if the new sensorMac is already in use by another device
         if (sensorUpdate.sensorMac) {
             if (sensorUpdate.sensorMac !== oldSensorMac) {
                 throwConflictIfFound(
                     await this.repo.find({ where: { sensorMac: sensorUpdate.sensorMac } }),
+                    () => true,
+                    `Entity with code '${sensorUpdate.sensorMac}' already exists`
+                )
+
+                //also check if the sensorMac is not already used by a gateway
+                //since mac address is unique across all devices!
+                throwConflictIfFound(
+                    await AppDataSource.getRepository(GatewayDAO).find({ where: { gatewayMac: sensorUpdate.sensorMac } }),
                     () => true,
                     `Entity with code '${sensorUpdate.sensorMac}' already exists`
                 )
