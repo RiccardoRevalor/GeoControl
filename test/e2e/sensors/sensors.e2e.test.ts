@@ -702,6 +702,29 @@ describe(`POST - ${CONFIG.ROUTES.V1_SENSORS}`, () => {
             expect(response.body.message).toMatch(/Entity with code .* already exists/);
     });
 
+    it("crare a new sensor - 409 Conflict - same mac address of an already existing gateway", async () => {
+        const url = `${CONFIG.ROUTES.V1_SENSORS}`
+            .replace(":networkCode", TEST_NETWORKS.network1.networkCode)
+            .replace(":gatewayMac", TEST_GATEWAYS.gateway1_Net1.gatewayMac);
+        
+        const newSensor = {
+            macAddress: TEST_GATEWAYS.gateway1_Net1.gatewayMac, //same mac address of an already existing gw
+            name: "New Sensor",
+            description: "This is a new sensor",
+            variable: "temperature",
+            unit: "Celsius"
+        };
+
+        const response = await request(app)
+            .post(url)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(newSensor);
+
+        expect(response.status).toBe(409);
+        expect(response.body).toBeDefined();
+        expect(response.body.message).toMatch(/Entity with code .* already exists/);
+    });
+
 });
 
 

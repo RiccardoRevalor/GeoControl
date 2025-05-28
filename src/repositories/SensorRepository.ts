@@ -239,6 +239,14 @@ export class SensorRepository implements ISensorRepository {
             `Entity with code '${sensorMac}' already exists`
         )
 
+        //also check if the sensorMac is not already used by a gateway
+        //since mac address is unique across all devices!
+        throwConflictIfFound(
+            await AppDataSource.getRepository(GatewayDAO).find({ where: { gatewayMac: sensorMac } }),
+            () => true,
+            `Entity with code '${sensorMac}' already exists`
+        )
+
         //check network exists, gateway exists and belongs to the network
         const gateway: GatewayDAO =
         throwIfNotFound(

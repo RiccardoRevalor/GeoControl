@@ -466,6 +466,24 @@ describe(`POST - ${CONFIG.ROUTES.V1_GATEWAYS}`, () => {
 
     });
 
+    it("create a new gateway - same mac address of an already existing sensor", async () => {
+        //create a new gateway in NET03
+        const url = `${CONFIG.ROUTES.V1_GATEWAYS}`.replace(":networkCode", TEST_NETWORKS.network3.networkCode);
+        //use AA:BB:CC:DD:CC:01 which is the mac address of sensor1_gateway1_Net1
+        const newGateway = {
+            macAddress: TEST_SENSORS.sensor1_gateway1_Net1.sensorMac, //AA:BB:CC:DD:CC:01
+            name: "Gateway3_NET03",
+            description: "NB-IoT gateway3",
+        };
+        const response = await request(app)
+            .post(url)
+            .set("Authorization", `Bearer ${tokenAdmin}`)
+            .send(newGateway);
+        expect(response.status).toBe(409);
+        expect(response.body).toBeDefined();
+        expect(response.body.message).toMatch(/Entity with code .* already exists/);
+    });
+
 
     it("create a new gateway - test nullable fields", async () => {
         //create a new gateway in NET03

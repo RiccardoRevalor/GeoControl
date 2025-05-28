@@ -6,7 +6,7 @@
  */
 import { AppDataSource } from "@database";
 import { Repository, EntityNotFoundError, DeleteResult, UpdateResult } from "typeorm";
-import { GatewayDAO, NetworkDAO } from "@dao/index";
+import { GatewayDAO, NetworkDAO, SensorDAO } from "@dao/index";
 import { findOrThrowNotFound, throwConflictIfFound, throwIfNotFound } from "@utils";
 import { ConflictError } from "@models/errors/ConflictError";
 import { NotFoundError } from "@models/errors/NotFoundError";
@@ -208,6 +208,17 @@ export class GatewayRepository implements IGatewayRepository {
             () => true,
             `Entity with code '${gatewayMac}' already exists`
         );
+
+        //now check also if sensors with the same sensorMac already exists
+        //if so, throw a ConflictError since the gateway cannot be created with the same sensorMac of an already existing other sensor
+        //MAC address is unique across all devices!!
+        throwConflictIfFound(
+            await AppDataSource.getRepository(SensorDAO).find({ where: { sensorMac: gatewayMac } }),
+            () => true,
+            `Entity with code '${gatewayMac}' already exists`
+        );
+
+
 
         //create the new gateway
         const newGateway = new GatewayDAO();
