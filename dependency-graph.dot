@@ -44,6 +44,7 @@ strict digraph "dependency-cruiser output"{
     "src/controllers/sensorController.ts" -> "src/services/mapperService.ts"
     subgraph "cluster_src" {label="src" subgraph "cluster_src/controllers" {label="controllers" "src/controllers/userController.ts" [label=<userController.ts> tooltip="userController.ts" URL="src/controllers/userController.ts" fillcolor="#ddfeff"] } }
     "src/controllers/userController.ts" -> "src/models/dto/User.ts"
+    "src/controllers/userController.ts" -> "src/models/errors/AppError.ts"
     "src/controllers/userController.ts" -> "src/repositories/UserRepository.ts"
     "src/controllers/userController.ts" -> "src/services/mapperService.ts"
     subgraph "cluster_src" {label="src" subgraph "cluster_src/database" {label="database" "src/database/connection.ts" [label=<connection.ts> tooltip="connection.ts" URL="src/database/connection.ts" fillcolor="#ddfeff"] } }
@@ -107,8 +108,6 @@ strict digraph "dependency-cruiser output"{
     "src/models/dto/index.ts" -> "src/models/dto/Token.ts" [arrowhead="inv"]
     "src/models/dto/index.ts" -> "src/models/dto/User.ts" [arrowhead="inv"]
     subgraph "cluster_src" {label="src" subgraph "cluster_src/models" {label="models" subgraph "cluster_src/models/errors" {label="errors" "src/models/errors/AppError.ts" [label=<AppError.ts> tooltip="AppError.ts" URL="src/models/errors/AppError.ts" fillcolor="#ddfeff"] } } }
-    subgraph "cluster_src" {label="src" subgraph "cluster_src/models" {label="models" subgraph "cluster_src/models/errors" {label="errors" "src/models/errors/BadRequestError.ts" [label=<BadRequestError.ts> tooltip="BadRequestError.ts" URL="src/models/errors/BadRequestError.ts" fillcolor="#ddfeff"] } } }
-    "src/models/errors/BadRequestError.ts" -> "src/models/errors/AppError.ts"
     subgraph "cluster_src" {label="src" subgraph "cluster_src/models" {label="models" subgraph "cluster_src/models/errors" {label="errors" "src/models/errors/ConflictError.ts" [label=<ConflictError.ts> tooltip="ConflictError.ts" URL="src/models/errors/ConflictError.ts" fillcolor="#ddfeff"] } } }
     "src/models/errors/ConflictError.ts" -> "src/models/errors/AppError.ts"
     subgraph "cluster_src" {label="src" subgraph "cluster_src/models" {label="models" subgraph "cluster_src/models/errors" {label="errors" "src/models/errors/InsufficientRightsError.ts" [label=<InsufficientRightsError.ts> tooltip="InsufficientRightsError.ts" URL="src/models/errors/InsufficientRightsError.ts" fillcolor="#ddfeff"] } } }
