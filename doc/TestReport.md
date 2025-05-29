@@ -14,8 +14,11 @@
   - [Coverage white box](#coverage-white-box)
 
 # Dependency graph
+1) A summarized, easy to read and top-down version of the dependency graph is this:
+![alt text](./assets/GeoControl_depgraph_topdown_shortest.drawio.png)
 
-![alt text](./assets/dependency-graph.svg)
+2) A more complete version of the dependency graph is this one:
+![alt text](./assets/GeoControl_depgraph_short.drawio.png)
 
 # Integration approach
 
