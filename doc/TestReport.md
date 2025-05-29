@@ -34,13 +34,30 @@ In order to test the GeoControl API, we primarily adopted a **bottom up approach
 While during each developmnent phase we also used some informal testing approaches along the way, here we represent and detail mainly the formalized tests. <br>
 More in details, the testing sequence we adopted is composed of these steps: <br>
 - **1: Repositories**
-  - Approach: Unit testing 
-  - Objects: Repositories (and DAOs)
+  - Approach: Unit testing $\rightarrow$ tested **R**
   - Description: At this level, we tested the Repositories. We both tested them using a real data source generated for the specific units tests (in our case it was a *Sqlite* database, interfaced and managed by our object relational mapper, TypeORM. The database lived in *RAM* and was deleted shortly after each test suite execution), and mocking the database in order to test the Repositories logic in a isolated way. 
 
-- **2: Controllers and services: Mapper Service and Stats Service**
-  - Approach: Integration testing
-  - Objects: Controllers, 
+- **2: Controllers and Controller Services (Mapper Service and Stats Service)**
+  - Approach: Integration testing $\rightarrow$ integrated **C** + **S_ctrl**, with **R** mocked
+  - Description: At this level we integrated and tested the Mapper and Stats Services with the Controllers. During these tests, the Repository layer was mocked. The main purpose of these tests was to verify the correct interaction, data flow, and contract adherence between the Controllers and Services. This ensures that business logic within Services is correctly invoked and handled by Controllers, independent of the actual database implementation.
+
+- **3: Middlewares Services (Error Service and Auth Service)**
+  - Approach: Unit testing $\rightarrow$ tested **S_mid**
+  - Description: in this phase indivual services like the Error and the Auth one were unit tested. These two services are separated from the other as they are not used by the Controllers, but they are closely related to the Middlewares employed at the higher levels. So, we felt it was the right choice to test them during this step as they can be drawn at this level in the stack, as the first dependency graph clearly shows. <br>
+  Here we verified the core business logic of each service. For Auth Service, for example, this included testing token generation and token processing.
+
+- **4: Middlewares**
+  - Approach: Unit testing $\rightarrow$ tested **M**, with **S_mid** mocked
+  - Description: here we tested Individual middleware components, such as the Auth Middleware. This involved mocking the Services, tested in the previous steps, and testing the Middlewares' own logic. So, in this case the final goal was to ensure each Middleware worked in isolation, properly interacted with the Services it relies on (even if mocked), and correctly managed the request-response cycle.
+
+- **5: Routes**
+  - Approach: API testing $\rightarrow$ tested **Rt**, with **C**, **M** mocked
+  - Description: in this step we Integrated and tested the routes endpoints of our server, which  which utilize the previously tested Middlewares and Controllers. So, Middlewares such the Auth Middleware, and all the Controllers, were mocked to conduct these tests. The main goal was to ensure that incoming API requests were correctly routed, that the routes function were able to exctract valid DTOs from the JSON body of the requests, and were also able to call the Auth Middleware and the Controller functions passing the right arguments. In addition, we tested that each route endpoint was able to correctly propagate the errors received either from the Auth Middleware, either from the lower units of the stack, to the Error Middleware.
+
+- **6: Full System End To End (Routes + Middlewares + Services + Controllers + Repositories)**
+  - Approach: End To End Testing $\rightarrow$ tested **Rt + C + M + S_ctrl + S_mid + R**
+  - Description: in these final tests carried out tests to all the application stack as a whole, meaning we tested the real components, not mocking anything. We also interacted with a real database, generated the same way we did the the Repository tests at the step 1. These tests were crucial: we checked the complete system functionality and ensured all previously integrated components worked together harmoniously in a production-like environment. This verified that data flowed correctly through all layers from the API endpoint to the database and back, and that the system met the overall requirements
+  
 
 
 # Tests
