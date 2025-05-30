@@ -125,17 +125,17 @@ describe.only("MeasurementRepository: SQLite in-memory", () => {
         )
     });
 
-    it("create measurement: not found", async () => {
+    it("create measurement: not found (non-existing sensor)", async () => {
         // Test with a non-existent sensor
         await expect(repo.createMeasurement(alreadyCreatedNetwork.networkCode, alreadyCreatedGateway.gatewayMac, "ghostSensor", new Date("2025-05-01T12:00:00Z"), 1)).rejects.toThrow(NotFoundError);
     });
 
-    it("create measurement: not found", async () => {
+    it("create measurement: not found (non-existing gateway)", async () => {
         // Test with a non-existent gateway
         await expect(repo.createMeasurement(alreadyCreatedNetwork.networkCode, "ghostGateway", alreadyCreatedSensor.sensorMac, new Date("2025-05-01T12:00:00Z"), 1)).rejects.toThrow(NotFoundError);
     });
 
-    it("create measurement: not found", async () => {
+    it("create measurement: not found (non-existing network)", async () => {
         // Test with a non-existent network
         await expect(repo.createMeasurement("ghostNetwork", alreadyCreatedGateway.gatewayMac, alreadyCreatedSensor.sensorMac, new Date("2025-05-01T12:00:00Z"), 1)).rejects.toThrow(NotFoundError);
     });

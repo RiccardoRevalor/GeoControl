@@ -305,6 +305,90 @@ More in details, the testing sequence we adopted is composed of these steps: <br
 
 
 
+## Unit - Repositories - DB
+
+|ID | Test case name | Object(s) tested | Test level | Technique used |
+|---| :------------: | :--------------: | :--------: | :------------: |
+| ID | Test case name                                                  | Object(s) tested                     | Test level | Technique used                            |
+| -- | --------------------------------------------------------------- | ------------------------------------ | ---------- | ----------------------------------------- |
+| 1  | Create network                                                  | NetworkRepository                    | Unit       | WB / Statement Coverage                   |
+| 2  | Create network with existing networkCode - ConflictError thrown | NetworkRepository                    | Unit       | BB / EQ Partitioning (conflict detection)                      |
+| 3  | Create a network - test nullable fields                         | NetworkRepository                    | Unit       | WB / Statement Coverage                   |
+| 4  | Get network by networkCode                                      | NetworkRepository                    | Unit       | WB / Statement Coverage                   |
+| 5  | Get network by networkCode: not found                           | NetworkRepository                    | Unit       | BB / EQ Partitioning (not found)       |
+| 6  | Get all networks                                                | NetworkRepository                    | Unit       | WB / Statement Coverage                   |
+| 7  | Get all networks: empty list                                    | NetworkRepository                    | Unit       | BB / Empty State Handling |    
+| 8  | Update network                                                  | NetworkRepository                    | Unit       | WB / Statement Coverage                   |
+| 9  | Update network: not found                                       | NetworkRepository                    | Unit       | BB / EQ Partitioning (not found)       |
+| 10 | Update network: conflict                                        | NetworkRepository                    | Unit       | BB / EQ Partitioning (conflict detection)                      |
+| 11 | Update network: update gateways networkCode on cascade          | NetworkRepository, GatewayRepository | Unit       | WB / Statement Coverage, Integration Test |
+| 12 | Delete network                                                  | NetworkRepository                    | Unit       | WB / Statement Coverage                   |
+| 13 | Delete network: not found                                       | NetworkRepository                    | Unit       | BB / EQ Partitioning (not found)       |
+| 14 | Delete network: delete gateways on cascade                      | NetworkRepository, GatewayRepository | Unit       | WB / Statement Coverage, Integration Test |
+| 15 | Create a  gateway                                                      | GatewayRepository | Unit       | WB / Statement Coverage                   |
+| 16 | Create a gateway - test nullable fields                               | GatewayRepository | Unit       | WB / Statement Coverage                   |
+| 17 | Create a gateway - conflict error                                     | GatewayRepository | Unit       | BB / EQ Partitioning (conflict detection) |
+| 18 | Create gateway - not found error                                    | GatewayRepository | Unit       | BB / EQ Partitioning (not found)          |
+| 19 | Get all gateways by networkCode                                     | GatewayRepository | Unit       | WB / Statement Coverage                   |
+| 20 | Get all gateways by networkCode - not found error                   | GatewayRepository | Unit       | BB / EQ Partitioning (not found)          |
+| 21 | Get all gateways by networkCode - empty array                       | GatewayRepository | Unit       | BB / Empty State Handling                 |
+| 22 | Get all gateways of all networks                                    | GatewayRepository | Unit       | WB / Statement Coverage                   |
+| 23 | Get all gateways of all networks - empty array                      | GatewayRepository | Unit       | BB / Empty State Handling                 |
+| 24 | Get gateway by networkCode and gatewayMac                           | GatewayRepository | Unit       | WB / Statement Coverage                   |
+| 25 | Get gateway by networkCode and gatewayMac - not found error (non existing gatewayMac) | GatewayRepository | Unit       | BB / EQ Partitioning (not found)          |
+| 26 | Get gateway by networkCode and gatewayMac - not found error (non existing networkCode) | GatewayRepository | Unit       | BB / EQ Partitioning (not found)          |
+| 27 | Update gateway                                                      | GatewayRepository | Unit       | WB / Statement Coverage                   |
+| 28 | Update gateway - conflict error                             | GatewayRepository                   | Unit       | BB / EQ Partitioning (conflict detection) |
+| 29 | Update gateway - not found error (non existing networkCode) | GatewayRepository                   | Unit       | BB / EQ Partitioning (not found)          |
+| 30 | Update gateway - not found error (non existing gatewayMac)  | GatewayRepository                   | Unit       | BB / EQ Partitioning (not found)          |
+| 31 | Update gateway - not found error (both network and gateway exist, but network has not the specified gateway)  | GatewayRepository                   | Unit       | BB / EQ Partitioning (not found)          |
+| 32 | Update gateway - update sensors gatewayMac on cascade       | GatewayRepository, SensorRepository | Unit       | WB / Statement Coverage, Integration Test |
+| 33 | Delete gateway                                              | GatewayRepository                   | Unit       | WB / Statement Coverage                   |
+| 34 | Delete gateway - not found error (non existing networkCode) | GatewayRepository                   | Unit       | BB / EQ Partitioning (not found)          |
+| 35 | Delete gateway - not found error (non existing gatewayMac)  | GatewayRepository                   | Unit       | BB / EQ Partitioning (not found)          |
+| 36 | Delete gateway - delete sensors on cascade                  | GatewayRepository, SensorRepository | Unit       | WB / Statement Coverage, Integration Test |
+| 37  | Create a sensor                                                    | SensorRepository                   | Unit       | WB / Statement Coverage                         |
+| 38  | Create a sensor - test nullable fields                            | SensorRepository                   | Unit       | WB / Statement Coverage                         |
+| 39  | Create a sensor - conflict error                                  | SensorRepository                   | Unit       | BB / EQ Partitioning (conflict detection)      |
+| 40  | Create a sensor - not found error (gateway not found)     | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 41  | Create a sensor - not found error (network not found)     | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 42  | Get SensorByNetworkCodeGatewayMacSensorMac                                 | SensorRepository                   | Unit       | WB / Statement Coverage                         |
+| 43  | Get SensorByNetworkCodeGatewayMacSensorMac - not found error (sensorMac not found)                      | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 44  | Get SensorByNetworkCodeGatewayMacSensorMac - not found error (gatewayMac not found)                      | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 45  | Get SensorByNetworkCodeGatewayMacSensorMac - not found error (networkCode not found)                      | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 46  | Get all sensors by networkCode and gatewayMac                    | SensorRepository                   | Unit       | WB / Statement Coverage                         |
+| 47  | Get all sensors by networkCode and gatewayMac - not found error (gatewayMac not found)                 | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 48  | Get all sensors by networkCode and gatewayMac - not found error (networkCode not found)                 | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 47  | Get all sensor              | SensorRepository                   | Unit       | WB / Statement Coverage                         |
+| 48  | Get all sensors - empty list      | SensorRepository | Unit       | BB / Empty State Handling                 |
+| 49  | Update sensor                                                  | SensorRepository                   | Unit       | WB / Statement Coverage                         |
+| 50  | Update sensor - conflict error                                 | SensorRepository                   | Unit       | BB / EQ Partitioning (conflict detection)      |
+| 51  | Update sensor - not found error (sensorMac not found)             | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 52  | Update sensor - not found error (gatewayMac not found)             | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 53  | Update sensor - not found error (networkCode not found)             | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 54 | Update sensor - everything found but sensor doesn't belong to gateway  | SensorRepository                   | Unit       | BB / EQ Partitioning (ownership mismatch)                |
+| 55 | Update sensor - everything found but gateway doesn't belong to network  | SensorRepository                   | Unit       | BB / EQ Partitioning (ownership mismatch)                |
+| 56  | Delete sensor                                                  | SensorRepository                   | Unit       | WB / Statement Coverage                         |
+| 57  | Delete sensor - not found error (sensorMac not found)               | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 58  | Delete sensor - not found error (gatewayMac not found)               | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 59  | Delete sensor - not found error (networkCode not found)               | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 60 | Delete sensor - everything found but sensor doesn't belong to gateway  | SensorRepository                   | Unit       | BB / EQ Partitioning (ownership mismatch)                |
+| 61 | Delete sensor - everything found but sensor doesn't belong to network  | SensorRepository                   | Unit       | BB / EQ Partitioning (ownership mismatch)                |
+| 62 | Create measurement  | MeasurementRepository                   | Unit       | WB / Statement Coverage                         |
+| 63 | Create measurement: not found (non-existing sensor) | MeasurementRepository                   | Unit       |  BB / EQ Partitioning (not found)            |
+| 64 | Create measurement: not found (non-existing gateway) | MeasurementRepository                   | Unit       |  BB / EQ Partitioning (not found)            |
+| 65 | Create measurement: not found (non-existing network) | MeasurementRepository                   | Unit       |  BB / EQ Partitioning (not found)            |
+| 66 | getMeasurementsByNetworkAndSensors: filter by sensorMacs | MeasurementRepository                   | Unit       |  WB / Statement Coverage                         |
+| 67 | getMeasurementsByNetworkAndSensors: filter by startDate and endDate | MeasurementRepository                   | Unit       |  WB / Statement Coverage                         |
+| 68 | getMeasurementsByNetworkAndSensors: empty result with filters | MeasurementRepository                   | Unit       |  BB / Empty State Handling                 |
+| 69 | Get measurements by network and sensors - not found | MeasurementRepository                   | Unit       |  BB / EQ Partitioning (not found)            |
+| 70 | getMeasurementsByNetworkAndSensors: no sensorMacs parameter returns all sensors' measurements | MeasurementRepository                   | Unit       |  BB / EQ Partitioning (Optional Parameter Handling)            |
+| 71 | Get measurements by sensor - not found | MeasurementRepository                   | Unit       |  BB / EQ Partitioning (not found)            |
+| 72 | getMeasurementsBySensor: filters by date range | MeasurementRepository                   | Unit       |  WB / Statement Coverage                         |
+| 73 | getMeasurementsBySensor: throws if no measurements found | MeasurementRepository                   | Unit       |  BB / Empty State Handling   |
+
+
+
 # Coverage
 
 ## Coverage of FR

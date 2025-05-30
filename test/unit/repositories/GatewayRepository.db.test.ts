@@ -515,7 +515,7 @@ describe("GatewayRepository - SQLite in memory", () => {
         }).rejects.toThrow(NotFoundError);
     });
 
-    it("update gateway - not fouund error (both network and gateway exist, but network has not the specified gateway)", async () => {
+    it("update gateway - not found error (both network and gateway exist, but network has not the specified gateway)", async () => {
         //create a new gateway belonging to the network created in the beforeEach
         let newGateway = await repo.createGateway(
             alreadyCreatedNetwork.networkCode,
