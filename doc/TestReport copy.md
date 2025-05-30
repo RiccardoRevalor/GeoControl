@@ -64,6 +64,7 @@ More in details, the testing sequence we adopted is composed of these steps: <br
 
 <in the table below list the test cases defined For each test report the object tested, the test level (API, integration, unit) and the technique used to define the test case (BB/ eq partitioning, BB/ boundary, WB/ statement coverage, etc)> <split the table if needed>
 
+## E2E
 |ID | Test case name | Object(s) tested | Test level | Technique used |
 |---| :------------: | :--------------: | :--------: | :------------: |
 | 1  | Get all sensors of a gateway - Admin                       | Sensors DTO                | API        | BB / EQ Partitioning, Role-based Access                        |
@@ -401,6 +402,63 @@ More in details, the testing sequence we adopted is composed of these steps: <br
 
 
 
+
+## Unit - Services
+| ID | Test Case Name                                                                     | Object(s) Tested | Test Level | Technique Used                         |
+| -- | ---------------------------------------------------------------------------------- | ---------------- | ---------- | -------------------------------------- |
+| 1  | generateToken - should generate a JWT token with correct parameters                                    | generateToken  | Unit       | WB / Statement Coverage                |
+| 2  | processToken - should resolve if token is valid, user exists, and no roles are required                      | processToken   | Unit       | WB / Statement Coverage                |
+| 3  | processToken - should resolve if token is valid, user exists, and user role is in allowedRoles                 | processToken  | Unit       | WB / Statement Coverage                |
+| 4  | processToken, with allowedRoles not specified, test if assigned [] by the function                  |  processToken    | Unit       | WB / Statement Coverage                |
+| 5  | processToken - should throw InsufficientRightsError if user role is not in allowedRoles              |  processToken    | Unit       | BB / EQ Partitioning (role mismatch)   |
+| 6  | processToken - should throw UnauthorizedError if authHeader is missing                              |  processToken    | Unit       | BB / EQ Partitioning (missing input)   |
+| 7  | processToken - should throw UnauthorizedError if authHeader is malformed (not Bearer)          |  processToken    | Unit       | BB / EQ Partitioning (malformed input) |
+| 8  | processToken - should throw UnauthorizedError if jwt.verify throws an error (e.g., invalid/expired token)|  processToken    | Unit       | BB / EQ Partitioning (token invalid)   |
+| 9  | processToken - should throw UnauthorizedError with specific message if userRepo.getUserByUsername throws (e.g., user not found)                        |  processToken    | Unit       | BB / EQ Partitioning (user not found)  |
+| 10 | processToken - should throw UnauthorizedError if jwt.verify returns payload without username               |  processToken    | Unit       | BB / EQ Partitioning (invalid payload) |
+| 11 | should handle a standard Error object and return a default ErrorDTO                                   |  createAppError  | Unit       | WB / Statement Coverage                 |
+| 12 | should handle an AppError instance and use its properties                                   |  createAppError  | Unit       | WB / Statement Coverage                 |
+| 13 | should handle a duck-typed error object with status and message                     |  createAppError  | Unit       | WB / Statement Coverage                 |
+| 14 | should use default 'Internal Server Error' if err.message is missing for non-AppError |  createAppError  | Unit       | BB / EQ Partitioning (missing property) |
+| 15 | should use 'No stacktrace available' if err.stack is missing    |  createAppError  | Unit       | BB / EQ Partitioning (missing property) |
+| 16 | should handle plain string input for err                            |  createAppError  | Unit       | BB / EQ Partitioning (non-object input) |
+| 17 | should handle an object with status but not an AppError instance (and potentially missing name) |  createAppError  | Unit       | BB / EQ Partitioning (missing property) |
+
+
+## Unit 
+| ID | Test Case Name                                                                     | Object(s) Tested | Test Level | Technique Used                         |
+| -- | ---------------------------------------------------------------------------------- | ---------------- | ---------- | -------------------------------------- |
+| 1 | should call next() without arguments if processToken resolves successfully                               |  authenticateUser  | Unit       | WB / Statement Coverage                 |
+| 2 | should call next() with error if processToken throws UnauthorizedError               |  authenticateUser  | Unit       | BB / EQ Partitioning (invalid input)    |
+| 3 | should call next() with error if processToken throws InsufficientRightsError |  authenticateUser  | Unit       | BB / EQ Partitioning (role mismatch)    |
+| 4 | should call next() with error if processToken throws a generic error                                |  authenticateUser  | Unit       | BB / EQ Partitioning (generic error)    |
+| 5 | should call processToken with an empty array for allowedRoles if none are provided to authenticateUser             |  authenticateUser  | Unit       | WB / Statement Coverage                 |
+| 6 | should call processToken with specific multiple allowedRoles |  authenticateUser  | Unit       | WB / Statement Coverage                 |
+| 7 | should call next() with UnauthorizedError if authorization header is missing     |  authenticateUser  | Unit       | BB / EQ Partitioning (missing header)   |
+| 8 | should call next() with UnauthorizedError if authorization header is not a Bearer token (malformed)     |  authenticateUser  | Unit       | BB / EQ Partitioning (malformed header) |
+| 9   | should return the item if found                                                                      | findOrThrowNotFound      | Unit       | WB / Condition Coverage                      |
+| 10  | should throw NotFoundError if item is not found                                                      | findOrThrowNotFound      | Unit       | BB / EQ Partitioning (not found)              |
+| 11  | should work with an empty array                                                                      | findOrThrowNotFound      | Unit       | BB / Boundary Value Analysis (empty array)   |
+| 12  | should return the entity if it exists                                                                | throwIfNotFound          | Unit       | WB / Condition Coverage                      |
+| 13  | should throw NotFoundError if entity is null                                                         | throwIfNotFound          | Unit       | BB / EQ Partitioning (null input)            |
+| 14  | should throw NotFoundError if entity is undefined                                                    | throwIfNotFound          | Unit       | BB / EQ Partitioning (undefined input)       |
+| 15  | should not throw if item is not found                                                                | throwConflictIfFound     | Unit       | WB / Condition Coverage                      |
+| 16  | should throw ConflictError if item is found                                                          | throwConflictIfFound     | Unit       | BB / EQ Partitioning (conflicting input)     |
+| 17  | should not throw for an empty array                                                                  | throwConflictIfFound     | Unit       | BB / Boundary Value Analysis (empty array)   |
+| 18  | should parse a valid ISO date string to a Date object                                                | parseISODateParamToUTC   | Unit       | WB / Path Coverage                           |
+| 19  | should parse a valid ISO date string (without Z) assuming UTC if no offset                           | parseISODateParamToUTC   | Unit       | BB / EQ Partitioning (implicit timezone)     |
+| 20  | should handle URL encoded date strings                                                               | parseISODateParamToUTC   | Unit       | BB / EQ Partitioning (encoded input)         |
+| 21  | should return undefined for an invalid date string                                                   | parseISODateParamToUTC   | Unit       | BB / EQ Partitioning (invalid format)        |
+| 22  | should return undefined for non-string input                                                         | parseISODateParamToUTC   | Unit       | BB / EQ Partitioning (non-string input)      |
+| 23  | should parse a comma-separated string into an array of strings, trimming whitespace                 | parseStringArrayParam    | Unit       | WB / Path Coverage                           |
+| 24  | should return an empty array for an empty string                                                     | parseStringArrayParam    | Unit       | BB / Boundary Value Analysis (empty string)  |
+| 25  | should return an empty array for a string with only commas and whitespace                            | parseStringArrayParam    | Unit       | BB / EQ Partitioning (empty values)          |
+| 26  | should handle a single item string                                                                   | parseStringArrayParam    | Unit       | WB / Condition Coverage                      |
+| 27  | should handle an array of strings, trimming and filtering empty strings                              | parseStringArrayParam    | Unit       | WB / Statement Coverage                      |
+| 28  | should handle an array with non-string elements by converting them to empty strings then filtering  | parseStringArrayParam    | Unit       | BB / EQ Partitioning (mixed-type input)      |
+| 29  | should return undefined if param is not a string or array                                            | parseStringArrayParam    | Unit       | BB / EQ Partitioning (invalid type)          |
+| 30  | should return undefined if param is undefined                                                        | parseStringArrayParam    | Unit       | BB / EQ Partitioning (undefined input)       |
+| 31  | should handle an empty array input                                                                   | parseStringArrayParam    | Unit       | BB / Boundary Value Analysis (empty array)   |
 
 # Coverage
 
