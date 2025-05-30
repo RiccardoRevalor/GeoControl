@@ -254,7 +254,7 @@ More in details, the testing sequence we adopted is composed of these steps: <br
 | 22 | Get all gateways by non-existing networkCode - NotFoundError thrown           | GatewayRepository / DAO | Unit       | BB / EQ Partitioning (not found path)            |
 | 23 | Get gateway by networkCode and gatewayMac                            | GatewayRepository / DAO | Unit       | WB / Statement Coverage, BB / EQ Partitioning    |
 | 24 | Get gateway by networkCode and gatewayMac - without loading network  | GatewayRepository / DAO | Unit       | BB / EQ Partitioning (optional relation loading) |
-| 25 | Get gateway by networkCode and gatewayMac- uses default loadNetwork=false| GatewayRepository / DAO | Unit       | BB / EQ Partitioning (default parameter case)    |
+| 25 | Get gateway by networkCode and gatewayMac- uses default loadNetwork=false| GatewayRepository / DAO | Unit       | WB / Statement Coverage                         |
 | 26 | Get gateway by non-existing network code and existing gateway mac - NotFoundError thrown | GatewayRepository / DAO | Unit       | BB / EQ Partitioning (not found path)            |
 | 27 | Get gateway by non-existing network code and existing gateway mac - NotFoundError thrown  - without loading network | GatewayRepository / DAO | Unit       | BB / EQ Partitioning (not found path)            |
 | 28 | Get gateway by existing networkCode but non-existing gatewayMac - NotFoundError thrown  | GatewayRepository / DAO | Unit       | BB / EQ Partitioning (not found path)            |
@@ -272,12 +272,12 @@ More in details, the testing sequence we adopted is composed of these steps: <br
 | 40 | Get all sensors - without loading  gateway                         | SensorRepository / DAO | Unit       | BB / EQ Partitioning (optional relation loading) |
 | 41 | Get all sensors: empty list | SensorRepository / DAO | Unit | BB / Empty State Handling |            
 | 42 | Get sensors by networkCode and gatewayMac | SensorRepository / DAO | Unit | WB / Statement Coverage, BB / EQ Partitioning |
-| 43 | Get sensors by network code and gateway mac - uses default loadGateway=false  | SensorRepository / DAO | Unit | BB / EQ Partitioning |
+| 43 | Get sensors by network code and gateway mac - uses default loadGateway=false  | SensorRepository / DAO | Unit | WB / Statement Coverage                         |
 | 44 | Get sensors by non-existing network code and existing gateway mac - NotFoundError thrown| SensorRepository / DAO | Unit | BB / EQ Partitioning (not found path)            |
 | 45 | Get sensors by existing network code but non-existing gateway mac - NotFoundError thrown| SensorRepository / DAO | Unit | BB / EQ Partitioning (not found path)            |
 | 46 | Get sensors by network code and gateway mac: empty list | SensorRepository / DAO | Unit | BB / Empty State Handling |    
 | 47 | Get sensor by network code and gateway mac and sensor mac | SensorRepository / DAO | Unit | WB / Statement Coverage, BB / EQ Partitioning | 
-| 48 | Get sensor by network code and gateway mac and sensor mac - uses default loadGateway=false| SensorRepository / DAO | Unit | BB / EQ Partitioning | 
+| 48 | Get sensor by network code and gateway mac and sensor mac - uses default loadGateway=false| SensorRepository / DAO | Unit | WB / Statement Coverage                    |
 | 49 | Get sensor by non-existing network code and existing gateway mac and sensor mac - NotFoundError thrown| SensorRepository / DAO | Unit | BB / EQ Partitioning (not found path)            |
 | 50 | Get sensor by existing network code and non-existing gateway mac and existing sensor mac - NotFoundError thrown| SensorRepository / DAO | Unit | BB / EQ Partitioning (not found path)            |
 | 51 | Get sensor by existing network code and existing gateway mac and non-existing sensor mac - NotFoundError thrown| SensorRepository / DAO | Unit | BB / EQ Partitioning (not found path)            |
@@ -302,6 +302,12 @@ More in details, the testing sequence we adopted is composed of these steps: <br
 | 70 | getMeasurementsByNetworkAndSensors: wrong sensorMac - throws  EntityNotFoundError                     | MeasurementRepository / DAO | Unit      |  BB / EQ Partitioning (not found)       |
 | 71 | getMeasurementsByNetworkAndSensors: tests dates                      | MeasurementRepository / DAO | Unit      | WB / Statement Coverage, BB / EQ Partitioning |
 | 72 | getMeasurementsByNetworkAndSensors - just one date             | MeasurementRepository / DAO | Unit      | WB / Statement Coverage, BB / EQ Partitioning |
+| 73  | Get all users                                           | UserRepository / DAO    | Unit       | WB / Statement Coverage, BB / EQ Partitioning                  |
+| 74  | Create user                                             | UserRepository / DAO    | Unit       | WB / Statement Coverage, BB / EQ Partitioning                  |
+| 75  | Create user: conflict  | UserRepository / DAO    | Unit       | BB / EQ Partitioning (conflict detection)                      |
+| 76  | Find user by username                                   | UserRepository / DAO    | Unit       | WB / Statement Coverage, BB / EQ Partitioning                  |
+| 77  | Find user by username: not found - NotFoundError thrown | UserRepository / DAO    | Unit       | BB / EQ Partitioning (not found path)                          |
+| 78  | Delete user                                             | UserRepository / DAO    | Unit       | WB / Statement Coverage, BB / EQ Partitioning                  |
 
 
 
@@ -309,8 +315,6 @@ More in details, the testing sequence we adopted is composed of these steps: <br
 
 |ID | Test case name | Object(s) tested | Test level | Technique used |
 |---| :------------: | :--------------: | :--------: | :------------: |
-| ID | Test case name                                                  | Object(s) tested                     | Test level | Technique used                            |
-| -- | --------------------------------------------------------------- | ------------------------------------ | ---------- | ----------------------------------------- |
 | 1  | Create network                                                  | NetworkRepository                    | Unit       | WB / Statement Coverage                   |
 | 2  | Create network with existing networkCode - ConflictError thrown | NetworkRepository                    | Unit       | BB / EQ Partitioning (conflict detection)                      |
 | 3  | Create a network - test nullable fields                         | NetworkRepository                    | Unit       | WB / Statement Coverage                   |
@@ -385,7 +389,16 @@ More in details, the testing sequence we adopted is composed of these steps: <br
 | 70 | getMeasurementsByNetworkAndSensors: no sensorMacs parameter returns all sensors' measurements | MeasurementRepository                   | Unit       |  BB / EQ Partitioning (Optional Parameter Handling)            |
 | 71 | Get measurements by sensor - not found | MeasurementRepository                   | Unit       |  BB / EQ Partitioning (not found)            |
 | 72 | getMeasurementsBySensor: filters by date range | MeasurementRepository                   | Unit       |  WB / Statement Coverage                         |
-| 73 | getMeasurementsBySensor: throws if no measurements found | MeasurementRepository                   | Unit       |  BB / Empty State Handling   |
+| 73 | getMeasurementsBySensor: throws if no measurements found | MeasurementRepository                   | Unit       |  BB / EQ Partitioning (not found)            |
+| 74 | Create user - should create a new user successfully and return the created user                          | UserRepository   | Unit       | WB / Statement Coverage                   |
+| 75 | Create user - should throw ConflictError if a user with the same username already exists | UserRepository   | Unit       | BB / EQ Partitioning (conflict detection) |
+| 76 | getUserByUsername -  should return the user if found                  | UserRepository   | Unit       | WB / Statement Coverage                   |
+| 77 | getUserByUsername - should throw NotFoundError if the user does not exist | UserRepository   | Unit       | BB / EQ Partitioning (not found)          |
+| 78 | getAllUsers - should return an empty array when no users exist           | UserRepository   | Unit       | BB / Empty State Handling                 |
+| 79 | getAllUsers - should return all users when users exist       | UserRepository   | Unit       | WB / Statement Coverage                   |
+| 80 | deleteUser - should delete an existing user successfully              | UserRepository   | Unit       | WB / Statement Coverage                   |
+| 81 | deleteUser - should throw NotFoundError when trying to delete a user that does not exist       | UserRepository   | Unit       | BB / EQ Partitioning (not found)          |
+
 
 
 
