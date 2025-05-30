@@ -64,6 +64,7 @@ More in details, the testing sequence we adopted is composed of these steps: <br
 
 <in the table below list the test cases defined For each test report the object tested, the test level (API, integration, unit) and the technique used to define the test case (BB/ eq partitioning, BB/ boundary, WB/ statement coverage, etc)> <split the table if needed>
 
+## End-to-end
 |ID | Test case name | Object(s) tested | Test level | Technique used |
 |---| :------------: | :--------------: | :--------: | :------------: |
 | 1  | Get all sensors of a gateway - Admin                       | Sensors DTO                | API        | BB / EQ Partitioning, Role-based Access                        |
@@ -225,6 +226,240 @@ More in details, the testing sequence we adopted is composed of these steps: <br
 | 157  | get measurements for network - specify sensorMacs          | Measurements DTO (filtered array) | API | BB / EQ Partitioning, Data Validation (stats calc)           |
 | 158  | get measurements for network - empty query param sensorMacs| Query Parameter             | API   | BB / Input Validation, Boundary Testing                        |
 
+
+## Unit - Repositories - Mock
+
+|ID | Test case name | Object(s) tested | Test level | Technique used |
+|---| :------------: | :--------------: | :--------: | :------------: |
+| 1 | Create network                           | NetworkRepository / DAO | Unit       | WB / Statement Coverage, BB / EQ Partitioning |
+| 2 | Create network with existing networkCode | NetworkRepository / DAO | Unit       | BB / EQ Partitioning (conflict detection)     |
+| 3 | Get network by networkCode               | NetworkRepository / DAO | Unit       | WB / Statement Coverage                       |
+| 4 | Get network by networkCode: not found   | NetworkRepository / DAO | Unit       | BB / EQ Partitioning (not found path)         |
+| 5 | Get all networks                         | NetworkRepository / DAO | Unit       | BB / EQ Partitioning (non-empty path), WB / Statement Coverage      |
+| 6 | Get all networks - empty list            | NetworkRepository / DAO | Unit       | BB / Empty State Handling |
+| 7 | Update network                           | NetworkRepository / DAO | Unit       | WB / Statement Coverage    |
+| 8 | Update network: not found               | NetworkRepository / DAO | Unit       | BB / EQ Partitioning (not found path)         |
+| 9 | Update network: conflict error          | NetworkRepository / DAO | Unit       | BB / EQ Partitioning (conflict path)          |
+| 10 | Delete network                           | NetworkRepository / DAO | Unit       | WB / Statement Coverage        |
+| 11 | Delete network; not found               | NetworkRepository / DAO | Unit       | BB / EQ Partitioning (not found path)         |
+| 12 | Create gateway                                            | GatewayRepository / DAO | Unit       | WB / Statement Coverage, BB / EQ Partitioning    |
+| 13 | Create gateway with existing gatewayMac - ConflictError thrown                  | GatewayRepository / DAO | Unit       | BB / EQ Partitioning (conflict detection)        |
+| 14 | Create gateway without existing networkCode - NotFoundError thrown            | GatewayRepository / DAO | Unit       | BB / EQ Partitioning (not found path)            |
+| 15 | Get all gateways                                         | GatewayRepository / DAO | Unit       | WB / Statement Coverage, BB / EQ Partitioning    |
+| 16 | Get all gateways - without loading network                | GatewayRepository / DAO | Unit       | BB / EQ Partitioning (optional relation loading) |
+| 17 | Get all gateways: empty list                             | GatewayRepository / DAO | Unit       | BB / Empty State Handling                        |
+| 18 | Get all gateways by networkCode                           | GatewayRepository / DAO | Unit       | WB / Statement Coverage, BB / EQ Partitioning    |
+| 19 | Get all gateways by networkCode - without loading network| GatewayRepository / DAO | Unit       | BB / EQ Partitioning (optional relation loading) |
+| 20 | Get all gateways by networkCode: empty list                         | GatewayRepository / DAO | Unit       | BB / Empty State Handling                        |
+| 21 | Get all gateways by networkCode: empty list  - without loading network                        | GatewayRepository / DAO | Unit       | BB / Empty State Handling                        |
+| 22 | Get all gateways by non-existing networkCode - NotFoundError thrown           | GatewayRepository / DAO | Unit       | BB / EQ Partitioning (not found path)            |
+| 23 | Get gateway by networkCode and gatewayMac                            | GatewayRepository / DAO | Unit       | WB / Statement Coverage, BB / EQ Partitioning    |
+| 24 | Get gateway by networkCode and gatewayMac - without loading network  | GatewayRepository / DAO | Unit       | BB / EQ Partitioning (optional relation loading) |
+| 25 | Get gateway by networkCode and gatewayMac- uses default loadNetwork=false| GatewayRepository / DAO | Unit       | WB / Statement Coverage                         |
+| 26 | Get gateway by non-existing network code and existing gateway mac - NotFoundError thrown | GatewayRepository / DAO | Unit       | BB / EQ Partitioning (not found path)            |
+| 27 | Get gateway by non-existing network code and existing gateway mac - NotFoundError thrown  - without loading network | GatewayRepository / DAO | Unit       | BB / EQ Partitioning (not found path)            |
+| 28 | Get gateway by existing networkCode but non-existing gatewayMac - NotFoundError thrown  | GatewayRepository / DAO | Unit       | BB / EQ Partitioning (not found path)            |
+| 29 | Get gateway by existing networkCode but non-existing gatewayMac - NotFoundError thrown  - without loading network | GatewayRepository / DAO | Unit       | BB / EQ Partitioning (not found path)            |
+| 30 | Update gateway                                                       | GatewayRepository / DAO | Unit       | WB / Statement Coverage, BB / EQ Partitioning    |
+| 31 | Update gateway: conflict error                                      | GatewayRepository / DAO | Unit       | BB / EQ Partitioning (conflict detection)        |
+| 32 | Update gateway - no gateway found to update, NotFoundError thrown                    | GatewayRepository / DAO | Unit       | BB / EQ Partitioning (not found path)            |
+| 33 | Delete gateway                                                       | GatewayRepository / DAO | Unit       | WB / Statement Coverage                          |
+| 34 | Delete gateway: not found                                           | GatewayRepository / DAO | Unit       | BB / EQ Partitioning (not found path)            |
+| 35 | Create sensor                                                     | SensorRepository / DAO | Unit       | WB / Statement Coverage, BB / EQ Partitioning                             |
+| 36 | Create sensor with existing sensorMac - ConflictError thrown      | SensorRepository / DAO | Unit       | BB / EQ Partitioning (conflict detection)                                 |
+| 37 | Create sensor without existing networkCode - NotFoundError thrown | SensorRepository / DAO | Unit       | BB / EQ Partitioning (not found path)                                     |
+| 38 | Create sensor without existing gatewayMac - NotFoundError thrown  | SensorRepository / DAO | Unit       | BB / EQ Partitioning (not found path)                                     |
+| 39 | Get all sensors                                                   | SensorRepository / DAO | Unit       | WB / Statement Coverage, BB / EQ Partitioning                             |
+| 40 | Get all sensors - without loading  gateway                         | SensorRepository / DAO | Unit       | BB / EQ Partitioning (optional relation loading) |
+| 41 | Get all sensors: empty list | SensorRepository / DAO | Unit | BB / Empty State Handling |            
+| 42 | Get sensors by networkCode and gatewayMac | SensorRepository / DAO | Unit | WB / Statement Coverage, BB / EQ Partitioning |
+| 43 | Get sensors by network code and gateway mac - uses default loadGateway=false  | SensorRepository / DAO | Unit | WB / Statement Coverage                         |
+| 44 | Get sensors by non-existing network code and existing gateway mac - NotFoundError thrown| SensorRepository / DAO | Unit | BB / EQ Partitioning (not found path)            |
+| 45 | Get sensors by existing network code but non-existing gateway mac - NotFoundError thrown| SensorRepository / DAO | Unit | BB / EQ Partitioning (not found path)            |
+| 46 | Get sensors by network code and gateway mac: empty list | SensorRepository / DAO | Unit | BB / Empty State Handling |    
+| 47 | Get sensor by network code and gateway mac and sensor mac | SensorRepository / DAO | Unit | WB / Statement Coverage, BB / EQ Partitioning | 
+| 48 | Get sensor by network code and gateway mac and sensor mac - uses default loadGateway=false| SensorRepository / DAO | Unit | WB / Statement Coverage                    |
+| 49 | Get sensor by non-existing network code and existing gateway mac and sensor mac - NotFoundError thrown| SensorRepository / DAO | Unit | BB / EQ Partitioning (not found path)            |
+| 50 | Get sensor by existing network code and non-existing gateway mac and existing sensor mac - NotFoundError thrown| SensorRepository / DAO | Unit | BB / EQ Partitioning (not found path)            |
+| 51 | Get sensor by existing network code and existing gateway mac and non-existing sensor mac - NotFoundError thrown| SensorRepository / DAO | Unit | BB / EQ Partitioning (not found path)            |
+| 52 | Update sensor | SensorRepository / DAO | Unit | WB / Statement Coverage, BB / EQ Partitioning |
+| 53 | Update sensor - ConflictError thrown      | SensorRepository / DAO | Unit       | BB / EQ Partitioning (conflict detection)                                 |
+| 54 | Update sensor - no sensor found to update, NotFoundError thrown | SensorRepository / DAO | Unit | BB / EQ Partitioning (not found path) |
+| 55 | Update sensor - no gateway found to update, NotFoundError thrown | SensorRepository / DAO | Unit | BB / EQ Partitioning (not found path) |
+| 56 | Delete sensor | SensorRepository / DAO | Unit | WB / Statement Coverage, BB / EQ Partitioning |
+| 57 | Delete sensor: not found | SensorRepository / DAO | Unit | BB / EQ Partitioning (not found path) |
+| 58 | Delete sensor: gateway not found | SensorRepository / DAO | Unit | BB / EQ Partitioning (not found path) |
+| 59 | Create measurement                            | MeasurementRepository / DAO  | Unit       | WB / Statement Coverage, BB / EQ Partitioning |
+| 60 | Create measurement: sensor not found - NotFoundError thrown                                                     | MeasurementRepository / DAO  | Unit       | BB / EQ Partitioning (not found path)         |
+| 61 | Create measurement: incorrect gatewayMac - NotFoundError thrown                                                 | MeasurementRepository / DAO  | Unit       | BB / EQ Partitioning (not found path)         |
+| 62 | Create measurement: incorrect networkCode - NotFoundError thrown                                                | MeasurementRepository / DAO  | Unit       | BB / EQ Partitioning (not found path)         |
+| 63 | getMeasurementsBySensor without starDate or endDate                                                             | MeasurementRepository / DAO  | Unit       | WB / Statement Coverage, BB / EQ Partitioning |
+| 64 | getMeasurementsBySensor with startDate and endDate                                                              | MeasurementRepository / DAO  | Unit       | WB / Statement Coverage, BB / EQ Partitioning |
+| 65 | getMeasurementsBySensor with startDate and endDate that return no data                                          | MeasurementRepository / DAO  | Unit       | WB / Statement Coverage, BB / EQ Partitioning |
+| 66 | getMeasurementsBySensor - test just one date (startDate only and endDate only)                   | MeasurementRepository / DAO | Unit      | WB / Statement Coverage, BB / EQ Partitioning |
+| 67 | getMeasurementsByNetworkAndSensors without optional fields                                       | MeasurementRepository / DAO | Unit      | WB / Statement Coverage, BB / EQ Partitioning |
+| 68 | getMeasurementsByNetworkAndSensors with all optional fields | MeasurementRepository / DAO | Unit      | WB / Statement Coverage, BB / EQ Partitioning |
+| 69 | getMeasurementsByNetworkAndSensors: wrong networkCode - throws EntityNotFoundError                     | MeasurementRepository / DAO | Unit      |  BB / EQ Partitioning (not found)       |
+| 70 | getMeasurementsByNetworkAndSensors: wrong sensorMac - throws  EntityNotFoundError                     | MeasurementRepository / DAO | Unit      |  BB / EQ Partitioning (not found)       |
+| 71 | getMeasurementsByNetworkAndSensors: tests dates                      | MeasurementRepository / DAO | Unit      | WB / Statement Coverage, BB / EQ Partitioning |
+| 72 | getMeasurementsByNetworkAndSensors - just one date             | MeasurementRepository / DAO | Unit      | WB / Statement Coverage, BB / EQ Partitioning |
+| 73  | Get all users                                           | UserRepository / DAO    | Unit       | WB / Statement Coverage, BB / EQ Partitioning                  |
+| 74  | Create user                                             | UserRepository / DAO    | Unit       | WB / Statement Coverage, BB / EQ Partitioning                  |
+| 75  | Create user: conflict  | UserRepository / DAO    | Unit       | BB / EQ Partitioning (conflict detection)                      |
+| 76  | Find user by username                                   | UserRepository / DAO    | Unit       | WB / Statement Coverage, BB / EQ Partitioning                  |
+| 77  | Find user by username: not found - NotFoundError thrown | UserRepository / DAO    | Unit       | BB / EQ Partitioning (not found path)                          |
+| 78  | Delete user                                             | UserRepository / DAO    | Unit       | WB / Statement Coverage, BB / EQ Partitioning                  |
+
+
+
+## Unit - Repositories - DB
+
+|ID | Test case name | Object(s) tested | Test level | Technique used |
+|---| :------------: | :--------------: | :--------: | :------------: |
+| 1  | Create network                                                  | NetworkRepository                    | Unit       | WB / Statement Coverage                   |
+| 2  | Create network with existing networkCode - ConflictError thrown | NetworkRepository                    | Unit       | BB / EQ Partitioning (conflict detection)                      |
+| 3  | Create a network - test nullable fields                         | NetworkRepository                    | Unit       | WB / Statement Coverage                   |
+| 4  | Get network by networkCode                                      | NetworkRepository                    | Unit       | WB / Statement Coverage                   |
+| 5  | Get network by networkCode: not found                           | NetworkRepository                    | Unit       | BB / EQ Partitioning (not found)       |
+| 6  | Get all networks                                                | NetworkRepository                    | Unit       | WB / Statement Coverage                   |
+| 7  | Get all networks: empty list                                    | NetworkRepository                    | Unit       | BB / Empty State Handling |    
+| 8  | Update network                                                  | NetworkRepository                    | Unit       | WB / Statement Coverage                   |
+| 9  | Update network: not found                                       | NetworkRepository                    | Unit       | BB / EQ Partitioning (not found)       |
+| 10 | Update network: conflict                                        | NetworkRepository                    | Unit       | BB / EQ Partitioning (conflict detection)                      |
+| 11 | Update network: update gateways networkCode on cascade          | NetworkRepository, GatewayRepository | Unit       | WB / Statement Coverage, Integration Test |
+| 12 | Delete network                                                  | NetworkRepository                    | Unit       | WB / Statement Coverage                   |
+| 13 | Delete network: not found                                       | NetworkRepository                    | Unit       | BB / EQ Partitioning (not found)       |
+| 14 | Delete network: delete gateways on cascade                      | NetworkRepository, GatewayRepository | Unit       | WB / Statement Coverage, Integration Test |
+| 15 | Create a  gateway                                                      | GatewayRepository | Unit       | WB / Statement Coverage                   |
+| 16 | Create a gateway - test nullable fields                               | GatewayRepository | Unit       | WB / Statement Coverage                   |
+| 17 | Create a gateway - conflict error                                     | GatewayRepository | Unit       | BB / EQ Partitioning (conflict detection) |
+| 18 | Create gateway - not found error                                    | GatewayRepository | Unit       | BB / EQ Partitioning (not found)          |
+| 19 | Get all gateways by networkCode                                     | GatewayRepository | Unit       | WB / Statement Coverage                   |
+| 20 | Get all gateways by networkCode - not found error                   | GatewayRepository | Unit       | BB / EQ Partitioning (not found)          |
+| 21 | Get all gateways by networkCode - empty array                       | GatewayRepository | Unit       | BB / Empty State Handling                 |
+| 22 | Get all gateways of all networks                                    | GatewayRepository | Unit       | WB / Statement Coverage                   |
+| 23 | Get all gateways of all networks - empty array                      | GatewayRepository | Unit       | BB / Empty State Handling                 |
+| 24 | Get gateway by networkCode and gatewayMac                           | GatewayRepository | Unit       | WB / Statement Coverage                   |
+| 25 | Get gateway by networkCode and gatewayMac - not found error (non existing gatewayMac) | GatewayRepository | Unit       | BB / EQ Partitioning (not found)          |
+| 26 | Get gateway by networkCode and gatewayMac - not found error (non existing networkCode) | GatewayRepository | Unit       | BB / EQ Partitioning (not found)          |
+| 27 | Update gateway                                                      | GatewayRepository | Unit       | WB / Statement Coverage                   |
+| 28 | Update gateway - conflict error                             | GatewayRepository                   | Unit       | BB / EQ Partitioning (conflict detection) |
+| 29 | Update gateway - not found error (non existing networkCode) | GatewayRepository                   | Unit       | BB / EQ Partitioning (not found)          |
+| 30 | Update gateway - not found error (non existing gatewayMac)  | GatewayRepository                   | Unit       | BB / EQ Partitioning (not found)          |
+| 31 | Update gateway - not found error (both network and gateway exist, but network has not the specified gateway)  | GatewayRepository                   | Unit       | BB / EQ Partitioning (not found)          |
+| 32 | Update gateway - update sensors gatewayMac on cascade       | GatewayRepository, SensorRepository | Unit       | WB / Statement Coverage, Integration Test |
+| 33 | Delete gateway                                              | GatewayRepository                   | Unit       | WB / Statement Coverage                   |
+| 34 | Delete gateway - not found error (non existing networkCode) | GatewayRepository                   | Unit       | BB / EQ Partitioning (not found)          |
+| 35 | Delete gateway - not found error (non existing gatewayMac)  | GatewayRepository                   | Unit       | BB / EQ Partitioning (not found)          |
+| 36 | Delete gateway - delete sensors on cascade                  | GatewayRepository, SensorRepository | Unit       | WB / Statement Coverage, Integration Test |
+| 37  | Create a sensor                                                    | SensorRepository                   | Unit       | WB / Statement Coverage                         |
+| 38  | Create a sensor - test nullable fields                            | SensorRepository                   | Unit       | WB / Statement Coverage                         |
+| 39  | Create a sensor - conflict error                                  | SensorRepository                   | Unit       | BB / EQ Partitioning (conflict detection)      |
+| 40  | Create a sensor - not found error (gateway not found)     | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 41  | Create a sensor - not found error (network not found)     | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 42  | Get SensorByNetworkCodeGatewayMacSensorMac                                 | SensorRepository                   | Unit       | WB / Statement Coverage                         |
+| 43  | Get SensorByNetworkCodeGatewayMacSensorMac - not found error (sensorMac not found)                      | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 44  | Get SensorByNetworkCodeGatewayMacSensorMac - not found error (gatewayMac not found)                      | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 45  | Get SensorByNetworkCodeGatewayMacSensorMac - not found error (networkCode not found)                      | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 46  | Get all sensors by networkCode and gatewayMac                    | SensorRepository                   | Unit       | WB / Statement Coverage                         |
+| 47  | Get all sensors by networkCode and gatewayMac - not found error (gatewayMac not found)                 | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 48  | Get all sensors by networkCode and gatewayMac - not found error (networkCode not found)                 | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 47  | Get all sensor              | SensorRepository                   | Unit       | WB / Statement Coverage                         |
+| 48  | Get all sensors - empty list      | SensorRepository | Unit       | BB / Empty State Handling                 |
+| 49  | Update sensor                                                  | SensorRepository                   | Unit       | WB / Statement Coverage                         |
+| 50  | Update sensor - conflict error                                 | SensorRepository                   | Unit       | BB / EQ Partitioning (conflict detection)      |
+| 51  | Update sensor - not found error (sensorMac not found)             | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 52  | Update sensor - not found error (gatewayMac not found)             | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 53  | Update sensor - not found error (networkCode not found)             | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 54 | Update sensor - everything found but sensor doesn't belong to gateway  | SensorRepository                   | Unit       | BB / EQ Partitioning (ownership mismatch)                |
+| 55 | Update sensor - everything found but gateway doesn't belong to network  | SensorRepository                   | Unit       | BB / EQ Partitioning (ownership mismatch)                |
+| 56  | Delete sensor                                                  | SensorRepository                   | Unit       | WB / Statement Coverage                         |
+| 57  | Delete sensor - not found error (sensorMac not found)               | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 58  | Delete sensor - not found error (gatewayMac not found)               | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 59  | Delete sensor - not found error (networkCode not found)               | SensorRepository                   | Unit       | BB / EQ Partitioning (not found)                |
+| 60 | Delete sensor - everything found but sensor doesn't belong to gateway  | SensorRepository                   | Unit       | BB / EQ Partitioning (ownership mismatch)                |
+| 61 | Delete sensor - everything found but sensor doesn't belong to network  | SensorRepository                   | Unit       | BB / EQ Partitioning (ownership mismatch)                |
+| 62 | Create measurement  | MeasurementRepository                   | Unit       | WB / Statement Coverage                         |
+| 63 | Create measurement: not found (non-existing sensor) | MeasurementRepository                   | Unit       |  BB / EQ Partitioning (not found)            |
+| 64 | Create measurement: not found (non-existing gateway) | MeasurementRepository                   | Unit       |  BB / EQ Partitioning (not found)            |
+| 65 | Create measurement: not found (non-existing network) | MeasurementRepository                   | Unit       |  BB / EQ Partitioning (not found)            |
+| 66 | getMeasurementsByNetworkAndSensors: filter by sensorMacs | MeasurementRepository                   | Unit       |  WB / Statement Coverage                         |
+| 67 | getMeasurementsByNetworkAndSensors: filter by startDate and endDate | MeasurementRepository                   | Unit       |  WB / Statement Coverage                         |
+| 68 | getMeasurementsByNetworkAndSensors: empty result with filters | MeasurementRepository                   | Unit       |  BB / Empty State Handling                 |
+| 69 | Get measurements by network and sensors - not found | MeasurementRepository                   | Unit       |  BB / EQ Partitioning (not found)            |
+| 70 | getMeasurementsByNetworkAndSensors: no sensorMacs parameter returns all sensors' measurements | MeasurementRepository                   | Unit       |  BB / EQ Partitioning (Optional Parameter Handling)            |
+| 71 | Get measurements by sensor - not found | MeasurementRepository                   | Unit       |  BB / EQ Partitioning (not found)            |
+| 72 | getMeasurementsBySensor: filters by date range | MeasurementRepository                   | Unit       |  WB / Statement Coverage                         |
+| 73 | getMeasurementsBySensor: throws if no measurements found | MeasurementRepository                   | Unit       |  BB / EQ Partitioning (not found)            |
+| 74 | Create user - should create a new user successfully and return the created user                          | UserRepository   | Unit       | WB / Statement Coverage                   |
+| 75 | Create user - should throw ConflictError if a user with the same username already exists | UserRepository   | Unit       | BB / EQ Partitioning (conflict detection) |
+| 76 | getUserByUsername -  should return the user if found                  | UserRepository   | Unit       | WB / Statement Coverage                   |
+| 77 | getUserByUsername - should throw NotFoundError if the user does not exist | UserRepository   | Unit       | BB / EQ Partitioning (not found)          |
+| 78 | getAllUsers - should return an empty array when no users exist           | UserRepository   | Unit       | BB / Empty State Handling                 |
+| 79 | getAllUsers - should return all users when users exist       | UserRepository   | Unit       | WB / Statement Coverage                   |
+| 80 | deleteUser - should delete an existing user successfully              | UserRepository   | Unit       | WB / Statement Coverage                   |
+| 81 | deleteUser - should throw NotFoundError when trying to delete a user that does not exist       | UserRepository   | Unit       | BB / EQ Partitioning (not found)          |
+
+
+
+
+## Unit - Services
+| ID | Test Case Name                                                                     | Object(s) Tested | Test Level | Technique Used                         |
+| -- | ---------------------------------------------------------------------------------- | ---------------- | ---------- | -------------------------------------- |
+| 1  | generateToken - should generate a JWT token with correct parameters                                    | generateToken  | Unit       | WB / Statement Coverage                |
+| 2  | processToken - should resolve if token is valid, user exists, and no roles are required                      | processToken   | Unit       | WB / Statement Coverage                |
+| 3  | processToken - should resolve if token is valid, user exists, and user role is in allowedRoles                 | processToken  | Unit       | WB / Statement Coverage                |
+| 4  | processToken, with allowedRoles not specified, test if assigned [] by the function                  |  processToken    | Unit       | WB / Statement Coverage                |
+| 5  | processToken - should throw InsufficientRightsError if user role is not in allowedRoles              |  processToken    | Unit       | BB / EQ Partitioning (role mismatch)   |
+| 6  | processToken - should throw UnauthorizedError if authHeader is missing                              |  processToken    | Unit       | BB / EQ Partitioning (missing input)   |
+| 7  | processToken - should throw UnauthorizedError if authHeader is malformed (not Bearer)          |  processToken    | Unit       | BB / EQ Partitioning (malformed input) |
+| 8  | processToken - should throw UnauthorizedError if jwt.verify throws an error (e.g., invalid/expired token)|  processToken    | Unit       | BB / EQ Partitioning (token invalid)   |
+| 9  | processToken - should throw UnauthorizedError with specific message if userRepo.getUserByUsername throws (e.g., user not found)                        |  processToken    | Unit       | BB / EQ Partitioning (user not found)  |
+| 10 | processToken - should throw UnauthorizedError if jwt.verify returns payload without username               |  processToken    | Unit       | BB / EQ Partitioning (invalid payload) |
+| 11 | should handle a standard Error object and return a default ErrorDTO                                   |  createAppError  | Unit       | WB / Statement Coverage                 |
+| 12 | should handle an AppError instance and use its properties                                   |  createAppError  | Unit       | WB / Statement Coverage                 |
+| 13 | should handle a duck-typed error object with status and message                     |  createAppError  | Unit       | WB / Statement Coverage                 |
+| 14 | should use default 'Internal Server Error' if err.message is missing for non-AppError |  createAppError  | Unit       | BB / EQ Partitioning (missing property) |
+| 15 | should use 'No stacktrace available' if err.stack is missing    |  createAppError  | Unit       | BB / EQ Partitioning (missing property) |
+| 16 | should handle plain string input for err                            |  createAppError  | Unit       | BB / EQ Partitioning (non-object input) |
+| 17 | should handle an object with status but not an AppError instance (and potentially missing name) |  createAppError  | Unit       | BB / EQ Partitioning (missing property) |
+
+
+## Unit 
+| ID | Test Case Name                                                                     | Object(s) Tested | Test Level | Technique Used                         |
+| -- | ---------------------------------------------------------------------------------- | ---------------- | ---------- | -------------------------------------- |
+| 1 | should call next() without arguments if processToken resolves successfully                               |  authenticateUser  | Unit       | WB / Statement Coverage                 |
+| 2 | should call next() with error if processToken throws UnauthorizedError               |  authenticateUser  | Unit       | BB / EQ Partitioning (invalid input)    |
+| 3 | should call next() with error if processToken throws InsufficientRightsError |  authenticateUser  | Unit       | BB / EQ Partitioning (role mismatch)    |
+| 4 | should call next() with error if processToken throws a generic error                                |  authenticateUser  | Unit       | BB / EQ Partitioning (generic error)    |
+| 5 | should call processToken with an empty array for allowedRoles if none are provided to authenticateUser             |  authenticateUser  | Unit       | WB / Statement Coverage                 |
+| 6 | should call processToken with specific multiple allowedRoles |  authenticateUser  | Unit       | WB / Statement Coverage                 |
+| 7 | should call next() with UnauthorizedError if authorization header is missing     |  authenticateUser  | Unit       | BB / EQ Partitioning (missing header)   |
+| 8 | should call next() with UnauthorizedError if authorization header is not a Bearer token (malformed)     |  authenticateUser  | Unit       | BB / EQ Partitioning (malformed header) |
+| 9   | should return the item if found                                                                      | findOrThrowNotFound      | Unit       | WB / Condition Coverage                      |
+| 10  | should throw NotFoundError if item is not found                                                      | findOrThrowNotFound      | Unit       | BB / EQ Partitioning (not found)              |
+| 11  | should work with an empty array                                                                      | findOrThrowNotFound      | Unit       | BB / Boundary Value Analysis (empty array)   |
+| 12  | should return the entity if it exists                                                                | throwIfNotFound          | Unit       | WB / Condition Coverage                      |
+| 13  | should throw NotFoundError if entity is null                                                         | throwIfNotFound          | Unit       | BB / EQ Partitioning (null input)            |
+| 14  | should throw NotFoundError if entity is undefined                                                    | throwIfNotFound          | Unit       | BB / EQ Partitioning (undefined input)       |
+| 15  | should not throw if item is not found                                                                | throwConflictIfFound     | Unit       | WB / Condition Coverage                      |
+| 16  | should throw ConflictError if item is found                                                          | throwConflictIfFound     | Unit       | BB / EQ Partitioning (conflicting input)     |
+| 17  | should not throw for an empty array                                                                  | throwConflictIfFound     | Unit       | BB / Boundary Value Analysis (empty array)   |
+| 18  | should parse a valid ISO date string to a Date object                                                | parseISODateParamToUTC   | Unit       | WB / Path Coverage                           |
+| 19  | should parse a valid ISO date string (without Z) assuming UTC if no offset                           | parseISODateParamToUTC   | Unit       | BB / EQ Partitioning (implicit timezone)     |
+| 20  | should handle URL encoded date strings                                                               | parseISODateParamToUTC   | Unit       | BB / EQ Partitioning (encoded input)         |
+| 21  | should return undefined for an invalid date string                                                   | parseISODateParamToUTC   | Unit       | BB / EQ Partitioning (invalid format)        |
+| 22  | should return undefined for non-string input                                                         | parseISODateParamToUTC   | Unit       | BB / EQ Partitioning (non-string input)      |
+| 23  | should parse a comma-separated string into an array of strings, trimming whitespace                 | parseStringArrayParam    | Unit       | WB / Path Coverage                           |
+| 24  | should return an empty array for an empty string                                                     | parseStringArrayParam    | Unit       | BB / Boundary Value Analysis (empty string)  |
+| 25  | should return an empty array for a string with only commas and whitespace                            | parseStringArrayParam    | Unit       | BB / EQ Partitioning (empty values)          |
+| 26  | should handle a single item string                                                                   | parseStringArrayParam    | Unit       | WB / Condition Coverage                      |
+| 27  | should handle an array of strings, trimming and filtering empty strings                              | parseStringArrayParam    | Unit       | WB / Statement Coverage                      |
+| 28  | should handle an array with non-string elements by converting them to empty strings then filtering  | parseStringArrayParam    | Unit       | BB / EQ Partitioning (mixed-type input)      |
+| 29  | should return undefined if param is not a string or array                                            | parseStringArrayParam    | Unit       | BB / EQ Partitioning (invalid type)          |
+| 30  | should return undefined if param is undefined                                                        | parseStringArrayParam    | Unit       | BB / EQ Partitioning (undefined input)       |
+| 31  | should handle an empty array input                                                                   | parseStringArrayParam    | Unit       | BB / Boundary Value Analysis (empty array)   |
+
 # Coverage
 
 ## Coverage of FR
@@ -233,28 +468,37 @@ More in details, the testing sequence we adopted is composed of these steps: <br
 
 | Functional Requirement or scenario | Test(s) |
 | :--------------------------------: | :-----: |
-|                FR 3.1                 |   80-83      |
-|                FR 3.2                 |   67-72      |
-|                FR 3.3                 |    64-66, 73-79    |
-|                FR 3.4                 |      84-91   |
-|                FR 3.5                 |   92-96      |
-|                FR 4.1                |  42-47       |
-|                FR 4.2              |    53-62     |
-|                FR 4.3             |     48-52    |
-|                FR 4.4                |   63      |
-|                FR 4.5             |         |
-|                FR 5.1                |   1-8      |
-|                FR 5.2                |  18-29       |
-|                FR 5.3                |   9-17      |
-|                FR 5.4                |     30-36   |
-|                FR 5.5                |   37-41     |
-|                FR 6.1                |   97-103     |
-|                FR 6.2                |    104-112    |
-|                FR 6.3                |    113-120    |
-|                FR 6.4                |    121-128    |
-|                FR 6.5                |    129-136    |
-|                FR 6.6                |    137-145    |
-|                FR 6.7                |    146-158    |
+|                FR 1.1                 |         |
+|                FR 2.1                 |  URM: 73, URDB: 78-79       |
+|                FR 2.2                 |  URM: 74-75, URDB: 74-75      |
+|                FR 2.3                 |  URM: 76-77, URDB: 76-77       |
+|                FR 2.4                 |  URM: 78, URDB: 80-81       |
+|                FR 3.1                 |   E2E: 80-83, URM: 5-6, URDB: 6-7      |
+|                FR 3.2                 |   E2E: 67-72, URM: 1-2, URDB: 1-3      |
+|                FR 3.3                 |    E2E: 64-66, 73-79, URM: 3-4, URDB: 4-5    |
+|                FR 3.4                 |      E2E: 84-91, URM: 7-9, URDB: 8-11   |
+|                FR 3.5                 |   E2E: 92-96, URM: 10-11, URDB: 12-14      |
+|                FR 4.1                |  E2E: 42-47, URM: 18-22, URDB: 19-21       |
+|                FR 4.2              |    E2E: 53-62, URM: 12-14, URDB: 15-18     |
+|                FR 4.3             |     E2E: 48-52, URM: 23-29, URDB: 24-26    |
+|                FR 4.4                |   E2E: 63, URM: 30-32, URDB: 27-32      |
+|                FR 4.5             |  URM: 33-34, URDB: 33-36       |
+|                FR 5.1                |   E2E: 1-8, URM: 42-46, URDB: 46-48      |
+|                FR 5.2                |  E2E: 18-29, URM: 35-38, URDB: 37-41       |
+|                FR 5.3                |   E2E: 9-17, URM: 47-51, URDB: 42-45      |
+|                FR 5.4                |     E2E: 30-36, URM: 52-55, URDB: 50-55   |
+|                FR 5.5                |   E2E: 37-41, URM: 56-58, URDB: 56-61     |
+|                FR 6.1                |   E2E: 97-103, URM: 67-72, URDB: 66-70     |
+|                FR 6.2                |    E2E: 104-112    |
+|                FR 6.3                |    E2E: 113-120    |
+|                FR 6.4                |    E2E: 121-128, URM: 59-62, URDB: 62-65    |
+|                FR 6.5                |    E2E: 129-136, URM: 63-66, URDB: 71-73    |
+|                FR 6.6                |    E2E: 137-145    |
+|                FR 6.7                |    E2E: 146-158    |
+
+- **End-to-end**: *E2E*
+- **Unit - Repositories - Mock:** *URM*
+- **Unit - Repositories - DB:** *URDB*
 
 ## Coverage white box
 
