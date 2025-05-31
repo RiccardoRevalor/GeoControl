@@ -684,37 +684,47 @@ More in details, the testing sequence we adopted is composed of these steps: <br
 
 | Functional Requirement or scenario | Test(s) |
 | :--------------------------------: | :-----: |
-|                FR 1.1                 |         |
-|                FR 2.1                 |  URM: 73, URDB: 78-79       |
-|                FR 2.2                 |  URM: 74-75, URDB: 74-75      |
-|                FR 2.3                 |  URM: 76-77, URDB: 76-77       |
-|                FR 2.4                 |  URM: 78, URDB: 80-81       |
-|                FR 3.1                 |   E2E: 80-83, URM: 5-6, URDB: 6-7      |
-|                FR 3.2                 |   E2E: 67-72, URM: 1-2, URDB: 1-3      |
-|                FR 3.3                 |    E2E: 64-66, 73-79, URM: 3-4, URDB: 4-5    |
-|                FR 3.4                 |      E2E: 84-91, URM: 7-9, URDB: 8-11   |
-|                FR 3.5                 |   E2E: 92-96, URM: 10-11, URDB: 12-14      |
-|                FR 4.1                |  E2E: 42-47, URM: 18-22, URDB: 19-21       |
-|                FR 4.2              |    E2E: 53-62, URM: 12-14, URDB: 15-18     |
-|                FR 4.3             |     E2E: 48-52, URM: 23-29, URDB: 24-26    |
-|                FR 4.4                |   E2E: 63, URM: 30-32, URDB: 27-32      |
-|                FR 4.5             |  URM: 33-34, URDB: 33-36       |
-|                FR 5.1                |   E2E: 1-8, URM: 42-46, URDB: 46-48      |
-|                FR 5.2                |  E2E: 18-29, URM: 35-38, URDB: 37-41       |
-|                FR 5.3                |   E2E: 9-17, URM: 47-51, URDB: 42-45      |
-|                FR 5.4                |     E2E: 30-36, URM: 52-55, URDB: 50-55   |
-|                FR 5.5                |   E2E: 37-41, URM: 56-58, URDB: 56-61     |
-|                FR 6.1                |   E2E: 97-103, URM: 67-72, URDB: 66-70     |
-|                FR 6.2                |    E2E: 104-112    |
-|                FR 6.3                |    E2E: 113-120    |
-|                FR 6.4                |    E2E: 121-128, URM: 59-62, URDB: 62-65    |
-|                FR 6.5                |    E2E: 129-136, URM: 63-66, URDB: 71-73    |
-|                FR 6.6                |    E2E: 137-145    |
-|                FR 6.7                |    E2E: 146-158    |
+|     FR 1.1     | US: 1-10, IR: 1–5, IC: 1–5 |
+|     FR 2.1     | URM: 73, URDB: 78–79, IR: 118, IC: 63 |
+|     FR 2.2     | URM: 74–75, URDB: 74–75, IR: 122–125, IC: 65–68 |
+|     FR 2.3     | URM: 76–77, URDB: 76–77, IR: 126–129, IC: 61–62 |
+|     FR 2.4     | URM: 78, URDB: 80–81, IR: 130–133, IC: 69–70 |
+|     FR 3.1     | E2E: 80–83, URM: 5–6, URDB: 6–7, IR: 74–76, IC: 37–38 |
+|     FR 3.2     | E2E: 67–72, URM: 1–2, URDB: 1–3, IR: 82–86, IC: 44–45 |
+|     FR 3.3     | E2E: 64–66, 73–79, URM: 3–4, URDB: 4–5, IR: 78–81, IC: 39–41 |
+|     FR 3.4     | E2E: 84–91, URM: 7–9, URDB: 8–11, IR: 87–92, IC: 42–43 |
+|     FR 3.5     | E2E: 92–96, URM: 10–11, URDB: 12–14, IR: 93–96, IC: 46 |
+|     FR 4.1     | E2E: 42–47, URM: 18–22, URDB: 19–21, IR: 6–9, IC: 6–8 |
+|     FR 4.2     | E2E: 53–62, URM: 12–14, URDB: 15–18, IR: 14–18, IC: 12–13 |
+|     FR 4.3     | E2E: 48–52, URM: 23–29, URDB: 24–26, IR: 10–13, IC: 9–11 |
+|     FR 4.4     | E2E: 63, URM: 30–32, URDB: 27–32, IR: 19–24, IC: 14 |
+|     FR 4.5     | URM: 33–34, URDB: 33–36, IR: 25–27, IC: 15 |
+|     FR 5.1     | E2E: 1–8, URM: 42–46, URDB: 46–48, IR: 97–99, IC: 47–49 |
+|     FR 5.2     | E2E: 18–29, URM: 35–38, URDB: 37–41, IR: 103–107, IC: 53 |
+|     FR 5.3     | E2E: 9–17, URM: 47–51, URDB: 42–45, IR: 100–102, IC: 50–52 |
+|     FR 5.4     | E2E: 30–36, URM: 52–55, URDB: 50–55, IR: 108–113, IC: 54 |
+|     FR 5.5     | E2E: 37–41, URM: 56–58, URDB: 56–61, IR: 114–117, IC: 55 |
+|     FR 6.1     | E2E: 97–103, URM: 67–72, URDB: 66–70, IR: 44–46, IC: 16–21 |
+|     FR 6.2     | E2E: 104–112, IR: 47–49, IC: 22–23 |
+|     FR 6.3     | E2E: 113–120, IR: 69–73, IC: 21 |
+|     FR 6.4     | E2E: 121–128, URM: 59–62, URDB: 62–65, IR: 28–34, IC: 36 |
+|     FR 6.5     | E2E: 129–136, URM: 63–66, URDB: 71–73, IR: 35–38, IC: 24–32 |
+|     FR 6.6     | E2E: 137–145, IR: 38–40, IC: 33–35 |
+|     FR 6.7     | E2E: 146–158, IR: 41–43, 53, 57–58, 60, IC: 26 |
+
+
+
+
+
+
+
 
 - **End-to-end**: *E2E*
 - **Unit - Repositories - Mock:** *URM*
 - **Unit - Repositories - DB:** *URDB*
+- **Unit - Services -** *US*
+- **Integration - Routes:** *IR*
+- **Integration - Controller:** *IC*
 
 ## Coverage white box
 
