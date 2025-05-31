@@ -14,6 +14,11 @@ export function findOrThrowNotFound<T>(
   return item;
 }
 
+export function throwIfNotFound<T>(entity: T | null | undefined, errorMessage: string): T {
+  if (!entity) throw new NotFoundError(errorMessage);
+  return entity;
+}
+
 export function throwConflictIfFound<T>(
   array: T[],
   predicate: (item: T) => boolean,
@@ -50,3 +55,4 @@ export function parseStringArrayParam(param?: unknown): string[] | undefined {
 
   return undefined;
 }
+

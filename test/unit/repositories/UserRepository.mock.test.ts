@@ -3,6 +3,7 @@ import { UserDAO } from "@dao/UserDAO";
 import { UserType } from "@models/UserType";
 import { ConflictError } from "@models/errors/ConflictError";
 import { NotFoundError } from "@models/errors/NotFoundError";
+import e from "express";
 
 const mockFind = jest.fn();
 const mockSave = jest.fn();
@@ -24,6 +25,32 @@ describe("UserRepository: mocked database", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
+
+  it("get all users", async () => {
+    const user1 = new UserDAO();
+    user1.username = "john";
+    user1.password = "pass123";
+    user1.type = UserType.Admin;
+
+    const user2 = new UserDAO();
+    user2.username = "jane";
+    user2.password = "pass456";
+    user2.type = UserType.Operator;
+    
+    mockFind.mockResolvedValue([user1, user2]);
+
+    const result = await repo.getAllUsers();
+    expect(result).toBeDefined();
+    expect(result.length).toBe(2);
+    expect(result[0].username).toBe("john");
+    expect(result[0].password).toBe("pass123");
+    expect(result[0].type).toBe(UserType.Admin);
+    expect(result[1].username).toBe("jane");
+    expect(result[1].password).toBe("pass456");
+    expect(result[1].type).toBe(UserType.Operator);
+
+  });
+
 
   it("create user", async () => {
     mockFind.mockResolvedValue([]);
