@@ -40,7 +40,7 @@ const config: Config = {
   transform: {
     "^.+\\.tsx?$": "ts-jest"
   },
-  maxWorkers: 40,
+  maxWorkers: 1,
 };
 
 export default config;
