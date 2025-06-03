@@ -281,7 +281,16 @@ export class SensorRepository implements ISensorRepository {
         oldSensorMac: string,
         sensorUpdate: Partial<SensorDAO>
     ): Promise<void> {
-
+        //find network exist and the gateway exists and belongs to the network
+        throwIfNotFound(
+            await AppDataSource.getRepository(GatewayDAO).findOne({
+                where: {
+                    gatewayMac,
+                    network: { networkCode: networkCode } //enforce that this gateway is linked to the network
+                }
+            }),
+            'Entity not found'
+        );
         //check if the new sensorMac is already in use by another device
         if (sensorUpdate.sensorMac) {
             if (sensorUpdate.sensorMac !== oldSensorMac) {
@@ -302,16 +311,6 @@ export class SensorRepository implements ISensorRepository {
         }
 
 
-        //find network exist and the gateway exists and belongs to the network
-        throwIfNotFound(
-            await AppDataSource.getRepository(GatewayDAO).findOne({
-                where: {
-                    gatewayMac,
-                    network: { networkCode: networkCode } //enforce that this gateway is linked to the network
-                }
-            }),
-            'Entity not found'
-        );
 
         //update the sensor only it it matches the sensrMac, belongs to the gateway and its gateway is linked to the network
         const updateResult: UpdateResult = await this.repo.update(

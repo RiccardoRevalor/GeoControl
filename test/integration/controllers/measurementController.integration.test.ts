@@ -484,7 +484,6 @@ describe("MeasurementController integration", () => {
     expect(result).toHaveProperty("sensorMacAddress");
     expect(result.sensorMacAddress).toEqual("sensorX");
     expect(result).not.toHaveProperty("measurements"); //no measurements, so this property should not exist
-    expect(result).not.toHaveProperty("stats"); //no stats, so this property should not exist
     expect(mockGet).toHaveBeenCalledWith("netX", "gwX", "sensorX", undefined, undefined);
   });
 

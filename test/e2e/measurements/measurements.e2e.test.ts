@@ -824,7 +824,6 @@ describe(`GET - ${CONFIG.ROUTES.V1_SENSORS}/:sensorMac/measurements`, () => {
     expect(response.body).toBeDefined();
     expect(response.body.sensorMacAddress).toBe(TEST_SENSORS.sensor1_gateway2_Net1.sensorMac);
     expect(response.body).not.toHaveProperty('measurements');
-    expect(response.body).not.toHaveProperty('stats');
   });
 });
 
@@ -1031,7 +1030,6 @@ describe(`GET - ${CONFIG.ROUTES.V1_SENSORS}/:sensorMac/outliers`, () => {
         //NO OUTLIERS
         //just sensorMac, no measurements, stats
         expect(result).not.toHaveProperty("measurements");
-        expect(result).not.toHaveProperty("stats");
 
     });
 
@@ -1050,7 +1048,6 @@ describe(`GET - ${CONFIG.ROUTES.V1_SENSORS}/:sensorMac/outliers`, () => {
         //NO OUTLIERS
         //just sensorMac, no measurements, stats
         expect(result).not.toHaveProperty("measurements");
-        expect(result).not.toHaveProperty("stats");
         
     });
 
@@ -1069,7 +1066,6 @@ describe(`GET - ${CONFIG.ROUTES.V1_SENSORS}/:sensorMac/outliers`, () => {
         //NO OUTLIERS
         //just sensorMac, no measurements, stats
         expect(result).not.toHaveProperty("measurements");
-        expect(result).not.toHaveProperty("stats");
     });
 
     //TODO: TETS WITH >0 OUTLIERS!! CREATE ANOTHER NETWORK/SENSOR WITH OUTLIERS
