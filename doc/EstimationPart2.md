@@ -23,20 +23,31 @@ Compute two separate values of size
 ## Computation of effort 
 From timesheet.md sum all effort spent, in **ALL** activities (task1, task2, task3) at the end of the project on June 7. Exclude task4
 
+- Requirement Engineering: Total Effort: 45 hours
+- Design: Total Effort: 6 hours
+- Coding: Total Effort: 56 hours
+- Unit Testing: Total Effort: 25 hours
+- Integration: Total Effort: 34 hours
+- Acceptance: Total Effort: 24 hours
+- Containerization: Total Effort: 0 hours
+- Management: Total Effort: 9 hours
+- TOTAL: 199 hours
+
 ## Computation of productivity
 
 productivity = ((LOC of production code)+ (LOC of test code)) / effort
-
-
+- Production LOC: 2518
+- Testing LOC: 17303
+- Productivity: 19821 / 199 = 99,60 loc / hour
 ## Comparison
 
 |                                        | Estimated (end of task 1) | Actual (june 7, end of task 3)|
 | -------------------------------------------------------------------------------- | -------- |----|
-| production code size | unknown  ||
-| test code size | unknown ||
-| total size  |||
-| effort |||
-| productivity  | 10 loc / hour ||
+| production code size | 2500  | 2518  |
+| test code size |1000 | 17303 |
+| total size  | 3500 | 19821 |
+| effort | 242 | 199 |
+| productivity  | 10 loc / hour | 99,6 loc / hour |
 
 
 Report, as estimate of effort, the value obtained via activity decomposition technique.
