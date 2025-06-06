@@ -17,7 +17,10 @@ As a result of cloc collect the *code* value (rightmost column of the result tab
 
 Compute two separate values of size  
 -LOC of production code     `cloc <Geocontrol\src> --include-lang=TypeScript`  
--LOC of test code      `cloc <GeoControl\test> --include-lang=TypeScript`  
+-LOC of test code      `cloc <GeoControl\test> --include-lang=TypeScript` 
+
+-**LOC of production code: 2518** <br>
+-**LOC of test code: 17303**
 
 
 ## Computation of effort 
@@ -26,19 +29,19 @@ From timesheet.md sum all effort spent, in **ALL** activities (task1, task2, tas
 - Requirement Engineering: Total Effort: 45 hours
 - Design: Total Effort: 6 hours
 - Coding: Total Effort: 56 hours
-- Unit Testing: Total Effort: 25 hours
-- Integration: Total Effort: 34 hours
-- Acceptance: Total Effort: 24 hours
+- Unit Testing: Total Effort: 33 hours
+- Integration: Total Effort: 54 hours
+- Acceptance: Total Effort: 0 hours
 - Containerization: Total Effort: 0 hours
 - Management: Total Effort: 9 hours
-- TOTAL: 199 hours
+- TOTAL: 203 hours
 
 ## Computation of productivity
 
 productivity = ((LOC of production code)+ (LOC of test code)) / effort
 - Production LOC: 2518
 - Testing LOC: 17303
-- Productivity: 19821 / 199 = 99,60 loc / hour
+- Productivity: 19821 / 199 = 97,64 loc / hour
 ## Comparison
 
 |                                        | Estimated (end of task 1) | Actual (june 7, end of task 3)|
@@ -47,7 +50,7 @@ productivity = ((LOC of production code)+ (LOC of test code)) / effort
 | test code size |1000 | 17303 |
 | total size  | 3500 | 19821 |
 | effort | 242 | 199 |
-| productivity  | 10 loc / hour | 99,6 loc / hour |
+| productivity  | 10 loc / hour | 97,64 loc / hour |
 
 
 Report, as estimate of effort, the value obtained via activity decomposition technique.
