@@ -52,7 +52,7 @@ productivity = ((LOC of production code)+ (LOC of test code)) / effort
 | effort | 242 | 204 |
 | productivity  | 10 loc / hour | 97.2 loc / hour |
 
+**The estimations for the end of task1 are computed by using a productivity rate of 10 loc/h and the person hours specified in the activity decomposition table of document Estimation.md**
 
-Report, as estimate of effort, the value obtained via activity decomposition technique.
 
 
