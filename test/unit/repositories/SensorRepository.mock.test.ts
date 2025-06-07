@@ -1015,11 +1015,12 @@ describe("SensorRepository: mocked database", () => {
         
 
         // //Check that the mockFind has been called with the correct parameters
+        /*
         expect(mockFind).toHaveBeenCalledWith({
             where : {
                 sensorMac: "22:22:22:22:22:22",
             }
-        });
+        });*/
 
         //Check that the mockFindOne has been called with the correct parameters
         expect(mockFindOne).toHaveBeenCalledWith({

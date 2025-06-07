@@ -190,6 +190,7 @@ export async function getMeasurementsBySensor(sensorMac: string, gatewayMac: str
     //return a Measurements DTO with just the sensorMac
     return {
       sensorMacAddress: sensorMac
+      , stats: { ...defaultStats, ...(startDate && { startDate }), ...(endDate && { endDate }) } as Stats
     } as Measurements;
   }
 
