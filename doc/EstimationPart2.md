@@ -46,13 +46,13 @@ productivity = ((LOC of production code)+ (LOC of test code)) / effort
 
 |                                        | Estimated (end of task 1) | Actual (june 7, end of task 3)|
 | -------------------------------------------------------------------------------- | -------- |----|
-| production code size | 1000  | 2518  |
-| test code size |400 | 17303 |
-| total size  | 1400 | 19821 |
+| production code size | 2500  | 2518  |
+| test code size |1000 | 17303 |
+| total size  | 3500 | 19821 |
 | effort | 242 | 204 |
-| productivity  | 10 loc / hour | 97.2 loc / hour |
+| productivity  | 14.46 loc / hour* | 97.2 loc / hour |
 
-**The estimations for the end of task1 are computed by using a productivity rate of 10 loc/h and the person hours specified in the activity decomposition table of document Estimation.md**
+\*:**The productivity value of ~14.5 LOC/h was calculated from the detailed estimates (3500 LOC / 242 ph) to ensure consistency. This value acts as a weighted average for the project's overall productivity, because it's lower than the 25 LOC/h rate estimated for pure coding tasks, as the total effort of 242 hours includes 102 hours of essential non-coding activities (requirements etc...) that contribute to the project but not directly to the line count. As a matter of facts, in the first raw estimation by size in Estimation.md (end of task1 1), we used a productivity rate of 10 LOC/h to weigh-in the non conding activities. So, as said, the value of ~14.5 LOC/h is actually a weighted average between all the coding and non conding tasks.**
 
 
 
