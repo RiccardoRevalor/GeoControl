@@ -31,26 +31,26 @@ From timesheet.md sum all effort spent, in **ALL** activities (task1, task2, tas
 - Coding: Total Effort: 56 hours
 - Unit Testing: Total Effort: 33 hours
 - Integration: Total Effort: 54 hours
-- Acceptance: Total Effort: 0 hours
+- Acceptance: Total Effort: 1 hours
 - Containerization: Total Effort: 0 hours
 - Management: Total Effort: 9 hours
-- TOTAL: 203 hours
+- TOTAL: 204 hours
 
 ## Computation of productivity
 
 productivity = ((LOC of production code)+ (LOC of test code)) / effort
 - Production LOC: 2518
 - Testing LOC: 17303
-- Productivity: 19821 / 199 = 97,64 loc / hour
+- Productivity: 19821 / 204 = 97.16 loc / hour
 ## Comparison
 
 |                                        | Estimated (end of task 1) | Actual (june 7, end of task 3)|
 | -------------------------------------------------------------------------------- | -------- |----|
-| production code size | 2500  | 2518  |
-| test code size |1000 | 17303 |
-| total size  | 3500 | 19821 |
-| effort | 242 | 199 |
-| productivity  | 10 loc / hour | 97,64 loc / hour |
+| production code size | 1000  | 2518  |
+| test code size |400 | 17303 |
+| total size  | 1400 | 19821 |
+| effort | 242 | 204 |
+| productivity  | 10 loc / hour | 97.2 loc / hour |
 
 
 Report, as estimate of effort, the value obtained via activity decomposition technique.
