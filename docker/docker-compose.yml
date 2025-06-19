@@ -1,6 +1,13 @@
+
 x-constants:
   backend_host: &backend_host localhost
   backend_port: &backend_port 5000
+  #init.sql inits db and calls it geocontrol_db
+  db_name: &db_name geocontrol_db
+  #init.sql inits db and user: geocontrol_user with password secret
+  db_user: &db_user geocontrol_user
+  db_password: &db_password secret
+  db_root_password: &db_root_password root_password
 
 services:
   frontend:
@@ -11,3 +18,58 @@ services:
         # Values like port numbers must be written explicitly as literals, but they should remain consistent with the defined variables.
     volumes: # Environment variables for the front-end must be defined in the frontend/env.vars.json and the file must be
       - ./frontend/env-vars.json:/app/dist/config.json # explicitly mounted in the container to be effective
+    depends_on:
+      - backend
+
+  #BACKEND SERVICE
+  backend:
+    build:
+      #context: use parent directory as the build context.
+      #This is crucial, since we have the package.json in parent directory.
+      context: ..
+      #dockerfile path for the backend service.
+      dockerfile: docker/backend/Dockerfile
+    container_name: geocontrol-backend
+    ports:
+      #same port as defined in the backend Dockerfile.
+      - "5000:5000"
+    #Environment variables for the backend service, as the requirements say (they have to be centralized)
+    env_file:
+      - .env
+    environment:
+      - DB_HOST=db
+      - DB_TYPE=${DB_TYPE}
+      - DB_DATABASE=${DB_NAME}
+      - DB_USERNAME=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - PORT=${BACKEND_PORT}
+    depends_on:
+      - db
+
+
+
+
+  #DATABASE SERVICE
+  db:
+    image: mysql:8.0
+    container_name: geocontrol-db
+    restart: always
+    command: --default-authentication-plugin=mysql_native_password
+    #the database service uses the official MySQL image.
+    env_file:
+      - .env
+    environment:
+      - MYSQL_DATABASE=${DB_NAME}
+      - MYSQL_USER=${DB_USER}
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
+    ports:
+      - "3306:3306" # Expose MySQL port to the host machine
+    volumes:
+      #this volume mounts the init.sql file to initialize the database with the required schema.
+      - ../db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      # This volume is used to persist the database data.
+      - geocontrol-db-data:/var/lib/mysql
+
+volumes:
+  geocontrol-db-data:
