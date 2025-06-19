@@ -20,5 +20,5 @@ COPY . .
 #expose the port the app runs on
 EXPOSE 5000
 
-# Impostiamo l'entrypoint come comando di avvio
+#execute the entrypoint script
 ENTRYPOINT ["/app/entrypoint.sh"]

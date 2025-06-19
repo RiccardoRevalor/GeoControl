@@ -44,7 +44,8 @@ services:
       - DB_PASSWORD=${DB_PASSWORD}
       - PORT=${BACKEND_PORT}
     depends_on:
-      - db
+      db:
+        condition: service_healthy # Ensure the database is healthy before starting the backend
 
 
 
@@ -70,6 +71,12 @@ services:
       - ../db/init.sql:/docker-entrypoint-initdb.d/init.sql
       # This volume is used to persist the database data.
       - geocontrol-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
 volumes:
   geocontrol-db-data:
